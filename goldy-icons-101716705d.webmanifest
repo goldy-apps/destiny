@@ -1,11 +1,11 @@
 {
-  "name": "金耀命理 · Goldy Destiny",
+  "name": "Goldy Destiny",
   "short_name": "Goldy Destiny",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fffaf0",
-  "lang": "zh-CN",
+  "lang": "en",
   "icons": [
     {
       "src": "goldy-icon-101716705d-192.png",
