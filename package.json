@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"build":"esbuild engine-entry.js --bundle --platform=browser --format=iife --outfile=destiny-engine.js","test":"node test.cjs"},"dependencies":{"lunar-javascript":"1.7.9","iztro":"2.6.0"},"devDependencies":{"esbuild":"0.25.12"}}
