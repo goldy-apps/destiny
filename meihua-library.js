@@ -31,6 +31,32 @@ window.GoldyMeihuaLibrary={
       ]
     ],
     "source": "https://zh.wikisource.org/zh-hans/周易正义/02同人",
-    "source2": "https://zh.wikisource.org/zh-hans/周易传义附录_(四库全书本)/卷03下"
+    "source2": "https://zh.wikisource.org/zh-hans/周易传义附录_(四库全书本)/卷03下",
+    "topics": {
+      "love": [
+        "感情",
+        "Relationships",
+        "在感情、沟通或亲近意愿的问题中，乘其墉可取象为产生趋近、联系或推进关系的念头；弗克攻则体现有所顾虑、迟疑、克制，或认为当下不宜继续。它不等同于受到冒犯后的抵触，也不直接表示已经采取行动。若问沟通意愿，可取想开口却又停下之象；底气不足只是可能的情境原因。须结合所问及本互变卦、体用生克，区分认知、意愿、能力和行动。",
+        "In relationship questions, the climb can symbolize an inclination to approach or communicate, while not attacking suggests restraint, hesitation or a judgment that advancing is inappropriate. It does not automatically signify rejection or actual action. Lack of confidence is one possible contextual reading. Distinguish understanding, intention, capacity and action."
+      ],
+      "career": [
+        "事业",
+        "Career",
+        "在工作、求职、项目推进或合作中，可取象为已有推进的念头或尝试接近目标，却遇到原则、时机、资源或信心方面的制约。宜审视条件、调整策略，不强行推进；吉在知止、反则，不代表项目必然成功或失败。",
+        "For employment, projects or collaboration, the line can symbolize an attempted advance followed by constraints of principle, timing, resources or confidence. Reassess conditions and avoid forcing progress. The favorable symbolism concerns appropriate restraint, not guaranteed success."
+      ],
+      "wealth": [
+        "财运",
+        "Finances",
+        "在求财、交易或商业机会的问题中，可取象为已经关注或尝试接近机会，却在进一步投入前停下。核心是审视条件、守住原则，避免盲目追进；并非确定的收益或亏损信号。实际财务决定须依据真实风险与资料。",
+        "For financial or commercial questions, it may symbolize approaching an opportunity and stopping before committing further. The emphasis is on assessing conditions and avoiding a forced advance, not predicting profit or loss. Base real financial decisions on evidence and risk."
+      ],
+      "matter": [
+        "测事",
+        "General matters",
+        "在一般事件、计划或交涉中，可取象为事情已出现推进的意向或初步尝试，但继续推进存在顾虑、约束或条件不足。暂停、调整方式或回到合理原则是本爻的主要方向；不应单凭城墙一词判断受到冒犯，也不能直接断定事件最终结果。",
+        "For general matters, it may symbolize an intention or initial effort to advance, followed by hesitation or constraints. Pausing, changing approach or returning to appropriate principles is the central theme; the line does not by itself establish rejection or the final outcome."
+      ]
+    }
   }
 };
