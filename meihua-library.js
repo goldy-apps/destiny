@@ -57,6 +57,59 @@ window.GoldyMeihuaLibrary={
         "在一般事件、计划或交涉中，可取象为事情已出现推进的意向或初步尝试，但继续推进存在顾虑、约束或条件不足。暂停、调整方式或回到合理原则是本爻的主要方向；不应单凭城墙一词判断受到冒犯，也不能直接断定事件最终结果。",
         "For general matters, it may symbolize an intention or initial effort to advance, followed by hesitation or constraints. Pausing, changing approach or returning to appropriate principles is the central theme; the line does not by itself establish rejection or the final outcome."
       ]
-    }
+    },
+    "judgment": "同人于野，亨。利涉大川，利君子贞。",
+    "judgmentMeaning": [
+      "广泛、公开地与人相合，重视共同目标和正当原则。",
+      "Fellowship in an open setting emphasizes shared aims and upright principles."
+    ],
+    "pattern": {
+      "upper": 1,
+      "lower": 3,
+      "moving": 4,
+      "original": 13,
+      "mutual": 44,
+      "changed": 37
+    },
+    "patternMeaning": [
+      [
+        "本卦",
+        "天火同人：相合、协作、共同目标。",
+        "Original",
+        "Fellowship: shared aims and cooperation."
+      ],
+      [
+        "互卦",
+        "天风姤：相遇、接触，事情内部出现交会的象义。",
+        "Mutual",
+        "Coming to Meet: encounter and contact within the situation."
+      ],
+      [
+        "变卦",
+        "风火家人：内部秩序、家庭关系、各安其位。",
+        "Changed",
+        "The Family: internal order, relationships and appropriate roles."
+      ]
+    ],
+    "relationMeaning": [
+      [
+        "本卦：体克用",
+        "离火克乾金。传统取象为体方具有制约、掌控或主动处理的倾向；须结合动爻判断，不直接等同于心理防御。",
+        "Original: body controls use",
+        "Fire controls Metal. Symbolically, the body may constrain or actively handle the situation; this does not necessarily signify defensiveness."
+      ],
+      [
+        "互卦：中间过程",
+        "下互巽木生离火，上互乾金受离火所克。分别以原体卦离火为参照，呈现生助与制约两种关系。",
+        "Mutual: intermediate process",
+        "Lower mutual Wind (Wood) generates the original body Fire; Fire controls upper mutual Heaven (Metal). Both comparisons use the original body as reference."
+      ],
+      [
+        "变卦：用生体",
+        "巽木生离火，传统取象为外部生助、协调或滋养。整体由体克用转为用生体，不能据此保证现实结果。",
+        "Changed: use generates body",
+        "Wood generates Fire. Symbolically, support or nourishment follows the initial controlling relationship; this is not a guaranteed real-world outcome."
+      ]
+    ]
   }
 };
