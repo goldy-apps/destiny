@@ -103,7 +103,7 @@ async function copyLink(){
  catch{copyStatus.dataset.result='error';copyStatus.textContent=t().manual+' '+url}
  if(menuOpen)draw();
 }
-window.addEventListener('beforeinstallprompt',e=>{if(ios)return;e.preventDefault();pending=e;if(step===1&&device==='android'&&!standalone())directMode=true;draw()});window.addEventListener('appinstalled',()=>{pending=null;if(step&&device==='android')step=total();draw()});window.addEventListener('pageshow',e=>{if(e.persisted&&lang)start(true);else draw()});window.addEventListener('resize',draw);window.addEventListener('goldy:languagechange',draw);matchMedia('(display-mode: standalone)').addEventListener?.('change',()=>{if(standalone()){directMode=false;if(!manualGuide)step=0;}draw()});
+window.addEventListener('beforeinstallprompt',e=>{if(ios)return;e.preventDefault();pending=e;if(step===1&&device==='android'&&!standalone())directMode=true;draw()});window.addEventListener('appinstalled',()=>{pending=null;if(step&&device==='android')step=total();draw()});window.addEventListener('pageshow',e=>{if(e.persisted&&lang&&!choosing&&!manualGuide)start(true);else draw()});window.addEventListener('resize',draw);window.addEventListener('goldy:languagechange',draw);matchMedia('(display-mode: standalone)').addEventListener?.('change',()=>{if(standalone()){directMode=false;if(!manualGuide)step=0;}draw()});
 window.GoldyOnboarding={refresh:draw,openGuide:()=>start(false),chooseLanguage:showLanguage,setLanguage:choose,openTheme:()=>mktOpen('settings')};
 // Follow actual business rerenders without reopening an already dismissed guide.
 let refreshQueued=false;
