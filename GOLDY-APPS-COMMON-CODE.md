@@ -1,5 +1,9 @@
 # Goldy Apps 通用代码本
 
+## 引用优先与源码备份索引（2026-12-15 用户确认）
+
+通用代码本兼具固定版本引用索引与源码备份目录入口；通用规则本登记每次确认内容并链接对应实际备份。运行代码只维护中央一份，目标应用直接引用，不逐仓库复制。每次用户明确将已确认组件归入通用时，登记：模块编号、确认日期、母版仓库及完整 Commit SHA、实际运行版本地址、依赖与加载顺序、允许的应用配置、实际源码备份路径 `common-code/backup/<模块>/<版本>/`、原始文件 Git blob 或内容校验、验收状态。备份保存真实代码及必要依赖素材，不以代码片段、链接或重写示例替代；旧版本永久保留供恢复。共享资源未固定版本、未参数化或未经实测，应明确标为候选或阻塞。现有历史代码本条目保留，之后以此规则为准；历史逐仓库复制接入方式由直接引用取代。通用规则本与本索引均维护于主站，专属业务代码及数据仍独立。
+
 ## 通用模板——表头、时间、导航栏（GA-HEADER / GA-TIME / GA-NAV）
 
 用户指定视觉母版：2026-12-15 08:42 营销 App 中文截图。来源固定提交： [marketing/31076263ee615f02befe15431ee10c737b29528f](https://github.com/goldy-apps/marketing/tree/31076263ee615f02befe15431ee10c737b29528f)。本次是可复用候选代码归档，非跨应用上线；英文同布局、加粗为本次新增，尚未真机验收。旧通用代码本历史档案保留。
@@ -33,7 +37,7 @@
 
 ## 通用模板——使用指引、分享、账号与注册（生理期母版）
 
-GA-FIRST / GA-SHARE / GA-INSTALL / GA-ACCOUNT / GA-REGISTER / GA-SETTINGS 对应 [通用规则本](GOLDY-APPS-COMMON-RULES.md) 同名章节。现阶段固定真实源码参考，不另行重写、复制或跨应用发布；用户还有待确认调整。1016 已验收安装指引和当前首次使用/账号实现应区分；当前所有跨应用适配尚未验收。
+GA-FIRST / GA-SHARE / GA-INSTALL / GA-ACCOUNT / GA-REGISTER / GA-SETTINGS 对应 [通用规则本](GOLDY-APPS-COMMON-RULES.md) 同名章节。固定真实源码参考，按最新规则完整复用并适配各应用；统一账号默认接入已获用户授权。1016 已验收安装指引和当前首次使用/账号实现应区分；当前所有跨应用适配尚未验收。
 
 固定来源：[period dc230dd6e1ca0817e10b94828fa77fb0920cf2b5](https://github.com/goldy-apps/period/tree/dc230dd6e1ca0817e10b94828fa77fb0920cf2b5)。
 
@@ -45,10 +49,25 @@ GA-FIRST / GA-SHARE / GA-INSTALL / GA-ACCOUNT / GA-REGISTER / GA-SETTINGS 对应
 - [goldy-period-account.js](https://github.com/goldy-apps/period/blob/dc230dd6e1ca0817e10b94828fa77fb0920cf2b5/goldy-period-account.js) · blob `0490470d5246c8783b074820acbab4720e9d1d9b` — 实际账号表单、Firebase 身份校验与邮箱验证；不得直接照搬业务数据声明。
 - [goldy-language-hint.js](https://github.com/goldy-apps/period/blob/dc230dd6e1ca0817e10b94828fa77fb0920cf2b5/goldy-language-hint.js) · blob `5e1e9b88266c4cfd82d92c76fbacb40bc8ab346f` — 未选语言点击锁定控件时的提示及选择后消失。
 
-接入时抽取实际指引模块与组件级 CSS，替换应用专属品牌、链接、主题和真实账号/设置适配器；保留业务数据、既有存储、正式安装身份与授权边界。不要整体覆盖现有 header.js，不要引入营销专属选择器/历史覆盖导致表头回退。未开放账号不得伪造真实注册；注册、验证、登录与隐私声明按应用真实能力配置。保留已定稿通用表头与 GA-PAGE-BG，不用1号主体背景替代指引纯白底。
+接入时抽取实际指引模块与组件级 CSS，替换应用专属品牌、链接、主题和真实账号/设置适配器；保留业务数据、既有存储、正式安装身份与授权边界。不要整体覆盖现有 header.js，不要引入营销专属选择器/历史覆盖导致表头回退。默认接入真实统一账号，不得伪造注册；注册、验证、登录与隐私声明按应用真实能力配置。保留已定稿通用表头与 GA-PAGE-BG，不用1号主体背景替代指引纯白底。
 
 ### GA-SHARE / GA-INSTALL 用户验收定稿（2026-12-15）
 
 - [通用分享菜单 CSS](common-code/onboarding/goldy-share-menu.css)：直接提取用户确认的营销 20261215-0909 代码（[固定发布源码](https://github.com/goldy-apps/marketing/tree/817eafe04a16abf4e2e898f6a65186414dbb02f9)），仅将主题与语言选择器通用化。170px左对齐白框、1号浅底描边按钮、真实选中加深、11px灰字小勾反馈。
 - [定点迁移脚本](common-code/onboarding/apply-share-guide.mjs)：按已确认营销实际代码修正分享菜单与主动安装指引；运行 `node apply-share-guide.mjs path/to/goldy-header.js`，旧源码不匹配停止，已经集成的应用不得重复执行。保留原有品牌、账号、设置和安装流程。用 `data-goldy-active-theme` 映射当前主题（不锁定其他应用色相）；必要时用 `--goldy-page-bg` 和 `--goldy-share-active` 提供当前主题颜色。CSS 后加载以替换旧样式。
 - 已用原营销源码逐字重建已确认的 JS；营销 0909 分享菜单由用户确认。其他 App 未授权同步发布，不宣称已验收。桌面独立模式仅阻止自动弹出，主动入口保留，Android 不调用不可用原生安装提示。
+
+### 强制接入清单（2026-12-15，取代旧待确认接入口径）
+
+- GA-FIRST、GA-ACCOUNT、GA-REGISTER 是默认必接模块。使用上列生理期真实源码及账号依赖，按目标 App 适配真实统一 Firebase 项目、账号适配器和隐私文案；不得只复制安装/分享部分。检查 canOpenAccount/openAccount 等实际接口及首次页账号渲染条件，移除历史禁用状态，确保语言确认后登录、注册、忘记密码可操作，且保留跳过。无需逐 App 再征求接入同意。技术阻塞明确报告，不伪造功能。
+- 指引表头示意与真实首页必须同步完整结构及样式依赖；检查 #goldy-language-header-sample、#goldy-guide-header-sample 等实际节点及其 .goldy-header-row 包装层是否破坏网格。必要时对示意中的包装层使用 display:contents，使头像、名称、操作及语言各自占位；不得全局修改真实首页结构。登录/注册示意同样核验。按规则本检查中英文与四种手机宽度，不能仅验证首页。
+
+
+### 指引示意表头接入修正（2026-12-15）
+GA-HEADER 通用 CSS/JS 同时适配首次指引、注册及安装末步示意表头。网格内部 `.goldy-header-row` 须使用 `display:contents`，品牌、Logo、图标分别占列；长名称按实际列宽适配。通用 CSS 必须在应用指引 CSS 后加载，保留大语言按钮及既有账号真实能力。命理截图暴露旧通用代码只覆盖首页的缺口；其他应用逐一适配验证。
+
+### GA-HEADER 透明背景及网页/桌面图标分离（20261215-1217）
+- 用户确认：通用顶部表头默认透明，只复用结构、布局与交互，不引用模板整体背景。时间区域、按钮与应用主体主题保留。
+- 固定版本源码：[GA-HEADER 20261215-1217](https://github.com/goldy-apps/goldy-apps.github.io/blob/main/common-code/backup/GA-HEADER/20261215-1217/goldy-header-time-navigation.css)；基准中央提交 `603e87aa438003842e7c3876091560e07b061590`，源文件 `common-code/header-time-navigation/goldy-header-time-navigation.css`。此版本仅调整背景规则；其他布局、时间、导航和业务不变。
+- 已分别确认图标的应用，网页表头与安装确认示意使用各自素材；安装 manifest / apple-touch-icon 保持原确认安装图标。接入时检查本地旧背景覆盖及安装示意图标来源。
+- 本轮仅命理应用实施；中央归档不代表其他应用已上线。真机视觉及系统安装尚未验收。
