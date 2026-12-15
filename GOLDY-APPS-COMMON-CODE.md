@@ -68,6 +68,11 @@ GA-HEADER 通用 CSS/JS 同时适配首次指引、注册及安装末步示意�
 
 ### GA-HEADER 透明背景及网页/桌面图标分离（20261215-1217）
 - 用户确认：通用顶部表头默认透明，只复用结构、布局与交互，不引用模板整体背景。时间区域、按钮与应用主体主题保留。
-- 固定版本源码：[GA-HEADER 20261215-1217](https://github.com/goldy-apps/goldy-apps.github.io/blob/main/common-code/backup/GA-HEADER/20261215-1217/goldy-header-time-navigation.css)；基准中央提交 `603e87aa438003842e7c3876091560e07b061590`，源文件 `common-code/header-time-navigation/goldy-header-time-navigation.css`。此版本仅调整背景规则；其他布局、时间、导航和业务不变。
+- 固定版本源码：[GA-HEADER 20261215-1217](common-code/backup/GA-HEADER/20261215-1217/goldy-header-time-navigation.css)；基准中央提交 `603e87aa438003842e7c3876091560e07b061590`，源文件 `common-code/header-time-navigation/goldy-header-time-navigation.css`。此版本仅调整背景规则；其他布局、时间、导航和业务不变。
 - 已分别确认图标的应用，网页表头与安装确认示意使用各自素材；安装 manifest / apple-touch-icon 保持原确认安装图标。接入时检查本地旧背景覆盖及安装示意图标来源。
 - 本轮仅命理应用实施；中央归档不代表其他应用已上线。真机视觉及系统安装尚未验收。
+
+### GA-VERSION / GA-HEADER 连续场景（20261215-1232）
+- [GA-VERSION 透明底 CSS](https://github.com/goldy-apps/goldy-apps.github.io/blob/main/common-code/releases/20261215-1232/goldy-version.css) 以固定发布路径直接引用，保留现有真实版本渲染、字号与底部导航安全区；不加独立背景、分隔装饰线或阴影。
+- 可切换大场景首页采用实际选择的场景为唯一连续背景层，透明表头、场景内容及透明版本号同步叠加其上，其他业务页保留主题背景，底部导航与指引白色窗口原样。场景资源、状态与切换回调由应用传入，禁止重复铺图。
+- 本次接入命理，其他应用不自动覆盖；真机视觉验收待完成。

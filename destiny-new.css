@@ -35,3 +35,10 @@ body[data-goldy-common-shell] main>.header{background:transparent!important;bord
 #meihua-root .mh-now{min-height:40px;background:#fff}#meihua-root .mh-now[aria-pressed=true]{background:var(--gh-selected,#dcc5ef)}
 .mh-number-box{display:grid;justify-items:center;gap:4px;padding:12px 8px;margin:10px 0;background:var(--gh-soft,#faf4ff);color:var(--gh-ink,#654280);border-radius:9px}.mh-number-box span,.mh-number-box small{font-size:12px}.mh-number-box strong{font-size:clamp(22px,6vw,28px);line-height:1.2}.mh-number-box small:empty{display:none}
 .mh-topic-select>h3{display:inline-block;margin-right:6px}.mh-topic-select>h3[hidden]{display:none}.mh-optional{color:#777;font-size:12px}.mh-topic-buttons button{display:grid;justify-items:center;align-content:center;gap:4px;padding:7px 3px}.mh-topic-buttons svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* One continuous scene from the transparent brand header to the transparent version footer. */
+body[data-goldy-common-shell][data-destiny-tab="home"] main{display:flex;flex-direction:column;box-sizing:border-box;min-height:100svh;padding:0 0 calc(78px + env(safe-area-inset-bottom,0px))!important;background-color:var(--goldy-page-bg,#fdfbff)!important;background-image:var(--destiny-home-scene,url('/english/v39-scene-forest-stairs.webp?v=20261214-1713'))!important;background-size:100% 100%!important;background-position:center top!important;background-repeat:no-repeat!important}
+body[data-destiny-tab="home"] main>.header{flex:none;margin:0;z-index:2}
+body[data-destiny-tab="home"] #destiny-home{flex:1;min-height:0;display:flex;flex-direction:column;background:transparent!important}
+body[data-destiny-tab="home"] #destiny-home iframe{flex:1;min-height:0;height:calc(100svh - 170px - env(safe-area-inset-bottom,0px));width:100%;border-radius:0;background:transparent!important}
+body[data-destiny-tab="home"] #goldy-release-version{flex:none;position:static!important;padding:3px 6px 4px!important;line-height:1.4;color:var(--gh-ink);background:transparent!important;border:0!important;pointer-events:none!important}
