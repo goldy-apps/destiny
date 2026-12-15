@@ -12,7 +12,7 @@
  function render(){document.body.dataset.destinyTab=tab;home.hidden=tab!=='home';mh.hidden=tab!=='meihua';old.hidden=!['bazi','ziwei'].includes(tab);me.hidden=tab!=='me';drawNav();
  if(!old.hidden){adapter.setMode(tab);old.hidden=false;}
  if(!mh.hidden)window.GoldyMeihuaUI.setLanguage(lang);
- if(!me.hidden)me.innerHTML='<section class="panel"><h2>'+t('个人中心','Personal centre')+'</h2><p>'+t('当前命盘资料仅保存在本设备。','Chart profiles are stored on this device.')+'</p><p class="small">'+t('统一账号尚未开放。','Goldy Account is not enabled yet.')+'</p></section>';
+ if(!me.hidden){me.innerHTML='<section class="panel"><h2>'+t('个人中心','Personal centre')+'</h2><p>'+t('当前命盘资料仅保存在本设备。','Chart profiles are stored on this device.')+'</p></section>';const b=document.createElement('button');b.type='button';b.textContent=t('Goldy Account 账号','Goldy Account');b.onclick=()=>adapter.openAccount?.();me.firstElementChild.append(b)}
  const frame=home.querySelector('iframe');frame.title=t('天使换装','Angel wardrobe');if(frame.contentWindow)frame.contentWindow.postMessage({type:'goldy-destiny-language',lang},location.origin);
  }
  nav.addEventListener('click',e=>{const b=e.target.closest('[data-destiny-tab]');if(b){tab=b.dataset.destinyTab;render();}});
