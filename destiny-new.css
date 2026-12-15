@@ -39,6 +39,10 @@ body[data-goldy-common-shell] main>.header{background:transparent!important;bord
 /* One continuous scene from the transparent brand header to the transparent version footer. */
 body[data-goldy-common-shell][data-destiny-tab="home"] main{display:flex;flex-direction:column;box-sizing:border-box;min-height:100svh;padding:0 0 calc(78px + env(safe-area-inset-bottom,0px))!important;background-color:var(--goldy-page-bg,#fdfbff)!important;background-image:var(--destiny-home-scene,url('/english/v39-scene-forest-stairs.webp?v=20261214-1713'))!important;background-size:100% 100%!important;background-position:center top!important;background-repeat:no-repeat!important}
 body[data-destiny-tab="home"] main>.header{flex:none;margin:0;z-index:2}
-body[data-destiny-tab="home"] #destiny-home{flex:1;min-height:0;display:flex;flex-direction:column;background:transparent!important}
-body[data-destiny-tab="home"] #destiny-home iframe{flex:1;min-height:0;height:calc(100svh - 170px - env(safe-area-inset-bottom,0px));width:100%;border-radius:0;background:transparent!important}
-body[data-destiny-tab="home"] #goldy-release-version{flex:none;position:static!important;padding:3px 6px 4px!important;line-height:1.4;color:var(--gh-ink);background:transparent!important;border:0!important;pointer-events:none!important}
+body[data-destiny-tab="home"] #destiny-home{flex:none;min-height:0;display:block;background:transparent!important}
+/* The shared angel world is 9:20. Give it the entire natural height; the outer document scrolls. */
+body[data-destiny-tab="home"] #destiny-home iframe{display:block;flex:none;width:100%;height:auto;aspect-ratio:9/20;min-height:0;max-height:none;border-radius:0;background:transparent!important}
+body[data-destiny-tab="home"] #goldy-release-version{flex:none;position:static!important;inset:auto!important;margin:0!important;padding:8px 6px 10px!important;line-height:1.4;color:var(--gh-ink);background:transparent!important;border:0!important;pointer-events:none!important}
+/* Preview pearl-white only on the transparent live home header; other theme surfaces stay unchanged. */
+body[data-goldy-common-shell][data-destiny-tab="home"] main>.header #goldy-onboarding.goldy-header-controls{color:#FFFDF5!important}
+body[data-goldy-common-shell][data-destiny-tab="home"] main>.header #goldy-onboarding.goldy-header-controls .goldy-header-brand,body[data-goldy-common-shell][data-destiny-tab="home"] main>.header #goldy-onboarding .goldy-header-icons button{color:#FFFDF5!important}
