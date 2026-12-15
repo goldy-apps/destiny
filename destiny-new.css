@@ -46,3 +46,6 @@ body[data-destiny-tab="home"] #goldy-release-version{flex:none;position:static!i
 
 /* The live English shared component reports its full content height. The parent never crops it. */
 body[data-destiny-tab="home"] #destiny-home iframe{height:var(--goldy-shared-home-height,auto);aspect-ratio:9/20}
+
+/* 20261215-2135: preserve the continuous scene; never crop the shared grid overflow. */
+body[data-destiny-tab="home"] #destiny-home iframe{height:var(--goldy-shared-home-height,auto);aspect-ratio:9/20;max-height:none;min-height:0}
