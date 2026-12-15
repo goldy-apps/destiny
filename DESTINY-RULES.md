@@ -41,3 +41,8 @@
 - 首页场景作为唯一连续背景层，同时覆盖顶部透明表头、天使场景内容和底部透明版本号；切换场景即时同步，业务页面维持原主题背景，底部主导航与指引窗口原样。版本号沿用实际发布配置、居中单行且透明。统一账号引用中央 GA-ACCOUNT 运行入口，保留既有统一项目，按真实服务状态显示登录、注册、验证及找回密码。
 
 - 版本号随外层网页自然滚动，在完整9:20天使场景之后，不占用人物容器高度、不悬浮；保留完整双脚及导航安全区。以中央最新版通用规则为准。撤销珍珠白试色，首页品牌字及三个操作图标恢复紫色。
+
+## 20261215-1509｜GA-COMMON-LIVE 共享首页及上下框
+- 以英语正式共享首页 `/english/shared-home.html?app=destiny` 为唯一场景及角色/换装运行来源；此入口重新加载时读取英语最新首页 DOM、CSS 和标记的共享运行脚本，不复制素材、脚本或英语学习数据。各应用角色/场景选择仍独立。
+- 上下框直接引用 `/english/shared/chrome/current/goldy-header.css`、`/english/shared/chrome/current/goldy-header.js`、`/english/shared/chrome/current/goldy-nav.css`、`/english/shared/chrome/current/goldy-nav-space.js`。保留命理原五栏目、独立主题、品牌、语言及命盘存储。源清单 `/english/shared/chrome/current/manifest.json`；移除旧备份 CSS、旧导航和旧本地表头运行引用。正式母版更新后重新加载自动跟随；版本号透明，45px 导航背景、5px底部留白、30%透明度由母版管理。
+- 账号接入英语共享 Goldy Account 运行组件；命盘仍本机存储，不上传、不迁移。源已接入，Pages、真机、真实账号未验；参见中央 [通用规则本](https://github.com/goldy-apps/goldy-apps.github.io/blob/main/GOLDY-APPS-COMMON-RULES.md)。

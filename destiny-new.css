@@ -1,9 +1,9 @@
 html body[data-goldy-common-shell]{background:var(--goldy-page-bg,#fdfbff)!important}
-body[data-goldy-common-shell] main{padding-bottom:var(--goldy-nav-space)!important;max-width:58rem!important}
+body[data-goldy-common-shell] main{padding-bottom:var(--goldy-nav-space,45px)!important;max-width:58rem!important}
 body[data-goldy-common-shell] main>.header{background:transparent!important;border:0!important;padding:0!important}
 #destiny-home[hidden],#meihua-root[hidden],#destiny-me[hidden]{display:none!important}
 #destiny-home iframe{display:block;width:100%;height:min(145vw,780px);min-height:460px;border:0;border-radius:12px;background:var(--goldy-page-bg)}
-body[data-goldy-english-nav-host]{--goldy-deep:var(--gh-ink,#654280);--goldy-edge:var(--gh-border,#ddcbe9);--goldy-light:var(--ga-white,#fff)}
+body[data-goldy-chrome-follow]{--goldy-deep:var(--gh-ink,#654280);--goldy-edge:var(--gh-border,#ddcbe9);--goldy-shell-theme-light:var(--gh-soft,#FAF4FF)}
 .mh-controls>.primary{width:100%}
 .mh-inputs{display:flex;gap:8px;margin:10px 0}.mh-inputs label{flex:1;min-width:0;font-size:13px}
 .mh-clock{font-size:20px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
@@ -37,7 +37,7 @@ body[data-goldy-english-nav-host]{--goldy-deep:var(--gh-ink,#654280);--goldy-edg
 .mh-topic-select>h3{display:inline-block;margin-right:6px}.mh-topic-select>h3[hidden]{display:none}.mh-optional{color:#777;font-size:12px}.mh-topic-buttons button{display:grid;justify-items:center;align-content:center;gap:4px;padding:7px 3px}.mh-topic-buttons svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 /* One continuous scene from the transparent brand header to the transparent version footer. */
-body[data-goldy-common-shell][data-destiny-tab="home"] main{display:flex;flex-direction:column;box-sizing:border-box;min-height:100svh;padding:0 0 var(--goldy-nav-space)!important;background-color:var(--goldy-page-bg,#fdfbff)!important;background-image:var(--destiny-home-scene,url('/english/v39-scene-forest-stairs.webp?v=20261214-1713'))!important;background-size:100% 100%!important;background-position:center top!important;background-repeat:no-repeat!important}
+body[data-goldy-common-shell][data-destiny-tab="home"] main{display:flex;flex-direction:column;box-sizing:border-box;min-height:100svh;padding:0 0 var(--goldy-nav-space,45px)!important;background-color:var(--goldy-page-bg,#fdfbff)!important;background-image:var(--destiny-home-scene,url('/english/v39-scene-forest-stairs.webp?v=20261214-1713'))!important;background-size:100% 100%!important;background-position:center top!important;background-repeat:no-repeat!important}
 body[data-destiny-tab="home"] main>.header{flex:none;margin:0;z-index:2}
 body[data-destiny-tab="home"] #destiny-home{flex:none;min-height:0;display:block;background:transparent!important}
 /* The shared angel world is 9:20. Give it the entire natural height; the outer document scrolls. */
