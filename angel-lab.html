@@ -7,7 +7,7 @@
 <script>
 (()=>{'use strict';const $=s=>document.querySelector(s),en=new URLSearchParams(location.search).get('lang')==='en',t=(z,e)=>en?e:z;
 document.documentElement.lang=en?'en':'zh-Hans';if(parent!==window)document.body.dataset.embedded='1';
-const words={title:t('专属天使 · 全景测试','My Angel · Full home test'),intro:t('实时引用魔法英语首页：场景、天使、服装、宠物及灵动功能卡。测试操作不会修改正式首页。','Live English home: scenes, angels, wardrobe, pets and orbit cards. Test only.'),uploadText:t('上传一张照片','Upload one photo'),reset:t('恢复原脸','Restore original'),blink:t('测试眨眼','Test blink'),privacy:t('照片仅在当前浏览器内存中处理，不上传服务器，不保存到账号。','Photo stays in this browser session; no server upload or account storage.'),adjustNote:t('已按眉眼、鼻尖、嘴巴及下巴多点定位，自动等比缩放及肤色融合。微调为可选项。','Multi-landmark proportional alignment and skin blending. Fine adjustments are optional.'),zoomLabel:t('脸部大小','Face scale'),xLabel:t('照片左右','Photo X'),yLabel:t('照片上下','Photo Y'),eyeLabel:t('眼睛高度','Eye height')};for(const [id,s] of Object.entries(words)){const el=$('#'+id);if(el)el.textContent=s;}
+const words={title:t('专属天使 · 全景测试','My Angel · Full home test'),intro:t('实时引用魔法英语首页：场景、天使、服装、宠物及灵动功能卡。测试操作不会修改正式首页。','Live English home: scenes, angels, wardrobe, pets and orbit cards. Test only.'),uploadText:t('上传一张照片','Upload one photo'),reset:t('恢复原脸','Restore original'),blink:t('测试眨眼','Test blink'),privacy:t('照片仅在当前浏览器内存中处理，不上传服务器，不保存到账号。','Photo stays in this browser session; no server upload or account storage.'),adjustNote:t('只提取眉毛、眼睛、鼻子和嘴巴，保留天使底模皮肤；多点定位和微调保持不变。','Feature-only transfer; original angel skin retained. Fine adjustments are optional.'),zoomLabel:t('脸部大小','Face scale'),xLabel:t('照片左右','Photo X'),yLabel:t('照片上下','Photo Y'),eyeLabel:t('眼睛高度','Eye height')};for(const [id,s] of Object.entries(words)){const el=$('#'+id);if(el)el.textContent=s;}
 const home=$('#home'),scene=$('#scene'),status=$('#status'),photo=$('#photo'),adjust=$('#adjust');
 const rows=[['account','我的账号','My Account',''],['profile','个人资料','My Profile',''],['settings','设置','Settings','']],lower=[['theme','主题设置','Theme',''],['language','语言设置','Language',''],['share','分享软件','Share app',''],['install','添加到主屏幕','Add to Home',''],['security','隐私与安全','Privacy & safety',''],['cache','清理缓存','Clear cache',''],['about','关于软件','About',''],['upload','上传照片','Upload photo',''],['restore','恢复原脸','Restore face',''],['blink','眨眼测试','Blink test','']];
 const glyphs={account:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a8 8 0 0 1 16 0v2',profile:'M4 4h16v16H4z M8 9h.01 M12 8h5 M12 12h5 M7 16h10',settings:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2',theme:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 0-4h-1a2 2 0 0 1 0-4h3a5 5 0 0 0 0-10z M7 11h.01 M9 7h.01 M14 7h.01',language:'M3 5h12 M9 3v2 M13 5c-1 6-5 10-10 12 M5 9c2 4 4 6 8 8 M14 21l4-10 4 10 M16 18h4',share:'M12 15V3 M8 7l4-4 4 4 M7 10H5v11h14V10h-2',install:'M7 2h10v20H7z M11 19h2',security:'M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6z M8 12l3 3 5-6',cache:'M3 6h18 M8 6V3h8v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',about:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 11v5 M12 8h.01',upload:'M12 16V3 M7 8l5-5 5 5 M4 16v5h16v-5',restore:'M3 12a9 9 0 0 1 15.7-6L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-15.7 6L3 16 M8 16H3v5',blink:'M2 12q10-13 20 0q-10 13-20 0z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6'};
@@ -196,6 +196,7 @@ function drawSource(w,h,rect,actor,mode){
  const sx=w/rect.w,sy=h/rect.h;
  function point(p){const q=rotate(p);return {x:sx*(tx+scale*q.x),y:sy*(ty+scale*q.y)}}
  lockedEyes=f.eyes.map(point);
+ canvas.featurePoints=P.map(point);
  ctx.imageSmoothingQuality='high';
  // Keep the original face-outline clipping and all original sprite coordinates.
  ctx.beginPath();f.outline.forEach((p,i)=>{const q=point(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.clip();
@@ -208,45 +209,85 @@ function faceDistance(u,v){
  const rx=.49-.09*clamp((v-.64)/.36,0,1);
  return Math.hypot((u-.5)/rx,(v-.49)/.40);
 }
+// Transfer feature geometry/detail only, never the uploaded cheek/forehead/chin skin.
+// The original angel skin supplies the background for every feature.
+const FEATURE_PATHS={
+ eyes:[[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246],[362,382,381,380,374,373,390,249,263,466,388,387,386,385,384,398]],
+ brows:[[70,63,105,66,107,55,65,52,53,46],[336,296,334,293,300,276,283,282,295,285]],
+ lips:[[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146]]
+};
+function featureMask(w,h,points,paths,blur=0){
+ const m=canvasOf(w,h),g=m.getContext('2d');g.fillStyle='white';
+ for(const indices of paths){g.beginPath();indices.forEach((id,i)=>{const p=points[id];if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))throw Error('Invalid feature landmark');i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)});g.closePath();g.fill()}
+ if(!blur)return readPixels(m).data;
+ // Two-pass box blur of alpha, portable to Safari without Canvas filter support.
+ const raw=readPixels(m).data,temp=new Float32Array(w*h),out=new Uint8ClampedArray(w*h*4),r=Math.ceil(blur),n=2*r+1;
+ for(let y=0;y<h;y++){let sum=0;for(let j=-r;j<=r;j++)sum+=raw[(y*w+clamp(j,0,w-1))*4+3];for(let x=0;x<w;x++){temp[y*w+x]=sum/n;sum+=raw[(y*w+clamp(x+r+1,0,w-1))*4+3]-raw[(y*w+clamp(x-r,0,w-1))*4+3]}}
+ for(let x=0;x<w;x++){let sum=0;for(let j=-r;j<=r;j++)sum+=temp[clamp(j,0,h-1)*w+x];for(let y=0;y<h;y++){out[(y*w+x)*4+3]=sum/n;sum+=temp[clamp(y+r+1,0,h-1)*w+x]-temp[clamp(y-r,0,h-1)*w+x]}}
+ return out;
+}
+function localLuminance(p,w,h){
+ const sum=new Float64Array((w+1)*(h+1)),weights=new Float64Array(sum.length),stride=w+1;
+ for(let y=0;y<h;y++){let row=0,count=0;for(let x=0;x<w;x++){const i=(y*w+x)*4,weight=p[i+3]/255;row+=(.299*p[i]+.587*p[i+1]+.114*p[i+2])*weight;count+=weight;sum[(y+1)*stride+x+1]=sum[y*stride+x+1]+row;weights[(y+1)*stride+x+1]=weights[y*stride+x+1]+count}}
+ return (x,y,rx,ry)=>{const l=Math.max(0,x-rx),r=Math.min(w,x+rx+1),t=Math.max(0,y-ry),b=Math.min(h,y+ry+1),area=a=>a[b*stride+r]-a[t*stride+r]-a[b*stride+l]+a[t*stride+l];return area(sum)/Math.max(1,area(weights))};
+}
 function makeFusion(base,texture,rect,actor,mode){
- const w=320,h=360,ref=canvasOf(w,h),blank=canvasOf(w,h),user=drawSource(w,h,rect,actor,mode);
+ const w=320,h=360,ref=canvasOf(w,h),blank=canvasOf(w,h),user=drawSource(w,h,rect,actor,mode),points=user.featurePoints;
  ref.getContext('2d').drawImage(base,rect.x,rect.y,rect.w,rect.h,0,0,w,h);
  blank.getContext('2d').drawImage(texture,0,0,w,h);
- const reference=readPixels(ref).data,skin=readPixels(blank).data,original=readPixels(user),pixels=original.data;
- const targetTone=skinStats(reference,w,h),userTone=skinStats(pixels,w,h),blankTone=skinStats(skin,w,h);
- // Match illuminant and edge skin, preserve inner-face texture and most of
- // the user's individual tone. No per-animation color recomputation.
+ const original=readPixels(ref).data,skin=readPixels(blank).data,p=readPixels(user).data;
+ const targetTone=skinStats(original,w,h),blankTone=skinStats(skin,w,h);
+ const eyeMask=featureMask(w,h,points,FEATURE_PATHS.eyes,2),browMask=featureMask(w,h,points,FEATURE_PATHS.brows,3),lipMask=featureMask(w,h,points,FEATURE_PATHS.lips,2);
+ const local=localLuminance(p,w,h);
+ const nose=points[1],bridge=points[168],noseL=points[98],noseR=points[327],noseBottom=points[2];
+ const nx=nose.x,ny=(bridge.y+noseBottom.y)/2,nrx=Math.max(w*.045,Math.abs(noseR.x-noseL.x)*.85),nry=Math.max(h*.055,Math.abs(noseBottom.y-bridge.y)*.64);
+ const bg=canvasOf(w,h),bgctx=bg.getContext('2d'),frame=bgctx.createImageData(w,h),dst=frame.data;
+ // Erase original eyes, brows, nose and mouth on the existing head only.
+ // A broad feathered blank base leaves the original hair/ears/neck untouched.
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-  const i=(y*w+x)*4,d=faceDistance((x+.5)/w,(y+.5)/h);
-  if(d>=1.03||pixels[i+3]===0)continue;
-  const blend=.48+.44*smooth01((d-.32)/.65);
-  const r=pixels[i],g=pixels[i+1],b=pixels[i+2],skinLike=r>g+3&&g>b+1;
-  for(let k=0;k<3;k++){const delta=clamp(targetTone[k]-userTone[k],-65,65);pixels[i+k]=clamp(pixels[i+k]+delta*blend*(skinLike?1:.40))}
+  const i=(y*w+x)*4,d=faceDistance((x+.5)/w,(y+.5)/h),a=(1-smooth01((d-.79)/.21))*(original[i+3]/255);
+  if(a<=0)continue;
+  for(let k=0;k<3;k++)dst[i+k]=clamp(skin[i+k]+targetTone[k]-blankTone[k]);
+  dst[i+3]=Math.round(a*255);
  }
- user.getContext('2d').putImageData(original,0,0);
- const closed=canvasOf(w,h);closed.getContext('2d').drawImage(user,0,0);
- closeEyePixels(closed.getContext('2d',{willReadFrequently:true}),w,h);
- function compose(face){
-  const src=readPixels(face).data,result=canvasOf(w,h),ctx=result.getContext('2d'),frame=ctx.createImageData(w,h),dst=frame.data;
+ bgctx.putImageData(frame,0,0);
+ function compose(closed){
+  const result=canvasOf(w,h),ctx=result.getContext('2d');ctx.drawImage(bg,0,0);
+  const frame=ctx.getImageData(0,0,w,h),out=frame.data;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-   const i=(y*w+x)*4,d=faceDistance((x+.5)/w,(y+.5)/h);
-   // The blank is opaque under original facial features; only the outer
-   // contour feathers. The new face blends into the blank, not old eyes.
-   const baseA=(1-smooth01((d-.84)/.16))*(reference[i+3]/255);
-   const faceA=(1-smooth01((d-.72)/.23))*(src[i+3]/255);
-   const alpha=faceA+baseA*(1-faceA);if(alpha<.001)continue;
-   for(let k=0;k<3;k++){
-    const skinValue=clamp(skin[i+k]+targetTone[k]-blankTone[k]);
-    dst[i+k]=clamp((src[i+k]*faceA+skinValue*baseA*(1-faceA))/alpha);
-   }
-   dst[i+3]=Math.round(alpha*255);
+   const i=(y*w+x)*4;if(out[i+3]<5||p[i+3]<230)continue;
+   const d=faceDistance((x+.5)/w,(y+.5)/h),guard=1-smooth01((d-.80)/.20);
+   if(guard<=0)continue;
+   const l=.299*p[i]+.587*p[i+1]+.114*p[i+2],baseline=local(x,y,16,16);
+   // Brows and nose: luminance detail/relief only, not source skin RGB.
+   const browA=browMask[i+3]/255*guard;
+   const noseD=Math.hypot((x-nx)/nrx,(y-ny)/nry),noseA=(1-smooth01((noseD-.32)/.68))*guard;
+   const browDetail=-clamp((baseline-l-3)*.9,0,105)*browA;
+   const noseDetail=clamp((l-baseline)*.65,-48,24)*noseA;
+   for(let k=0;k<3;k++)out[i+k]=clamp(out[i+k]+browDetail+noseDetail);
+   // Eye opening and lip contour alone carry original iris/lip detail.
+   // Their soft masks exclude surrounding facial skin.
+   const eyeA=closed?0:eyeMask[i+3]/255*guard,lipA=lipMask[i+3]/255*guard;
+   const a=Math.max(eyeA,lipA);
+   if(a>0){for(let k=0;k<3;k++)out[i+k]=clamp(out[i+k]*(1-a)+p[i+k]*a)}
   }
-  ctx.putImageData(frame,0,0);return result;
+  ctx.putImageData(frame,0,0);
+  if(closed){
+   // Blink on the same template skin, using the detected eye corners.
+   // No uploaded skin patch is drawn; keep the existing blink cadence.
+   ctx.lineCap='round';ctx.lineJoin='round';
+   for(const pair of [[33,133,159,145],[362,263,386,374]]){
+    const [a,b,u,l]=pair.map(i=>points[i]);if(!a||!b||!u||!l)continue;
+    const left=a.x<b.x?a:b,right=a.x<b.x?b:a,midX=(left.x+right.x)/2,midY=(left.y+right.y)/2,curve=Math.max(1,Math.min(7,Math.abs(l.y-u.y)*.27));
+    ctx.beginPath();ctx.moveTo(left.x,left.y);ctx.quadraticCurveTo(midX,midY+curve,right.x,right.y);
+    ctx.strokeStyle='rgba(94,57,43,.68)';ctx.lineWidth=Math.max(1,Math.min(2.3,(right.x-left.x)*.028));ctx.stroke();
+   }
+  }
+  return result;
  }
- return {open:compose(user),closed:compose(closed)};
+ return {open:compose(false),closed:compose(true)};
 }
 // Personalized frames are composited once per photo/adjustment/outfit.
-// The original <img> alone owns scale and suspension.
 async function buildFrames(job,epoch){
  const {img,engine,actor,mode}=job;
  const [texture,entries]=await Promise.all([blankTexture(),Promise.all([1,2].map(async wing=>{
@@ -268,7 +309,7 @@ async function buildFrames(job,epoch){
  await Promise.all(Object.values(frames).map(async url=>{const pre=new Image();pre.src=url;await pre.decode()}));
  if(epoch!==renderEpoch||target!==job||!source||!img.isConnected)return;
  frameCache=frames;shown='';building=false;
- status.textContent=t('已完成五官多点定位及肤色融合，可预览眨眼。','Multi-landmark alignment and skin blending complete. Blink preview ready.');
+ status.textContent=t('已完成五官融合，保留原天使皮肤，可预览眨眼。','Features blended onto original angel skin. Blink preview ready.');
 }
 function tick(now){
  raf=requestAnimationFrame(tick);if(!source||!ready)return;
