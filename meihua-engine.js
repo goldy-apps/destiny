@@ -10,13 +10,19 @@ window.GoldyMeihua=(function makeMeihua(){
  const generates={木:'火',火:'土',土:'金',金:'水',水:'木'}, controls={木:'土',土:'水',水:'火',火:'金',金:'木'};
  const relation=(a,b)=>a===b?'比和':generates[a]===b?'体生用':generates[b]===a?'用生体':controls[a]===b?'体克用':'用克体';
  const lineName=(n,y)=>n===1?(y?'初九':'初六'):n===6?(y?'上九':'上六'):(y?'九':'六')+'一二三四五六'[n-1];
- function cast(values){
-  if(!Array.isArray(values)||![2,3].includes(values.length)||values.some(v=>!Number.isSafeInteger(v)||v<0||v>999999999))throw Error('Invalid numbers');
-  const [a,b,c]=values,u=remainder(a,8),l=remainder(b,8),moving=remainder(values.length===2?a+b:c,6),original=hex(u,l),x=original.lines,mutual=byLines(x.slice(1,4).concat(x.slice(2,5))),changed=byLines(x.map((v,i)=>i===moving-1?1-v:v));
+ function cast(values,algorithm='numeric-v1'){
+  const calendar=algorithm==='calendar-v1';
+  if(!Array.isArray(values)||(calendar?values.length!==4:![2,3].includes(values.length))||values.some(v=>!Number.isSafeInteger(v)||v<0||v>999999999))throw Error('Invalid numbers');
+  const [a,b,c,h]=values;
+  if(calendar&&(a<1||a>12||b<1||b>12||c<1||c>30||h<1||h>12))throw Error('Invalid calendar numbers');
+  const upper=calendar?a+b+c:a,lower=calendar?upper+h:values.length===3&&algorithm==='numeric-combined-v1'?b+c:b,move=calendar?lower:values.length===2?a+b:algorithm==='numeric-v1'?c:a+b+c;
+  const u=remainder(upper,8),l=remainder(lower,8),moving=remainder(move,6),original=hex(u,l),x=original.lines,mutual=byLines(x.slice(1,4).concat(x.slice(2,5))),changed=byLines(x.map((v,i)=>i===moving-1?1-v:v));
   const body=moving<=3?u:l,use=moving<=3?l:u,changedUse=moving<=3?changed.l:changed.u;
-  return {values,u,l,moving,line:lineName(moving,x[moving-1]),original,mutual,changed,body,use,changedUse,first:relation(trigrams[body].el,trigrams[use].el),last:relation(trigrams[body].el,trigrams[changedUse].el)};
+  return {values,algorithm,formula:[upper,lower,move],u,l,moving,line:lineName(moving,x[moving-1]),original,mutual,changed,body,use,changedUse,first:relation(trigrams[body].el,trigrams[use].el),last:relation(trigrams[body].el,trigrams[changedUse].el)};
  }
- function timeNumbers(h,m,wanted){if(!Number.isInteger(h)||h<0||h>23||!Number.isInteger(m)||m<0||m>59)throw Error('Invalid time');const raw=String(h)+String(m).padStart(2,'0');return wanted===3&&h>0&&h<10?[...raw].map(Number):[h,m];}
+ function timeNumbers(h,m,wanted){if(!Number.isInteger(h)||h<0||h>23||!Number.isInteger(m)||m<0||m>59)throw Error('Invalid time');return wanted===3?[h,Math.floor(m/10),m%10]:[h,m];}
+ function calendarNumbers(d){if(!(d instanceof Date)||!Number.isFinite(+d))throw Error('Invalid date');
+ const p=new Intl.DateTimeFormat('en-u-ca-chinese',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'}).formatToParts(new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)));const get=k=>p.find(x=>x.type===k)?.value;const y=Number(get('relatedYear')),m=parseInt(get('month'),10),day=parseInt(get('day'),10);if(!y||!m||!day)throw Error('Lunar calendar unavailable');return [((y-4)%12+12)%12+1,m,day,Math.floor((d.getHours()+1)/2)%12+1];}
  const all=[];for(let u=1;u<=8;u++)for(let l=1;l<=8;l++)all.push(hex(u,l));all.sort((a,b)=>a.id-b.id);
- return {trigrams,cast,timeNumbers,all,hex,relation};
+ return {trigrams,cast,timeNumbers,calendarNumbers,all,hex,relation};
 })();
