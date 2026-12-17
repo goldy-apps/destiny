@@ -12,7 +12,7 @@
  function render(){document.body.dataset.destinyTab=tab;home.hidden=tab!=='home';mh.hidden=tab!=='meihua';old.hidden=!['bazi','ziwei'].includes(tab);me.hidden=tab!=='me';drawNav();
  if(!old.hidden){adapter.setMode(tab);old.hidden=false;}
  if(!mh.hidden)window.GoldyMeihuaUI.setLanguage(lang);
- if(!me.hidden){let lab=me.querySelector('#destiny-angel-lab');if(!lab||lab.dataset.lang!==lang){me.replaceChildren();lab=document.createElement('iframe');lab.id='destiny-angel-lab';lab.title=t('个人中心','Personal centre');lab.dataset.lang=lang;lab.src='/destiny/angel-lab.html?v=20261218-0015&lang='+encodeURIComponent(lang);lab.style.cssText='display:block;width:100%;height:950px;border:0;margin:0;background:transparent';me.append(lab)}}else{me.querySelector('#destiny-angel-lab')?.remove()}
+ if(!me.hidden){let lab=me.querySelector('#destiny-angel-lab');if(!lab||lab.dataset.lang!==lang){me.replaceChildren();lab=document.createElement('iframe');lab.id='destiny-angel-lab';lab.title=t('个人中心','Personal centre');lab.dataset.lang=lang;lab.src='/destiny/angel-lab.html?v=20261218-0023&lang='+encodeURIComponent(lang);lab.style.cssText='display:block;width:100%;height:950px;border:0;margin:0;background:transparent';me.append(lab)}}else{me.querySelector('#destiny-angel-lab')?.remove()}
  const frame=home.querySelector('iframe');frame.title=t('天使换装','Angel wardrobe');if(frame.contentWindow)frame.contentWindow.postMessage({type:'goldy-destiny-language',lang},location.origin);
  }
  function openPersonalModule(id){
