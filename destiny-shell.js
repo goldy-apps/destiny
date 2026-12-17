@@ -12,10 +12,32 @@
  function render(){document.body.dataset.destinyTab=tab;home.hidden=tab!=='home';mh.hidden=tab!=='meihua';old.hidden=!['bazi','ziwei'].includes(tab);me.hidden=tab!=='me';drawNav();
  if(!old.hidden){adapter.setMode(tab);old.hidden=false;}
  if(!mh.hidden)window.GoldyMeihuaUI.setLanguage(lang);
- if(!me.hidden){let lab=me.querySelector('#destiny-angel-lab');if(!lab||lab.dataset.lang!==lang){me.replaceChildren();lab=document.createElement('iframe');lab.id='destiny-angel-lab';lab.title=t('个人中心','Personal centre');lab.dataset.lang=lang;lab.src='/destiny/angel-lab.html?v=20261218-0003&lang='+encodeURIComponent(lang);lab.style.cssText='display:block;width:100%;height:950px;border:0;margin:0;background:transparent';me.append(lab)}}else{me.querySelector('#destiny-angel-lab')?.remove()}
+ if(!me.hidden){let lab=me.querySelector('#destiny-angel-lab');if(!lab||lab.dataset.lang!==lang){me.replaceChildren();lab=document.createElement('iframe');lab.id='destiny-angel-lab';lab.title=t('个人中心','Personal centre');lab.dataset.lang=lang;lab.src='/destiny/angel-lab.html?v=20261218-0015&lang='+encodeURIComponent(lang);lab.style.cssText='display:block;width:100%;height:950px;border:0;margin:0;background:transparent';me.append(lab)}}else{me.querySelector('#destiny-angel-lab')?.remove()}
  const frame=home.querySelector('iframe');frame.title=t('天使换装','Angel wardrobe');if(frame.contentWindow)frame.contentWindow.postMessage({type:'goldy-destiny-language',lang},location.origin);
  }
- window.addEventListener('message',e=>{const lab=me.querySelector('#destiny-angel-lab');if(!lab||e.origin!==location.origin||e.source!==lab.contentWindow)return;const d=e.data;if(d?.type==='goldy-destiny-angel-lab-size'&&Number.isFinite(d.height)&&d.height>100&&d.height<12000){const h=Math.ceil(d.height)+'px';if(lab.style.height!==h)lab.style.height=h}else if(d?.type==='goldy-destiny-angel-lab-account'){adapter.openAccount?.()}else if(d?.type==='goldy-destiny-angel-lab-scene'&&typeof d.image==='string'&&/^\/english\/v39-scene-[a-z-]+\.webp$/.test(d.image)){document.body.style.setProperty('--destiny-lab-scene',`url('${d.image}')`)}});
+ function openPersonalModule(id){
+ const onboarding=window.GoldyOnboarding;
+ if(id==='account'){if(adapter.openAccount)adapter.openAccount();else onboarding?.openAccount?.();return}
+ if(id==='theme'){onboarding?.openTheme?.();return}
+ if(id==='language'){onboarding?.chooseLanguage?.();return}
+ if(id==='share'){document.getElementById('goldy-header-share')?.click();return}
+ if(id==='install'){onboarding?.openGuide?.();return}
+ if(!['profile','settings','security','cache','about'].includes(id))return;
+ me.querySelector('#destiny-personal-content')?.remove();
+ const panel=document.createElement('section');panel.id='destiny-personal-content';panel.className='panel';panel.style.cssText='margin:12px;padding:14px;border-radius:14px;background:var(--goldy-page-bg,#fff);color:var(--gh-ink,#654280)';me.append(panel);
+ const close=document.createElement('button');close.type='button';close.textContent=t('‹ 返回个人中心','‹ Back to personal centre');close.onclick=()=>{panel.remove();me.querySelector('#destiny-angel-lab')?.scrollIntoView({block:'start'})};panel.append(close);
+ const content=document.createElement('div');panel.append(content);
+ if(id==='profile'){
+  const h=document.createElement('h2');h.textContent=t('个人资料','My Profile');content.append(h);
+  const user=window.GoldyAccount?.state?.();for(const [label,value] of [[t('姓名','Name'),user?.displayName],[t('邮箱','Email'),user?.email]]){const p=document.createElement('p');p.textContent=label+'：'+(value||t('未填写','Not provided'));content.append(p)}
+  const p=document.createElement('p');p.textContent=user?t('已登录 Goldy Account','Signed in to Goldy Account'):t('尚未登录 Goldy Account','Not signed in to Goldy Account');content.append(p);
+  const b=document.createElement('button');b.type='button';b.textContent=t('管理我的账号','Manage my account');b.onclick=()=>openPersonalModule('account');content.append(b);
+ }else if(window.GoldyPersonalCenter){
+  const instance=window.GoldyPersonalCenter.mount(content,{app:'destiny',lang:()=>lang,user:()=>window.GoldyAccount?.state?.(),brand:()=>t('金耀魔法命理','Goldy Magic Destiny'),actions:Object.fromEntries(['account','theme','language','share','install'].map(key=>[key,()=>openPersonalModule(key)]))});instance.open(id==='settings'?'me':id);
+ }else{const p=document.createElement('p');p.textContent=t('个人中心组件暂未加载，请刷新。','Personal centre component unavailable. Please refresh.');content.append(p)}
+ panel.scrollIntoView({block:'start'});
+ }
+ window.addEventListener('message',e=>{const lab=me.querySelector('#destiny-angel-lab');if(!lab||e.origin!==location.origin||e.source!==lab.contentWindow)return;const d=e.data;if(d?.type==='goldy-destiny-angel-lab-size'&&Number.isFinite(d.height)&&d.height>100&&d.height<12000){const h=Math.ceil(d.height)+'px';if(lab.style.height!==h)lab.style.height=h}else if(d?.type==='goldy-destiny-angel-lab-module'){openPersonalModule(d.id)}else if(d?.type==='goldy-destiny-angel-lab-scene'&&typeof d.image==='string'&&/^\/english\/v39-scene-[a-z-]+\.webp$/.test(d.image)){document.body.style.setProperty('--destiny-lab-scene',`url('${d.image}')`)}});
  nav.addEventListener('click',e=>{const b=e.target.closest('[data-destiny-tab]');if(b){tab=b.dataset.destinyTab;render();}});
  sceneFrame.addEventListener('load',()=>{sceneFrame.contentWindow.postMessage({type:'goldy-destiny-language',lang},location.origin);sceneFrame.contentWindow.postMessage({type:'goldy-destiny-scene-request'},location.origin)});
  const orig=adapter.restore.bind(adapter);
