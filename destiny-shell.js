@@ -12,7 +12,7 @@
  function render(){document.body.dataset.destinyTab=tab;home.hidden=tab!=='home';mh.hidden=tab!=='meihua';old.hidden=!['bazi','ziwei'].includes(tab);me.hidden=tab!=='me';drawNav();
  if(!old.hidden){adapter.setMode(tab);old.hidden=false;}
  if(!mh.hidden)window.GoldyMeihuaUI.setLanguage(lang);
- if(!me.hidden){me.innerHTML='<section class="panel"><h2>'+t('个人中心','Personal centre')+'</h2><p>'+t('当前命盘资料仅保存在本设备。','Chart profiles are stored on this device.')+'</p></section>';const b=document.createElement('button');b.type='button';b.textContent=t('Goldy Account 账号','Goldy Account');b.onclick=()=>adapter.openAccount?.();me.firstElementChild.append(b)}
+ if(!me.hidden){me.innerHTML='<section class="panel"><h2>'+t('个人中心','Personal centre')+'</h2><p>'+t('当前命盘资料仅保存在本设备。','Chart profiles are stored on this device.')+'</p></section>';const b=document.createElement('button');b.type='button';b.textContent=t('Goldy Account 账号','Goldy Account');b.onclick=()=>adapter.openAccount?.();me.firstElementChild.append(b);const lab=document.createElement('iframe');lab.id='destiny-angel-lab';lab.title=t('专属天使独立测试','My Angel independent test');lab.src='/destiny/angel-lab.html?v=20261217-2324&lang='+encodeURIComponent(lang);lab.style.cssText='display:block;width:100%;height:590px;border:0;margin:12px 0 0;background:transparent';me.append(lab)}else{me.querySelector('#destiny-angel-lab')?.remove()}
  const frame=home.querySelector('iframe');frame.title=t('天使换装','Angel wardrobe');if(frame.contentWindow)frame.contentWindow.postMessage({type:'goldy-destiny-language',lang},location.origin);
  }
  nav.addEventListener('click',e=>{const b=e.target.closest('[data-destiny-tab]');if(b){tab=b.dataset.destinyTab;render();}});
