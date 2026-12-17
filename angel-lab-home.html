@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><base href="/english/"><title>Angel Lab · Shared Home</title>
+<script>
+(function(){'use strict';
+// Scope every storage access in this document to memory before loading the canonical shared runtime.
+function memoryStorage(){const m=new Map();return new Proxy({get length(){return m.size},key:i=>[...m.keys()][i]??null,getItem:k=>m.get(String(k))??null,setItem:(k,v)=>{m.set(String(k),String(v))},removeItem:k=>{m.delete(String(k))},clear:()=>m.clear()},{get:(t,k)=>Reflect.has(t,k)?Reflect.get(t,k):m.get(String(k)),set:(t,k,v)=>{m.set(String(k),String(v));return true}})}
+try{for(const name of ['localStorage','sessionStorage']){const store=memoryStorage();Object.defineProperty(window,name,{value:store,configurable:false,writable:false});if(window[name]!==store)throw Error('Isolation unavailable')}}
+catch(e){document.addEventListener('DOMContentLoaded',()=>{document.getElementById('shared-status').textContent='Test storage isolation unavailable.'});return}
+const s=document.createElement('script');s.src='/english/shared-home.js?v=20261217-1734';s.defer=true;document.head.append(s);
+})();
+</script></head><body><p id="shared-status" role="status">正在引用魔法英语首页…</p></body></html>
