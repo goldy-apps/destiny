@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="/english/"><title>Goldy Angel Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#392b54;font:14px system-ui,sans-serif;background:transparent}section{padding:12px;border:1px solid #d8cbe9;border-radius:16px;background:#f9f5ff}h2{font-size:17px;margin:0 0 5px}p{font-size:12px;margin:5px 0;color:#74628c;line-height:1.5}.stage{height:clamp(230px,78vw,340px);display:grid;place-items:center;background:radial-gradient(ellipse at 50% 38%,#fff,#eee4f8);border-radius:12px;overflow:hidden;margin:10px 0}.stage img{width:100%;height:100%;min-height:0;object-fit:contain;display:block}button{font:inherit;font-size:12px;color:inherit;padding:9px 5px;background:white;border:1px solid #d8cbe9;border-radius:8px;min-height:36px;cursor:pointer}button[aria-pressed=true]{background:#e8dcfa;border-color:#9677bd}button:focus-visible{outline:2px solid #8961be}.group{display:grid;gap:6px;margin-top:7px;grid-template-columns:repeat(3,minmax(0,1fr))}.actors{grid-template-columns:repeat(2,minmax(0,1fr))}#status{min-height:18px}.version{font-size:10px}@keyframes v648AngelFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}@media(prefers-reduced-motion:reduce){.stage img{animation:none!important}}
+</style>
+<script>window.GoldyHomeContext=Object.freeze({app:'destiny-angel-lab',outfitKey:'goldy.destiny.angel-lab.outfits.v1',legacyOutfitKey:'goldy.destiny.angel-lab.legacy.v1',jackKey:'goldy.destiny.angel-lab.jack.v1',languageKey:'goldy.destiny.angel-lab.lang.v1'});</script>
+<script defer src="/english/goldy-cal-dress.js?v=20261217-2019"></script></head>
+<body><section><h2 id="title"></h2><p id="intro"></p><div class="stage"><img id="angel" alt="Goldy Angel"></div><div class="group actors" id="actors"><button data-actor="cal_angel"></button><button data-actor="jack_angel"></button></div><div class="group" id="outfits"><button data-outfit="white"></button><button data-outfit="gold"></button><button data-outfit="new"></button></div><div class="group" id="actions"><button data-action="idle"></button><button data-action="wing"></button><button data-action="side"></button><button data-action="blink"></button><button data-action="reset"></button></div><p id="status" role="status" aria-live="polite"></p><p class="version">ANGEL LAB · 20261217-2324</p></section>
+<script>
+addEventListener('DOMContentLoaded',()=>{
+const en=new URLSearchParams(location.search).get('lang')==='en',t=(z,e)=>en?e:z;
+document.documentElement.lang=en?'en':'zh-Hans';
+const $=s=>document.querySelector(s),img=$('#angel'),status=$('#status'),key=GoldyHomeContext.outfitKey;
+$('#title').textContent=t('专属天使 · 独立测试','My Angel · Independent test');
+$('#intro').textContent=t('直接引用魔法英语现有天使、服装和动作。仅测试，不修改首页。','Uses the existing English angel, outfits and poses. Test only; home remains unchanged.');
+const labels={cal_angel:t('卡乐','Cal'),jack_angel:'Jack',white:t('初始素装','Simple Outfit'),gold:t('金羽蓝晶','Golden Feathers'),new:t('金边圣袍','Golden Robe'),idle:t('灵动待机','Idle'),wing:t('扇翅','Flap'),side:t('侧身','Side'),blink:t('眨眼','Blink'),reset:t('恢复初始','Reset')};
+document.querySelectorAll('button').forEach(b=>b.textContent=labels[b.dataset.actor||b.dataset.outfit||b.dataset.action]);
+let actor='cal_angel',outfit='white',mode='idle',epoch=0,timer=0;
+const engine=window.GoldyCalDress;
+if(!engine){status.textContent=t('天使引擎加载失败，请刷新。','Angel engine failed to load. Refresh to retry.');return}
+function mark(){document.querySelectorAll('button').forEach(b=>{const k=b.dataset.actor||b.dataset.outfit||b.dataset.action;b.setAttribute('aria-pressed',String([actor,outfit,mode].includes(k)))})}
+function clear(){clearTimeout(timer);engine.clear(img);img.style.animation='';}
+function sync(){try{localStorage.setItem(key,JSON.stringify({[actor]:outfit}));dispatchEvent(new StorageEvent('storage',{key,newValue:localStorage.getItem(key)}));return engine.selected(actor)===outfit}catch{return false}}
+async function show(action){
+const id=++epoch;clear();mode=action;mark();status.textContent=t('正在加载素材…','Loading assets…');
+const frame=action==='side'?'side':action==='wing'?'wing2':action==='blink'?'wing1-blink':'wing1';
+const url=await engine.pathAsync(frame,outfit,actor);if(id!==epoch)return;
+if(!url){status.textContent=t('原始素材加载失败，请重试。','Source assets unavailable. Retry.');return}
+img.src=url;status.textContent='';
+if(action==='idle'){if(sync()){engine.setImage(img,'idle',actor)}else{status.textContent=t('浏览器存储不可用，显示静态原始素材。','Browser storage unavailable; showing original static asset.')}}
+if(action==='blink'||action==='wing'){timer=setTimeout(()=>{if(id===epoch)show('idle')},action==='blink'?155:900)}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.actor){actor=b.dataset.actor;show('idle')}else if(b.dataset.outfit){outfit=b.dataset.outfit;show('idle')}else if(b.dataset.action==='reset'){actor='cal_angel';outfit='white';show('idle')}else if(b.dataset.action){show(b.dataset.action)}});
+addEventListener('pagehide',()=>{++epoch;clear()});show('idle');
+});
+</script></body></html>
