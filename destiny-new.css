@@ -63,3 +63,11 @@ body[data-destiny-tab="home"] #destiny-home iframe{height:var(--goldy-shared-hom
 .mh-ai-dialog .mh-ai-actions .primary{background:var(--ga-deep,#b79ad9);color:white;font-weight:650}
 .mh-ai-dialog .mh-ai-status{margin:12px 0 0}
 .mh-ai-dialog textarea{width:100%;margin-top:8px;resize:vertical;font:inherit;color:inherit}
+
+
+/* 20261217-2358: profile lab only — match the original homepage's full-bleed shell. */
+body[data-goldy-common-shell][data-destiny-tab="me"] main{display:flex;flex-direction:column;box-sizing:border-box;min-height:100svh;padding:0 0 var(--goldy-nav-space,45px)!important;background-color:var(--goldy-page-bg,#fdfbff)!important;background-image:var(--destiny-lab-scene,url('/english/v39-scene-forest-stairs.webp?v=20261214-1713'))!important;background-size:100% 100%!important;background-position:center top!important;background-repeat:no-repeat!important}
+body[data-destiny-tab="me"] main>.header{flex:none;margin:0;z-index:2}
+body[data-destiny-tab="me"] #destiny-me{flex:none;min-height:0;display:block;width:100%;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
+body[data-destiny-tab="me"] #destiny-angel-lab{display:block;flex:none;width:100%;min-height:0;max-height:none;border:0!important;border-radius:0!important;background:transparent!important}
+body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!important;inset:auto!important;margin:0!important;padding:8px 6px 10px!important;line-height:1.4;color:var(--gh-ink);background:transparent!important;border:0!important;pointer-events:none!important}
