@@ -13,13 +13,13 @@ const rows=[['account','我的账号','My Account',''],['profile','个人资料'
 const glyphs={account:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a8 8 0 0 1 16 0v2',profile:'M4 4h16v16H4z M8 9h.01 M12 8h5 M12 12h5 M7 16h10',settings:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2',theme:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 0-4h-1a2 2 0 0 1 0-4h3a5 5 0 0 0 0-10z M7 11h.01 M9 7h.01 M14 7h.01',language:'M3 5h12 M9 3v2 M13 5c-1 6-5 10-10 12 M5 9c2 4 4 6 8 8 M14 21l4-10 4 10 M16 18h4',share:'M12 15V3 M8 7l4-4 4 4 M7 10H5v11h14V10h-2',install:'M7 2h10v20H7z M11 19h2',security:'M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6z M8 12l3 3 5-6',cache:'M3 6h18 M8 6V3h8v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',about:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 11v5 M12 8h.01',upload:'M12 16V3 M7 8l5-5 5 5 M4 16v5h16v-5',restore:'M3 12a9 9 0 0 1 15.7-6L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-15.7 6L3 16 M8 16H3v5',blink:'M2 12q10-13 20 0q-10 13-20 0z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6'};
 function openModule(id){if(id==='upload'){photo.value='';photo.click();return}if(id==='restore'){clear();return}if(id==='blink'){void blinkOnce();return}if(parent!==window){parent.postMessage({type:'goldy-destiny-angel-lab-module',id},location.origin);return}status.textContent=t('请在魔法命理个人中心使用此功能。','Open this feature in Destiny personal centre.')}
 window.GoldySharedHomeMenu={rows,lowerRows:lower,icons:Object.fromEntries(Object.entries(glyphs).map(([k,p])=>[k,'<path d="'+p+'"/>'])),open:openModule,messages:{zh:'欢迎来到我的个人空间！',en:'Welcome to my personal space!'},summary:()=>[['我的账号','My Account','',''],['个人资料','My Profile','',''],['设置','Settings','','']]};
-let ready=false,source=null,faceBox=null,token=0,overlay=null,lastSrc='',lastClosed=null,lastActor='',forceUntil=0,dirty=true,raf=0;
+let ready=false,source=null,faceBox=null,token=0,overlay=null,forceUntil=0,dirty=true,raf=0;let target=null,frameCache=null,renderEpoch=0,building=false,started=0,shown='';
 function report(){const h=Math.ceil($('#lab').getBoundingClientRect().height);if(parent!==window)parent.postMessage({type:'goldy-destiny-angel-lab-size',height:h},location.origin)}
 new ResizeObserver(report).observe($('#lab'));
 addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==home.contentWindow)return;const d=e.data;if(d?.type==='goldy-shared-home-scene'&&typeof d.image==='string'&&/^\/english\/v39-scene-[a-z-]+\.webp$/.test(d.image)){scene.style.backgroundImage='url("'+d.image+'")';applyCloudTheme();if(parent!==window)parent.postMessage({type:'goldy-destiny-angel-lab-scene',image:d.image},location.origin)}else if(d?.type==='goldy-shared-home-size'&&Number.isFinite(d.height)&&d.height>=100&&d.height<=10000){home.style.height=Math.ceil(d.height)+'px';report()}else if(d?.type==='goldy-shared-home-ready'){ready=true;home.contentWindow.postMessage({type:'goldy-shared-home-language',lang:en?'en':'zh'},location.origin);if(!source)status.textContent='';installClouds();applyCloudTheme();dirty=true}else if(d?.type==='goldy-shared-home-error'){status.textContent=t('首页引用失败，请刷新。','Shared homepage failed to load. Refresh.')}});
 home.src='/destiny/angel-lab-home.html?app=destiny&v=20261218-0015';
 status.textContent=t('正在加载原版首页…','Loading original home…');
-function clear(){++token;source=null;faceBox=null;dirty=true;forceUntil=0;photo.value='';adjust.hidden=true;overlay?.remove();overlay=null;lastSrc='';lastActor='';lastClosed=null;status.textContent=ready?t('已恢复原版天使。','Original angel restored.'):t('正在加载原版首页…','Loading original home…')}
+function clear(){++token;++renderEpoch;source=null;faceBox=null;dirty=true;forceUntil=0;photo.value='';adjust.hidden=true;overlay=null;frameCache=null;building=false;shown='';const old=target;target=null;if(old?.img.isConnected)old.engine.setImage(old.img,'idle',old.actor);status.textContent=ready?t('已恢复原版天使。','Original angel restored.'):t('正在加载原版首页…','Loading original home…')}
 
 for(const id of ['zoom','x','y','ey'])$('#'+id).oninput=()=>{dirty=true};
 photo.onchange=async()=>{const f=photo.files?.[0];if(!f)return;if(!f.type.startsWith('image/')||f.size>20*1024*1024){status.textContent=t('请选择 20 MB 以内的图片。','Choose an image under 20 MB.');photo.value='';return}const id=++token;status.textContent=t('正在本地读取照片…','Reading photo locally…');const url=URL.createObjectURL(f);try{const im=new Image();im.src=url;await im.decode();if(id!==token)return;const c=document.createElement('canvas'),k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);let box=null;if('FaceDetector'in window){try{const faces=await new window.FaceDetector({maxDetectedFaces:1,fastMode:true}).detect(c);if(faces[0]){const b=faces[0].boundingBox;box={x:b.x,y:b.y,w:b.width,h:b.height}}}catch{}}if(id!==token)return;source=c;faceBox=box||{x:c.width*.16,y:c.height*.23,w:c.width*.68,h:c.height*.55};for(const [k,v] of Object.entries({zoom:100,x:0,y:0,ey:40}))$('#'+k).value=v;dirty=true;adjust.hidden=false;status.textContent=box?t('已识别人脸，请检查位置。','Face detected; check alignment.'):t('已读取照片，请用滑条校准脸部。','Photo loaded; use sliders to align face.')}catch(e){if(id===token)status.textContent=t('无法读取此图片，请试用 JPG 或 PNG。','Could not read this photo. Try JPG or PNG.')}finally{URL.revokeObjectURL(url)}};
@@ -29,13 +29,51 @@ function installClouds(){const doc=home.contentDocument,win=home.contentWindow;i
 function drawFace(closed){if(!overlay||!source||!faceBox)return;const ctx=overlay.getContext('2d'),w=overlay.width,h=overlay.height;const b=faceBox,z=Number($('#zoom').value)/100,sw=b.w/z,sh=b.h/z,cx=b.x+b.w/2+Number($('#x').value)/100*b.w,cy=b.y+b.h/2+Number($('#y').value)/100*b.h;ctx.clearRect(0,0,w,h);ctx.save();ctx.drawImage(source,cx-sw/2,cy-sh/2,sw,sh,0,0,w,h);
 if(closed){const y=h*Number($('#ey').value)/100;for(const x of [w*.28,w*.72]){const ew=w*.34,eh=h*.11;ctx.save();ctx.beginPath();ctx.ellipse(x,y,ew*.52,eh*.75,0,0,Math.PI*2);ctx.clip();ctx.drawImage(source,cx-sw/2+(x-ew/2)/w*sw,cy-sh/2+(y-eh*1.7)/h*sh,ew/w*sw,eh*.7/h*sh,x-ew/2,y-eh*.75,ew,eh*1.5);ctx.restore();ctx.beginPath();ctx.moveTo(x-ew*.42,y);ctx.quadraticCurveTo(x,y+eh*.40,x+ew*.42,y);ctx.strokeStyle='rgba(86,56,49,.7)';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.stroke()}}
 ctx.globalCompositeOperation='destination-in';const grad=ctx.createRadialGradient(w/2,h/2,w*.20,w/2,h/2,w*.5);grad.addColorStop(0,'white');grad.addColorStop(.82,'white');grad.addColorStop(1,'transparent');ctx.translate(w/2,h/2);ctx.scale(1,h/w);ctx.translate(-w/2,-h/2);ctx.fillStyle=grad;ctx.fillRect(-w,-h,3*w,3*h);ctx.restore()}
-function tick(now){raf=requestAnimationFrame(tick);if(!source||!ready)return;let doc,win;try{doc=home.contentDocument;win=home.contentWindow}catch{return}const img=doc?.querySelector('#home-companions .wm-companion[data-character="cal_angel"] img,#home-companions .wm-companion[data-character="jack_angel"] img');if(!img||!img.complete||!img.naturalWidth||!img.naturalHeight){if(overlay)overlay.style.display='none';return}const actor=img.dataset.character||img.closest('[data-character]')?.dataset.character,mode=img.dataset.goldyOutfit||'white',engine=win.GoldyCalDress,src=img.getAttribute('src')||'';
-if(!overlay||overlay.ownerDocument!==doc||!overlay.isConnected){overlay=doc.createElement('canvas');overlay.width=320;overlay.height=360;overlay.setAttribute('aria-hidden','true');overlay.style.cssText='position:fixed;pointer-events:none;z-index:9;margin:0;display:block';doc.body.append(overlay);dirty=true}
-const side=engine?.path('side',mode,actor);if(side&&src===side){overlay.style.display='none';return}overlay.style.display='block';
-const r=img.getBoundingClientRect(),nw=img.naturalWidth,nh=img.naturalHeight,scale=Math.min(r.width/nw,r.height/nh),left=r.left+(r.width-nw*scale)/2,top=r.top+(r.height-nh*scale)/2;
-const isCal=actor==='cal_angel',px=isCal?301:299,py=(isCal?151:145)+(mode==='new'?24:0),fw=isCal?103:91,fh=isCal?122:108;
-overlay.style.left=(left+(px-fw/2)*scale)+'px';overlay.style.top=(top+(py-fh/2)*scale)+'px';overlay.style.width=(fw*scale)+'px';overlay.style.height=(fh*scale)+'px';
-let closed=now<forceUntil;if(!closed&&engine&&src){const f1=engine.path('wing1-blink',mode,actor),f2=engine.path('wing2-blink',mode,actor);closed=!!((f1&&src===f1)||(f2&&src===f2))}if(dirty||closed!==lastClosed||actor!==lastActor){drawFace(closed);dirty=false;lastClosed=closed;lastActor=actor}lastSrc=src;
+
+// Personalized frames are composited at the original sprite resolution, once per
+// photo/adjustment/outfit. The original <img> alone owns scale and suspension.
+async function buildFrames(job,epoch){
+ const {img,engine,actor,mode}=job;
+ const entries=await Promise.all([1,2].map(async wing=>{
+  const url=await engine.pathAsync('wing'+wing,mode,actor);if(!url)throw Error('Original body unavailable');
+  const base=new Image();base.src=url;await base.decode();return [wing,base];
+ }));
+ if(epoch!==renderEpoch||target!==job||!source||!img.isConnected)return;
+ const frames={};overlay=document.createElement('canvas');overlay.width=320;overlay.height=360;
+ const isCal=actor==='cal_angel',px=isCal?301:299,py=(isCal?151:145)+(mode==='new'?24:0),fw=isCal?103:91,fh=isCal?122:108;
+ for(const [wing,base] of entries){
+  const canvas=document.createElement('canvas');canvas.width=base.naturalWidth;canvas.height=base.naturalHeight;const ctx=canvas.getContext('2d');
+  for(const closed of [false,true]){
+   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(base,0,0);
+   drawFace(closed);ctx.drawImage(overlay,px-fw/2,py-fh/2,fw,fh);
+   frames[wing+'|'+Number(closed)]=canvas.toDataURL('image/png');
+  }
+ }
+ overlay=null;
+ // Decode before switching to avoid an empty image or a flash on Safari.
+ await Promise.all(Object.values(frames).map(async url=>{const pre=new Image();pre.src=url;await pre.decode()}));
+ if(epoch!==renderEpoch||target!==job||!source||!img.isConnected)return;
+ frameCache=frames;shown='';building=false;
+}
+function tick(now){
+ raf=requestAnimationFrame(tick);if(!source||!ready)return;
+ let doc,win;try{doc=home.contentDocument;win=home.contentWindow}catch{return}
+ const img=doc?.querySelector('#home-companions .wm-companion[data-character="cal_angel"] img,#home-companions .wm-companion[data-character="jack_angel"] img'),engine=win?.GoldyCalDress;
+ if(!img||!engine)return;
+ const actor=img.dataset.character||img.closest('[data-character]')?.dataset.character,mode=img.dataset.goldyOutfit||'white';
+ if(!target||target.img!==img||target.actor!==actor||target.mode!==mode){
+  if(!img.complete||!img.naturalWidth||!img.naturalHeight)return;
+  engine.clear(img);target={img,engine,actor,mode};frameCache=null;building=false;dirty=true;started=now;shown='';
+ }
+ if(dirty){dirty=false;building=true;const job=target,epoch=++renderEpoch;buildFrames(job,epoch).catch(()=>{if(epoch===renderEpoch){building=false;status.textContent=t('合成失败，请重新上传照片。','Could not compose the photo. Please upload again.')}})}
+ if(!frameCache||!target.img.isConnected)return;
+ const elapsed=Math.max(0,now-started);
+ const reduced=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ // Keep the existing timing: 3500 ms blink / 155 ms closed; 900 ms x 22 wings.
+ const wing=!reduced&&Math.floor(elapsed/900)%22===7?2:1;
+ const closed=now<forceUntil||(!reduced&&elapsed>=3500&&elapsed%3500<155);
+ const key=wing+'|'+Number(closed),url=frameCache[key];
+ if(url&&(shown!==url||img.getAttribute('src')!==url)){img.src=url;shown=url}
 }
 raf=requestAnimationFrame(tick);addEventListener('pagehide',()=>{cancelAnimationFrame(raf);clear()});report();
 })();
