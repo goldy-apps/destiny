@@ -49,3 +49,17 @@ body[data-destiny-tab="home"] #destiny-home iframe{height:var(--goldy-shared-hom
 
 /* 20261215-2135: preserve the continuous scene; never crop the shared grid overflow. */
 body[data-destiny-tab="home"] #destiny-home iframe{height:var(--goldy-shared-home-height,auto);aspect-ratio:9/20;max-height:none;min-height:0}
+
+/* Meihua contextual share: scoped business controls, current theme. */
+#meihua-root .mh-ai-entry{display:flex;justify-content:flex-end;margin-top:8px}
+#meihua-root .mh-ai-entry button{display:inline-flex;align-items:center;justify-content:center;gap:5px;max-width:100%;width:auto;min-height:34px;padding:5px 10px;background:white;color:var(--gh-ink,#654280);border:1px solid var(--gh-border,#d8c4e9);border-radius:7px;font-size:.88em;white-space:normal;line-height:1.3}
+#meihua-root .mh-ai-entry svg{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mh-ai-dialog{box-sizing:border-box;width:min(calc(100% - 28px),400px);max-width:100%;max-height:calc(100% - 28px);overflow:auto;margin:auto;padding:18px;border:1px solid var(--gh-border,#d8c4e9);border-radius:16px;background:white;color:var(--gh-ink,#654280);text-align:center}
+.mh-ai-dialog::backdrop{background:rgba(0,0,0,.32)}
+.mh-ai-dialog h2{font-size:1.1em;margin:0 0 12px;color:inherit}
+.mh-ai-dialog p{line-height:1.6;margin:0 0 16px;overflow-wrap:anywhere}
+.mh-ai-dialog .mh-ai-actions{display:flex;gap:8px}
+.mh-ai-dialog .mh-ai-actions button{flex:1;min-width:0;min-height:42px;border:1px solid var(--gh-border,#d8c4e9);border-radius:8px;background:white;color:var(--gh-ink,#654280)}
+.mh-ai-dialog .mh-ai-actions .primary{background:var(--ga-deep,#b79ad9);color:white;font-weight:650}
+.mh-ai-dialog .mh-ai-status{margin:12px 0 0}
+.mh-ai-dialog textarea{width:100%;margin-top:8px;resize:vertical;font:inherit;color:inherit}
