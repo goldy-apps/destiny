@@ -7,22 +7,93 @@
 <script>
 (()=>{'use strict';const $=s=>document.querySelector(s),en=new URLSearchParams(location.search).get('lang')==='en',t=(z,e)=>en?e:z;
 document.documentElement.lang=en?'en':'zh-Hans';if(parent!==window)document.body.dataset.embedded='1';
-const words={title:t('专属天使 · 全景测试','My Angel · Full home test'),intro:t('实时引用魔法英语首页：场景、天使、服装、宠物及灵动功能卡。测试操作不会修改正式首页。','Live English home: scenes, angels, wardrobe, pets and orbit cards. Test only.'),uploadText:t('上传一张照片','Upload one photo'),reset:t('恢复原脸','Restore original'),blink:t('测试眨眼','Test blink'),privacy:t('照片仅在当前浏览器内存中处理，不上传服务器，不保存到账号。','Photo stays in this browser session; no server upload or account storage.'),adjustNote:t('空脸底模、自动肤色匹配及边缘融合已启用；如五官未对齐，可选微调。','Blank-face base, automatic skin tone matching and edge blending; optional alignment adjustments.'),zoomLabel:t('脸部大小','Face scale'),xLabel:t('照片左右','Photo X'),yLabel:t('照片上下','Photo Y'),eyeLabel:t('眼睛高度','Eye height')};for(const [id,s] of Object.entries(words)){const el=$('#'+id);if(el)el.textContent=s;}
+const words={title:t('专属天使 · 全景测试','My Angel · Full home test'),intro:t('实时引用魔法英语首页：场景、天使、服装、宠物及灵动功能卡。测试操作不会修改正式首页。','Live English home: scenes, angels, wardrobe, pets and orbit cards. Test only.'),uploadText:t('上传一张照片','Upload one photo'),reset:t('恢复原脸','Restore original'),blink:t('测试眨眼','Test blink'),privacy:t('照片仅在当前浏览器内存中处理，不上传服务器，不保存到账号。','Photo stays in this browser session; no server upload or account storage.'),adjustNote:t('已按双眼间距自动等比缩放并锁定眉眼位置；肤色自动融合。微调为可选项。','Automatic eye-based proportional alignment and skin blending. Fine adjustments are optional.'),zoomLabel:t('脸部大小','Face scale'),xLabel:t('照片左右','Photo X'),yLabel:t('照片上下','Photo Y'),eyeLabel:t('眼睛高度','Eye height')};for(const [id,s] of Object.entries(words)){const el=$('#'+id);if(el)el.textContent=s;}
 const home=$('#home'),scene=$('#scene'),status=$('#status'),photo=$('#photo'),adjust=$('#adjust');
 const rows=[['account','我的账号','My Account',''],['profile','个人资料','My Profile',''],['settings','设置','Settings','']],lower=[['theme','主题设置','Theme',''],['language','语言设置','Language',''],['share','分享软件','Share app',''],['install','添加到主屏幕','Add to Home',''],['security','隐私与安全','Privacy & safety',''],['cache','清理缓存','Clear cache',''],['about','关于软件','About',''],['upload','上传照片','Upload photo',''],['restore','恢复原脸','Restore face',''],['blink','眨眼测试','Blink test','']];
 const glyphs={account:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M4 21v-2a8 8 0 0 1 16 0v2',profile:'M4 4h16v16H4z M8 9h.01 M12 8h5 M12 12h5 M7 16h10',settings:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2',theme:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 0-4h-1a2 2 0 0 1 0-4h3a5 5 0 0 0 0-10z M7 11h.01 M9 7h.01 M14 7h.01',language:'M3 5h12 M9 3v2 M13 5c-1 6-5 10-10 12 M5 9c2 4 4 6 8 8 M14 21l4-10 4 10 M16 18h4',share:'M12 15V3 M8 7l4-4 4 4 M7 10H5v11h14V10h-2',install:'M7 2h10v20H7z M11 19h2',security:'M12 3l8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6z M8 12l3 3 5-6',cache:'M3 6h18 M8 6V3h8v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',about:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18 M12 11v5 M12 8h.01',upload:'M12 16V3 M7 8l5-5 5 5 M4 16v5h16v-5',restore:'M3 12a9 9 0 0 1 15.7-6L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-15.7 6L3 16 M8 16H3v5',blink:'M2 12q10-13 20 0q-10 13-20 0z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6'};
 function openModule(id){if(id==='upload'){photo.value='';photo.click();return}if(id==='restore'){clear();return}if(id==='blink'){void blinkOnce();return}if(parent!==window){parent.postMessage({type:'goldy-destiny-angel-lab-module',id},location.origin);return}status.textContent=t('请在魔法命理个人中心使用此功能。','Open this feature in Destiny personal centre.')}
 window.GoldySharedHomeMenu={rows,lowerRows:lower,icons:Object.fromEntries(Object.entries(glyphs).map(([k,p])=>[k,'<path d="'+p+'"/>'])),open:openModule,messages:{zh:'欢迎来到我的个人空间！',en:'Welcome to my personal space!'},summary:()=>[['我的账号','My Account','',''],['个人资料','My Profile','',''],['设置','Settings','','']]};
-let ready=false,source=null,faceBox=null,token=0,overlay=null,forceUntil=0,dirty=true,raf=0;let target=null,frameCache=null,renderEpoch=0,building=false,started=0,shown='',eyeManual=false;
+let ready=false,source=null,faceBox=null,token=0,overlay=null,forceUntil=0,dirty=true,raf=0;let target=null,frameCache=null,renderEpoch=0,building=false,started=0,shown='',eyeManual=false;let faceLandmarks=null,lockedEyes=null,landmarkerPromise=null;
 function report(){const h=Math.ceil($('#lab').getBoundingClientRect().height);if(parent!==window)parent.postMessage({type:'goldy-destiny-angel-lab-size',height:h},location.origin)}
 new ResizeObserver(report).observe($('#lab'));
 addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==home.contentWindow)return;const d=e.data;if(d?.type==='goldy-shared-home-scene'&&typeof d.image==='string'&&/^\/english\/v39-scene-[a-z-]+\.webp$/.test(d.image)){scene.style.backgroundImage='url("'+d.image+'")';applyCloudTheme();if(parent!==window)parent.postMessage({type:'goldy-destiny-angel-lab-scene',image:d.image},location.origin)}else if(d?.type==='goldy-shared-home-size'&&Number.isFinite(d.height)&&d.height>=100&&d.height<=10000){home.style.height=Math.ceil(d.height)+'px';report()}else if(d?.type==='goldy-shared-home-ready'){ready=true;home.contentWindow.postMessage({type:'goldy-shared-home-language',lang:en?'en':'zh'},location.origin);if(!source)status.textContent='';installClouds();applyCloudTheme();dirty=true}else if(d?.type==='goldy-shared-home-error'){status.textContent=t('首页引用失败，请刷新。','Shared homepage failed to load. Refresh.')}});
 home.src='/destiny/angel-lab-home.html?app=destiny&v=20261218-0015';
 status.textContent=t('正在加载原版首页…','Loading original home…');
-function clear(){++token;++renderEpoch;source=null;faceBox=null;dirty=true;forceUntil=0;photo.value='';adjust.hidden=true;overlay=null;frameCache=null;building=false;shown='';const old=target;target=null;if(old?.img.isConnected)old.engine.setImage(old.img,'idle',old.actor);status.textContent=ready?t('已恢复原版天使。','Original angel restored.'):t('正在加载原版首页…','Loading original home…')}
+function clear(){++token;++renderEpoch;source=null;faceBox=null;faceLandmarks=null;lockedEyes=null;dirty=true;forceUntil=0;photo.value='';adjust.hidden=true;overlay=null;frameCache=null;building=false;shown='';const old=target;target=null;if(old?.img.isConnected)old.engine.setImage(old.img,'idle',old.actor);status.textContent=ready?t('已恢复原版天使。','Original angel restored.'):t('正在加载原版首页…','Loading original home…')}
 
 for(const id of ['zoom','x','y','ey'])$('#'+id).oninput=()=>{if(id==='ey')eyeManual=true;dirty=true};
-photo.onchange=async()=>{const f=photo.files?.[0];if(!f)return;if(!f.type.startsWith('image/')||f.size>20*1024*1024){status.textContent=t('请选择 20 MB 以内的图片。','Choose an image under 20 MB.');photo.value='';return}const id=++token;status.textContent=t('正在本地读取照片…','Reading photo locally…');const url=URL.createObjectURL(f);try{const im=new Image();im.src=url;await im.decode();if(id!==token)return;const c=document.createElement('canvas'),k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);let box=null;if('FaceDetector'in window){try{const faces=await new window.FaceDetector({maxDetectedFaces:1,fastMode:true}).detect(c);if(faces[0]){const b=faces[0].boundingBox;box={x:b.x,y:b.y,w:b.width,h:b.height}}}catch{}}if(id!==token)return;source=c;eyeManual=false;faceBox=box||{x:c.width*.16,y:c.height*.23,w:c.width*.68,h:c.height*.55};for(const [k,v] of Object.entries({zoom:100,x:0,y:0,ey:40}))$('#'+k).value=v;dirty=true;adjust.hidden=false;status.textContent=box?t('已识别人脸，请检查位置。','Face detected; check alignment.'):t('已读取照片，请用滑条校准脸部。','Photo loaded; use sliders to align face.')}catch(e){if(id===token)status.textContent=t('无法读取此图片，请试用 JPG 或 PNG。','Could not read this photo. Try JPG or PNG.')}finally{URL.revokeObjectURL(url)}};
+
+// The model and WASM are downloaded once; inference reads a local canvas only.
+// No image data is sent to the model host or a cloud inference API.
+const visionRoot='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18';
+function faceLandmarker(){
+ if(!landmarkerPromise)landmarkerPromise=(async()=>{
+  const {FaceLandmarker,FilesetResolver}=await import(visionRoot+'/vision_bundle.mjs');
+  const files=await FilesetResolver.forVisionTasks(visionRoot+'/wasm');
+  return FaceLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:2,minFaceDetectionConfidence:.55,minFacePresenceConfidence:.55});
+ })().catch(e=>{landmarkerPromise=null;throw e});
+ return landmarkerPromise;
+}
+const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function measuredFace(points){
+ if(points.length<468)return null;
+ // Eye corners are more stable than gaze-dependent iris centers.
+ const eyes=[midpoint(points[33],points[133]),midpoint(points[362],points[263])].sort((a,b)=>a.x-b.x);
+ const span=distance(...eyes),center=midpoint(...eyes);
+ if(!Number.isFinite(span)||span<8||Math.abs(eyes[0].y-eyes[1].y)>span*.8)return null;
+ const outline=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109].map(i=>points[i]);
+ const xs=outline.map(p=>p.x),ys=outline.map(p=>p.y);
+ const box={x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
+ if(box.w/span<1.35||box.w/span>3.4||box.h/span<1.45||box.h/span>4.5)return null;
+ return {eyes,span,center,outline,box,points};
+}
+async function detectFace(canvas,id){
+ const detector=await faceLandmarker();if(id!==token)return null;
+ function scan(x,y,w,h){
+  const k=Math.min(1,1100/Math.max(w,h)),tile=canvasOf(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)));
+  tile.getContext('2d').drawImage(canvas,x,y,w,h,0,0,tile.width,tile.height);
+  return (detector.detect(tile).faceLandmarks||[]).map(list=>measuredFace(list.map(p=>({x:x+p.x*w,y:y+p.y*h})))).filter(Boolean);
+ }
+ const w=canvas.width,h=canvas.height;
+ let found=scan(0,0,w,h);
+ if(found.length>1)throw Error('multiple');
+ if(found.length===1)return found[0];
+ // Overlapping crop passes enlarge small faces in half/full-body photos.
+ for(const fraction of [.65,.40]){
+  const tw=Math.round(w*fraction),th=Math.round(h*fraction),n=fraction>.5?2:3;
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+   if(id!==token)return null;
+   const x=Math.round((w-tw)*i/(n-1)),y=Math.round((h-th)*j/(n-1));
+   for(const candidate of scan(x,y,tw,th)){
+    const same=found.findIndex(f=>distance(f.center,candidate.center)<Math.max(f.span,candidate.span)*.65);
+    if(same<0)found.push(candidate);
+   }
+   await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  if(found.length>1)throw Error('multiple');
+  if(found.length===1)return found[0];
+ }
+ return null;
+}
+photo.onchange=async()=>{
+ const f=photo.files?.[0];if(!f)return;
+ if(!f.type.startsWith('image/')||f.size>40*1024*1024){status.textContent=t('请选择 40 MB 以内的图片。','Choose an image under 40 MB.');photo.value='';return}
+ const id=++token;status.textContent=t('正在识别眉眼与脸部比例…','Detecting eyes and facial proportions…');const url=URL.createObjectURL(f);
+ try{
+  const im=new Image();im.src=url;await im.decode();if(id!==token)return;
+  const k=Math.min(1,2400/Math.max(im.naturalWidth,im.naturalHeight)),canvas=canvasOf(Math.max(1,Math.round(im.naturalWidth*k)),Math.max(1,Math.round(im.naturalHeight*k)));
+  canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);
+  let landmarks;
+  try{landmarks=await detectFace(canvas,id)}catch(e){if(id!==token)return;status.textContent=e.message==='multiple'?t('检测到多张脸，请选择单人照片。','Multiple faces detected. Choose a single-person photo.'):t('人脸识别模型未能加载，请检查网络后重试。','Face detection model could not load. Check your connection and retry.');return}
+  if(id!==token)return;
+  if(!landmarks){status.textContent=t('未识别到清晰人脸，已保留原有天使。请尝试另一张照片。','No clear face detected. The existing angel is unchanged. Try another photo.');return}
+  ++renderEpoch;source=canvas;faceLandmarks=landmarks;faceBox=landmarks.box;eyeManual=false;lockedEyes=null;
+  for(const [key,value] of Object.entries({zoom:100,x:0,y:0,ey:40}))$('#'+key).value=value;
+  dirty=true;adjust.hidden=false;status.textContent=t('已锁定双眼比例，正在自动合成…','Eye proportions locked. Compositing…');
+ }catch(e){if(id===token)status.textContent=t('无法读取此图片，请试用 JPG 或 PNG。','Could not read this photo. Try JPG or PNG.')}
+ finally{URL.revokeObjectURL(url)}
+};
 async function blinkOnce(){if(source){forceUntil=performance.now()+155;dirty=true;return}const win=home.contentWindow,img=home.contentDocument?.querySelector('#home-companions img[data-goldy-cal-dress="1"]'),engine=win?.GoldyCalDress;if(!img||!engine)return;const actor=img.dataset.character,mode=img.dataset.goldyOutfit||'white';const url=await engine.pathAsync('wing1-blink',mode,actor);if(!url||!img.isConnected||source)return;const animation=img.style.animation;engine.clear(img);img.src=url;img.style.animation=animation;setTimeout(()=>{if(img.isConnected)engine.setImage(img,'idle',actor)},155)}
 function applyCloudTheme(){const root=home.contentDocument?.documentElement;if(!root)return;let host=document.documentElement;try{if(parent!==window)host=parent.document.documentElement}catch{}const css=host.ownerDocument.defaultView.getComputedStyle(host);const vars={'--ge-page':['--goldy-page-bg','#FDFBFF'],'--ge-selected':['--gh-selected','#DCC5EF'],'--ge-base':['--goldy-theme-base','#B79AD9'],'--ge-edge':['--gh-border','#CBB1E2'],'--ge-ink':['--gh-ink','#654280'],'--ge-light':['--gh-soft','#FAF4FF']};for(const [k,[from,fallback]] of Object.entries(vars)){const value=css.getPropertyValue(from).trim();root.style.setProperty(k,value||fallback)}}
 function installClouds(){const doc=home.contentDocument,win=home.contentWindow;if(!doc||!win)return;const style=doc.createElement('style');style.textContent='html body[data-goldy-shared-home] #home-stage #home-view section.v48-stats.goldy-cloud-stats{top:var(--go-stats-top,var(--goldy-stats-top,79.3%))!important;pointer-events:auto!important;z-index:18!important} body[data-goldy-shared-home] #home-stage #home-view .goldy-cloud-stats>.v57-stat{pointer-events:auto!important;cursor:pointer;justify-content:center!important;padding:0 2%!important;touch-action:manipulation} #home-stage #home-view .goldy-cloud-stats>.v57-stat b{font-size:clamp(11px,3.1cqw,15px)!important;white-space:nowrap!important} #home-stage #home-view .goldy-cloud-stats>.v57-stat .v57-value:empty{display:none!important} #home-stage #home-view .goldy-cloud-stats>.v57-stat:focus-visible{outline:2px solid var(--ge-edge,#af8fd2);outline-offset:2px;border-radius:18px}';style.textContent+=' #home-stage #home-view .goldy-cloud-stats .v57-stat:is([data-cloud-selected="true"],:active) .cloud-shape{fill:var(--ge-selected,var(--gh-selected,#DCC5EF))!important;stroke:var(--ge-base,var(--ga-mid,#B79AD9))!important}';doc.head.append(style);photo.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:0;top:0';doc.body.append(photo);const selector='#home-stage #home-view .v48-stats > .v57-stat';const mark=()=>{const stats=doc.querySelector('#home-stage #home-view .v48-stats');if(stats)stats.setAttribute('aria-label',t('个人中心','Personal centre'));doc.querySelectorAll(selector).forEach((card,i)=>{card.setAttribute('role','button');card.tabIndex=0;card.setAttribute('aria-label',[t('我的账号','My Account'),t('个人资料','My Profile'),t('设置','Settings')][i])})};mark();win.addEventListener('goldy:home-summary-rendered',mark);function action(e){if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;const card=e.target.closest?.(selector);if(!card)return;const i=[...card.parentElement.querySelectorAll(':scope > .v57-stat')].indexOf(card);if(i<0||i>2)return;e.preventDefault();openModule(['account','profile','settings'][i])}doc.addEventListener('click',action);doc.addEventListener('keydown',action)}
@@ -30,6 +101,7 @@ function installClouds(){const doc=home.contentDocument,win=home.contentWindow;i
 // Local, deterministic eye detection on the already aligned face. No network,
 // extra uploaded photo, or changes to the head/body anchor.
 function locateEyes(data,w,h){
+ if(lockedEyes?.length===2&&!eyeManual)return lockedEyes.map(p=>({x:Math.round(p.x),y:Math.round(p.y),score:100}));
  const stride=w+1,sum=new Float64Array(stride*(h+1));
  for(let y=0;y<h;y++){let row=0;for(let x=0;x<w;x++){const i=(y*w+x)*4;row+=data[i]*.299+data[i+1]*.587+data[i+2]*.114;sum[(y+1)*stride+x+1]=sum[y*stride+x+1]+row}}
  function avg(x,y,rx,ry){const x0=Math.max(0,x-rx),x1=Math.min(w,x+rx+1),y0=Math.max(0,y-ry),y1=Math.min(h,y+ry+1);return (sum[y1*stride+x1]-sum[y0*stride+x1]-sum[y1*stride+x0]+sum[y0*stride+x0])/Math.max(1,(x1-x0)*(y1-y0))}
@@ -98,11 +170,24 @@ function skinStats(data,w,h){
  }
  return samples.map((s,k)=>{const a=s.length>=20?s:all[k];a.sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:[224,164,135][k]});
 }
-function drawSource(w,h){
- const canvas=canvasOf(w,h),ctx=canvas.getContext('2d',{willReadFrequently:true});
- const b=faceBox,z=Number($('#zoom').value)/100,sw=b.w/z,sh=b.h/z,cx=b.x+b.w/2+Number($('#x').value)/100*b.w,cy=b.y+b.h/2+Number($('#y').value)/100*b.h;
+function drawSource(w,h,rect,actor,mode){
+ const canvas=canvasOf(w,h),ctx=canvas.getContext('2d',{willReadFrequently:true}),f=faceLandmarks;
+ if(!f)throw Error('Missing face landmarks');
+ // Measured from the existing half-resolution head atlas; retain its exact
+ // head, neck, halo and costume coordinates. Scale is isotropic in sprite pixels.
+ const dest=actor==='cal_angel'?{left:285,right:317,y:139.5}:{left:279,right:318,y:144};
+ const offset=mode==='new'?24:0,zoom=Number($('#zoom').value)/100;
+ const scale=(dest.right-dest.left)/f.span*zoom,theta=-Math.atan2(f.eyes[1].y-f.eyes[0].y,f.eyes[1].x-f.eyes[0].x),co=Math.cos(theta),si=Math.sin(theta);
+ const tx=(dest.left+dest.right)/2-rect.x-Number($('#x').value)*rect.w/100;
+ const ty=dest.y+offset-rect.y-Number($('#y').value)*rect.h/100;
+ const sx=w/rect.w,sy=h/rect.h;
+ function point(p){const x=p.x-f.center.x,y=p.y-f.center.y;return {x:sx*(tx+scale*(co*x-si*y)),y:sy*(ty+scale*(si*x+co*y))}}
+ lockedEyes=f.eyes.map(point);
  ctx.imageSmoothingQuality='high';
- ctx.drawImage(source,cx-sw/2,cy-sh/2,sw,sh,0,0,w,h);
+ // Clip to the actual detected facial outline, never the clothing or photo background.
+ ctx.beginPath();f.outline.forEach((p,i)=>{const q=point(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.clip();
+ ctx.setTransform(sx*scale*co,sy*scale*si,-sx*scale*si,sy*scale*co,sx*(tx-scale*(co*f.center.x-si*f.center.y)),sy*(ty-scale*(si*f.center.x+co*f.center.y)));
+ ctx.drawImage(source,0,0);ctx.resetTransform();
  return canvas;
 }
 function faceDistance(u,v){
@@ -110,8 +195,8 @@ function faceDistance(u,v){
  const rx=.49-.09*clamp((v-.64)/.36,0,1);
  return Math.hypot((u-.5)/rx,(v-.49)/.40);
 }
-function makeFusion(base,texture,rect){
- const w=320,h=360,ref=canvasOf(w,h),blank=canvasOf(w,h),user=drawSource(w,h);
+function makeFusion(base,texture,rect,actor,mode){
+ const w=320,h=360,ref=canvasOf(w,h),blank=canvasOf(w,h),user=drawSource(w,h,rect,actor,mode);
  ref.getContext('2d').drawImage(base,rect.x,rect.y,rect.w,rect.h,0,0,w,h);
  blank.getContext('2d').drawImage(texture,0,0,w,h);
  const reference=readPixels(ref).data,skin=readPixels(blank).data,original=readPixels(user),pixels=original.data;
@@ -158,7 +243,7 @@ async function buildFrames(job,epoch){
  if(epoch!==renderEpoch||target!==job||!source||!img.isConnected)return;
  const frames={},isCal=actor==='cal_angel',px=isCal?301:299,py=(isCal?151:145)+(mode==='new'?24:0),fw=isCal?108:96,fh=isCal?122:108;
  const rect={x:px-fw/2,y:py-fh/2,w:fw,h:fh};
- const fusion=makeFusion(entries[0][1],texture,rect);
+ const fusion=makeFusion(entries[0][1],texture,rect,actor,mode);
  for(const [wing,base] of entries){
   const canvas=canvasOf(base.naturalWidth,base.naturalHeight),ctx=canvas.getContext('2d');
   for(const closed of [false,true]){
@@ -170,7 +255,7 @@ async function buildFrames(job,epoch){
  await Promise.all(Object.values(frames).map(async url=>{const pre=new Image();pre.src=url;await pre.decode()}));
  if(epoch!==renderEpoch||target!==job||!source||!img.isConnected)return;
  frameCache=frames;shown='';building=false;
- status.textContent=t('已自动匹配肤色并融合边缘，可预览眨眼。','Skin tone and edges blended. Blink preview is ready.');
+ status.textContent=t('已锁定眉眼比例并自动融合肤色，可预览眨眼。','Eye proportions locked and skin blended. Blink preview ready.');
 }
 function tick(now){
  raf=requestAnimationFrame(tick);if(!source||!ready)return;
