@@ -84,7 +84,8 @@
   install(content.closest('.mh-result')?.querySelector('h2'),content);
   for(const section of sections)install(section.querySelector('h3'),section);
  }
- const observer=new MutationObserver(enhance);observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+ let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;enhance()})};
+ const observer=new MutationObserver(schedule);observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
  window.addEventListener('pagehide',stop);
  window.addEventListener('wm-companions-change',stop);

@@ -11,7 +11,7 @@
  function drawNav(){nav.innerHTML=tabs.map(([id,z,e,p])=>'<button type="button" data-destiny-tab="'+id+'" '+(tab===id?'aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg><span data-goldy-nav-label>'+t(z,e)+'</span></button>').join('');}
  function render(){document.body.dataset.destinyTab=tab;home.hidden=tab!=='home';mh.hidden=tab!=='meihua';old.hidden=!['bazi','ziwei'].includes(tab);me.hidden=tab!=='me';drawNav();
  if(!old.hidden){adapter.setMode(tab);old.hidden=false;}
- if(!mh.hidden)window.GoldyMeihuaUI.setLanguage(lang);
+ window.GoldyMeihuaUI?.setActive?.(!mh.hidden);if(!mh.hidden)window.GoldyMeihuaUI?.setLanguage(lang);
  if(!me.hidden){let lab=me.querySelector('#destiny-angel-lab');if(!lab||lab.dataset.lang!==lang){me.replaceChildren();lab=document.createElement('iframe');lab.id='destiny-angel-lab';lab.title=t('个人中心','Personal centre');lab.dataset.lang=lang;lab.src='/destiny/angel-lab.html?v=20261218-0719&lang='+encodeURIComponent(lang);lab.style.cssText='display:block;width:100%;height:950px;border:0;margin:0;background:transparent';me.append(lab)}}else{me.querySelector('#destiny-angel-lab')?.remove()}
  const frame=home.querySelector('iframe');frame.title=t('天使换装','Angel wardrobe');if(frame.contentWindow)frame.contentWindow.postMessage({type:'goldy-destiny-language',lang},location.origin);
  }
@@ -38,11 +38,13 @@
  panel.scrollIntoView({block:'start'});
  }
  window.addEventListener('message',e=>{const lab=me.querySelector('#destiny-angel-lab');if(!lab||e.origin!==location.origin||e.source!==lab.contentWindow)return;const d=e.data;if(d?.type==='goldy-destiny-angel-lab-size'&&Number.isFinite(d.height)&&d.height>100&&d.height<12000){const h=Math.ceil(d.height)+'px';if(lab.style.height!==h)lab.style.height=h}else if(d?.type==='goldy-destiny-angel-lab-module'){openPersonalModule(d.id)}else if(d?.type==='goldy-destiny-angel-lab-scene'&&typeof d.image==='string'&&/^\/english\/v39-scene-[a-z-]+\.webp$/.test(d.image)){document.body.style.setProperty('--destiny-lab-scene',`url('${d.image}')`)}});
- nav.addEventListener('click',e=>{const b=e.target.closest('[data-destiny-tab]');if(b){tab=b.dataset.destinyTab;render();}});
+ function navigate(id){if(!tabs.some(r=>r[0]===id)||tab===id)return;tab=id;render();window.scrollTo(0,0);}
+ nav.addEventListener('click',e=>{const b=e.target.closest('[data-destiny-tab]');if(b)navigate(b.dataset.destinyTab);});
  sceneFrame.addEventListener('load',()=>{sceneFrame.contentWindow.postMessage({type:'goldy-destiny-language',lang},location.origin);sceneFrame.contentWindow.postMessage({type:'goldy-destiny-scene-request'},location.origin)});
+ document.addEventListener('goldy:chrome-ready',()=>{if(lastPalette)return;sceneFrame.contentWindow?.postMessage({type:'goldy-destiny-scene-request'},location.origin);},{once:true});
  const orig=adapter.restore.bind(adapter);
  adapter.restore=v=>{lang=v;orig(v);render();};adapter.set=v=>{adapter.restore(v);return true;};
  adapter.openSettings=()=>window.GoldyOnboarding?.openTheme?.();
- window.GoldySharedHomeMenu={rows:tabs.filter(r=>['meihua','bazi','ziwei'].includes(r[0])).map(r=>[r[0],r[1],r[2],'']),lowerRows:tabs.filter(r=>['meihua','bazi','ziwei','me'].includes(r[0])).map(r=>[r[0],r[1],r[2],'']),icons:Object.fromEntries(tabs.map(r=>[r[0],'<path d="'+r[3]+'"/>'])),open:id=>{if(!tabs.some(r=>r[0]===id))return;tab=id;render()},messages:{zh:'欢迎来到魔法命理！\n让我陪你探索命理智慧。',en:'Welcome to Magic Destiny!\nExplore traditional destiny studies with me.'},summary:()=>[['梅花易数','Meihua','起卦','Cast'],['八字','Ba Zi','排盘','Chart'],['紫微','Zi Wei','排盘','Chart']]};
+ window.GoldySharedHomeMenu={rows:tabs.filter(r=>['meihua','bazi','ziwei'].includes(r[0])).map(r=>[r[0],r[1],r[2],'']),lowerRows:tabs.filter(r=>['meihua','bazi','ziwei','me'].includes(r[0])).map(r=>[r[0],r[1],r[2],'']),icons:Object.fromEntries(tabs.map(r=>[r[0],'<path d="'+r[3]+'"/>'])),open:navigate,messages:{zh:'欢迎来到魔法命理！\n让我陪你探索命理智慧。',en:'Welcome to Magic Destiny!\nExplore traditional destiny studies with me.'},summary:()=>[['梅花易数','Meihua','起卦','Cast'],['八字','Ba Zi','排盘','Chart'],['紫微','Zi Wei','排盘','Chart']]};
  render();sceneFrame.src=sceneFrame.dataset.src;
 })();
