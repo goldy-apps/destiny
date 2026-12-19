@@ -140,3 +140,26 @@ body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!imp
 #meihua-root .mh-scene-categories button,#meihua-root .mh-scene-options button{min-width:0;min-height:36px;padding:5px 3px;white-space:normal}
 #meihua-root .mh-scene-categories button[aria-pressed=true],#meihua-root .mh-scene-options button[aria-pressed=true]{background:var(--ga-selected,var(--gh-selected,#e2d0f4));font-weight:700}
 #meihua-root #mh-scene-description{box-sizing:border-box;width:100%;min-height:76px;margin-top:7px;padding:7px 9px;border:1px solid var(--gh-border,#cbb1e2);border-radius:8px;background:#fff;color:var(--gh-ink,#654280);font:inherit;resize:vertical}
+
+/* Confirmed interaction preview alignment: scene card and hexagram overview. */
+#meihua-root .mh-scene{margin:14px 0 12px;padding:16px;border:0;border-radius:14px;background:#f7effd}
+#meihua-root .mh-scene>h3{margin:0 0 12px;color:#79539b;font-size:22px;font-weight:600}
+#meihua-root .mh-scene-categories{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 12px}
+#meihua-root .mh-scene-categories button{display:grid;justify-items:center;align-content:center;gap:5px;min-width:0;min-height:78px;padding:7px 2px;border:1px solid #f0e8f8;border-radius:12px;background:#fff;color:#79539b;font:inherit}
+#meihua-root .mh-scene-categories button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#meihua-root .mh-scene-categories button span{font-size:clamp(11px,3vw,15px);white-space:nowrap}
+#meihua-root .mh-scene-categories button[aria-pressed=true]{background:#79539b;color:#fff;border-color:#79539b}
+#meihua-root .mh-scene-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
+#meihua-root .mh-scene-options button{min-width:0;min-height:42px;padding:6px 3px;border:1px solid #f0e8f8;border-radius:10px;background:#fff;color:#79539b;font-size:clamp(11px,3.2vw,15px);white-space:normal}
+#meihua-root .mh-scene-options button[aria-pressed=true]{background:#79539b;color:#fff;border-color:#79539b;font-weight:650}
+#meihua-root #mh-scene-description{min-height:120px;margin:0;border-color:#d8c6e6;background:#faf6ff;color:#79539b;font-size:16px}
+#meihua-root .mh-formula{text-align:center;margin:12px 0;color:#756b78;font-size:14px}
+#meihua-root .mh-result .mh-library-tabs{margin:0 0 10px}
+#meihua-root .mh-result .mh-library-tabs button[aria-pressed=true]{background:#dec9f1;color:#654280;border-color:#dec9f1}
+#meihua-root .mh-result .mh-relation-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+#meihua-root .mh-result .mh-relation-cards>div{display:grid;gap:4px;justify-items:center;padding:10px 4px;border-radius:10px;background:#f4f4f4;text-align:center}
+#meihua-root .mh-result .mh-relation-cards small{color:#777;font-size:12px}
+#meihua-root .mh-result .mh-relation-cards strong{font-size:16px;color:#111}
+#meihua-root .mh-result .mh-relation-flow{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;text-align:center}
+#meihua-root .mh-result .mh-relation-flow span{color:#777;font-size:13px}
+#meihua-root .mh-result .mh-relation-flow b{font-size:18px;color:#111}
