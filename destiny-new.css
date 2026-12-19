@@ -145,9 +145,9 @@ body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!imp
 #meihua-root .mh-scene{margin:14px 0 12px;padding:16px;border:0;border-radius:14px;background:var(--gh-soft,#fdf0f5)}
 #meihua-root .mh-scene>h3{margin:0 0 12px;color:var(--gh-ink,#8a4967);font-size:22px;font-weight:600}
 #meihua-root .mh-scene-categories{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 12px}
-#meihua-root .mh-scene-categories button{display:grid;justify-items:center;align-content:center;gap:5px;min-width:0;height:58px;min-height:58px;max-height:58px;padding:7px 2px;border:1px solid var(--gh-border,#e7c5d2);border-radius:12px;background:#fff;color:var(--gh-ink,#8a4967);font:inherit;overflow:hidden}
-#meihua-root .mh-scene-categories button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#meihua-root .mh-scene-categories button span{font-size:clamp(11px,3vw,15px);white-space:nowrap}
+#meihua-root .mh-scene-categories button{display:grid;justify-items:center;align-content:center;gap:2px;min-width:0;height:35px;min-height:35px;max-height:35px;padding:3px 2px;border:1px solid var(--gh-border,#e7c5d2);border-radius:9px;background:#fff;color:var(--gh-ink,#8a4967);font:inherit;overflow:hidden}
+#meihua-root .mh-scene-categories button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#meihua-root .mh-scene-categories button span{font-size:clamp(10px,2.4vw,12px);line-height:1;white-space:nowrap}
 #meihua-root .mh-scene-categories button[aria-pressed=true]{background:var(--ga-deep,var(--gh-selected,#d887a8));color:#fff;border-color:var(--ga-deep,var(--gh-selected,#d887a8))}
 #meihua-root .mh-scene-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
 #meihua-root .mh-scene-options button{min-width:0;height:36px;min-height:36px;max-height:36px;padding:6px 3px;border:1px solid var(--gh-border,#e7c5d2);border-radius:10px;background:#fff;color:var(--gh-ink,#8a4967);font-size:clamp(11px,3.2vw,15px);line-height:1.2;white-space:normal;overflow:hidden}
@@ -173,7 +173,7 @@ body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!imp
 #meihua-root .mh-cast-preview,
 #meihua-root .mh-cast-row>.mh-cast-action{height:44px!important;min-height:44px!important;max-height:44px!important;overflow:hidden}
 #meihua-root .mh-bottom-links button{height:40px!important;min-height:40px!important;max-height:40px!important;overflow:hidden}
-#meihua-root .mh-scene-categories button{height:58px!important;min-height:58px!important;max-height:58px!important;overflow:hidden}
+#meihua-root .mh-scene-categories button{height:35px!important;min-height:35px!important;max-height:35px!important;overflow:hidden}
 #meihua-root .mh-scene-options button{height:36px!important;min-height:36px!important;max-height:36px!important;overflow:hidden}
 #meihua-root #mh-scene-description{height:120px!important;min-height:120px!important;max-height:120px!important;resize:none;overflow:auto}
 
