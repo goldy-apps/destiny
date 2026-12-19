@@ -21,7 +21,7 @@ window.GoldyMeihua=(function makeMeihua(){
   const body=moving<=3?u:l,use=moving<=3?l:u,changedUse=moving<=3?changed.l:changed.u;
   return {values,algorithm,formula:[upper,lower,move],u,l,moving,line:lineName(moving,x[moving-1]),original,mutual,changed,body,use,changedUse,first:relation(trigrams[body].el,trigrams[use].el),last:relation(trigrams[body].el,trigrams[changedUse].el)};
  }
- function timeNumbers(h,m,wanted){if(!Number.isInteger(h)||h<0||h>23||!Number.isInteger(m)||m<0||m>59)throw Error('Invalid time');return wanted===3?[h,Math.floor(m/10),m%10]:[h,m];}
+ function timeNumbers(h,m,wanted){if(!Number.isInteger(h)||h<0||h>23||!Number.isInteger(m)||m<0||m>59)throw Error('Invalid time');return wanted===3?[h,m,h+m]:[h,m];}
  function calendarNumbers(d){if(!(d instanceof Date)||!Number.isFinite(+d))throw Error('Invalid date');
  const p=new Intl.DateTimeFormat('en-u-ca-chinese',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'}).formatToParts(new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12)));const get=k=>p.find(x=>x.type===k)?.value;const y=Number(get('relatedYear')),m=parseInt(get('month'),10),day=parseInt(get('day'),10);if(!y||!m||!day)throw Error('Lunar calendar unavailable');return [((y-4)%12+12)%12+1,m,day,Math.floor((d.getHours()+1)/2)%12+1];}
  // Traditional object/direction method; exact aliases only, ambiguous descriptions require confirmation.

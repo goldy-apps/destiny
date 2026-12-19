@@ -127,3 +127,10 @@ body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!imp
 #meihua-root .mh-object-clarify button{min-width:0;padding:7px;min-height:40px;background:white;color:var(--gh-ink,#654280);border:1px solid var(--gh-border,#cbb1e2);white-space:normal}
 #meihua-root .mh-object-clarify button[aria-pressed=true]{background:var(--gh-selected,#dcc5ef)}
 #meihua-root .mh-topic-buttons button span{max-width:100%;overflow-wrap:normal;font-size:clamp(9px,2.55vw,13px)}
+#meihua-root .mh-object-categories,#meihua-root .mh-object-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+#meihua-root .mh-object-categories button,#meihua-root .mh-object-items button{min-width:0;min-height:38px;padding:5px 3px;white-space:normal}
+#meihua-root .mh-object-categories button[aria-pressed=true],#meihua-root .mh-object-items button[aria-pressed=true]{background:var(--ga-selected,var(--gh-selected,#e2d0f4));font-weight:700}
+#meihua-root .mh-object-custom{box-sizing:border-box;width:100%;min-height:40px;margin:3px 0 8px;padding:6px 9px;border:1px solid var(--gh-border,#cbb1e2);border-radius:8px;background:#fff;color:var(--gh-ink,#654280);font:inherit}
+#meihua-root .mh-compass{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:6px 0 8px;border:1px solid var(--gh-border,#cbb1e2);border-radius:10px;background:var(--gh-soft,#faf4ff);color:var(--gh-ink,#654280);font:inherit}
+#meihua-root .mh-compass span{font-size:22px;color:var(--ga-deep,#9b74c4)}
+#meihua-root .mh-compass[aria-pressed=true]{background:var(--ga-selected,var(--gh-selected,#e2d0f4));font-weight:700}

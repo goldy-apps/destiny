@@ -9,7 +9,7 @@ const input=(i,v)=>events.input({target:{id:'',value:v,hasAttribute:()=>true,dat
 const object=v=>events.input({target:{id:'mh-object',value:v}});
 UI.render();assert.match(html,/数字起卦.*万物起卦/);assert.match(html,/mh-cast-preview.*开始起卦.*测算方向/);
 assert.match(html,/起卦设置.*梅花宝库.*我的记录.*AI情景解卦/);
-events.change({target:{id:'mh-clock',value:'08:51'}});click('count:3');assert.match(html,/8 · 5 · 1/);click('cast');assert.equal(records().length,2);
+events.change({target:{id:'mh-clock',value:'08:51'}});click('count:3');assert.match(html,/8 · 51 · 59/);click('cast');assert.equal(records().length,2);
 click('method:manual');click('count:2');input(0,'8');input(1,'51');assert.equal(preview.textContent,'8 · 51');click('cast');assert.equal(records().length,3);
 click('method:random');click('random-start');click('random-stop');click('cast');assert.equal(records().length,4);
 click('method:calendar');click('cast');assert.equal(records().length,5);

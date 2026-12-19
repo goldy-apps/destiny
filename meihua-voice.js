@@ -80,9 +80,8 @@
   if(root.hidden)return;
   const content=root.querySelector('.mh-result-content');if(!content)return;
   const sections=content.querySelectorAll('.mh-classic,.mh-topic-reading');if(!sections.length)return;
-  // One compact whole-tab speaker, plus one next to each existing reading heading.
+  // Keep only the single whole-result speaker; do not add section-level speakers.
   install(content.closest('.mh-result')?.querySelector('h2'),content);
-  for(const section of sections)install(section.querySelector('h3'),section);
  }
  let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;enhance()})};
  const observer=new MutationObserver(schedule);observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
