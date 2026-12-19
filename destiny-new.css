@@ -142,20 +142,20 @@ body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!imp
 #meihua-root #mh-scene-description{box-sizing:border-box;width:100%;min-height:76px;margin-top:7px;padding:7px 9px;border:1px solid var(--gh-border,#cbb1e2);border-radius:8px;background:#fff;color:var(--gh-ink,#654280);font:inherit;resize:vertical}
 
 /* Confirmed interaction preview alignment: scene card and hexagram overview. */
-#meihua-root .mh-scene{margin:14px 0 12px;padding:16px;border:0;border-radius:14px;background:#f7effd}
-#meihua-root .mh-scene>h3{margin:0 0 12px;color:#79539b;font-size:22px;font-weight:600}
+#meihua-root .mh-scene{margin:14px 0 12px;padding:16px;border:0;border-radius:14px;background:var(--gh-soft,#fdf0f5)}
+#meihua-root .mh-scene>h3{margin:0 0 12px;color:var(--gh-ink,#8a4967);font-size:22px;font-weight:600}
 #meihua-root .mh-scene-categories{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 12px}
-#meihua-root .mh-scene-categories button{display:grid;justify-items:center;align-content:center;gap:5px;min-width:0;height:78px;min-height:78px;max-height:78px;padding:7px 2px;border:1px solid #f0e8f8;border-radius:12px;background:#fff;color:#79539b;font:inherit;overflow:hidden}
+#meihua-root .mh-scene-categories button{display:grid;justify-items:center;align-content:center;gap:5px;min-width:0;height:58px;min-height:58px;max-height:58px;padding:7px 2px;border:1px solid var(--gh-border,#e7c5d2);border-radius:12px;background:#fff;color:var(--gh-ink,#8a4967);font:inherit;overflow:hidden}
 #meihua-root .mh-scene-categories button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #meihua-root .mh-scene-categories button span{font-size:clamp(11px,3vw,15px);white-space:nowrap}
-#meihua-root .mh-scene-categories button[aria-pressed=true]{background:#79539b;color:#fff;border-color:#79539b}
+#meihua-root .mh-scene-categories button[aria-pressed=true]{background:var(--ga-deep,var(--gh-selected,#d887a8));color:#fff;border-color:var(--ga-deep,var(--gh-selected,#d887a8))}
 #meihua-root .mh-scene-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
-#meihua-root .mh-scene-options button{min-width:0;height:44px;min-height:44px;max-height:44px;padding:6px 3px;border:1px solid #f0e8f8;border-radius:10px;background:#fff;color:#79539b;font-size:clamp(11px,3.2vw,15px);line-height:1.2;white-space:normal;overflow:hidden}
-#meihua-root .mh-scene-options button[aria-pressed=true]{background:#79539b;color:#fff;border-color:#79539b;font-weight:650}
-#meihua-root #mh-scene-description{min-height:120px;margin:0;border-color:#d8c6e6;background:#faf6ff;color:#79539b;font-size:16px}
+#meihua-root .mh-scene-options button{min-width:0;height:36px;min-height:36px;max-height:36px;padding:6px 3px;border:1px solid var(--gh-border,#e7c5d2);border-radius:10px;background:#fff;color:var(--gh-ink,#8a4967);font-size:clamp(11px,3.2vw,15px);line-height:1.2;white-space:normal;overflow:hidden}
+#meihua-root .mh-scene-options button[aria-pressed=true]{background:var(--ga-deep,var(--gh-selected,#d887a8));color:#fff;border-color:var(--ga-deep,var(--gh-selected,#d887a8));font-weight:650}
+#meihua-root #mh-scene-description{height:120px;min-height:120px;max-height:120px;margin:0;border-color:var(--gh-border,#e7c5d2);background:var(--gh-soft,#fff5f8);color:var(--gh-ink,#8a4967);font-size:16px}
 #meihua-root .mh-formula{text-align:center;margin:12px 0;color:#756b78;font-size:14px}
 #meihua-root .mh-result .mh-library-tabs{margin:0 0 10px}
-#meihua-root .mh-result .mh-library-tabs button[aria-pressed=true]{background:#dec9f1;color:#654280;border-color:#dec9f1}
+#meihua-root .mh-result .mh-library-tabs button[aria-pressed=true]{background:var(--gh-selected,#f0bfd0);color:var(--gh-ink,#8a4967);border-color:var(--gh-selected,#f0bfd0)}
 #meihua-root .mh-result .mh-relation-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 #meihua-root .mh-result .mh-relation-cards>div{display:grid;gap:4px;justify-items:center;padding:10px 4px;border-radius:10px;background:#f4f4f4;text-align:center}
 #meihua-root .mh-result .mh-relation-cards small{color:#777;font-size:12px}
@@ -173,16 +173,16 @@ body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!imp
 #meihua-root .mh-cast-preview,
 #meihua-root .mh-cast-row>.mh-cast-action{height:44px!important;min-height:44px!important;max-height:44px!important;overflow:hidden}
 #meihua-root .mh-bottom-links button{height:40px!important;min-height:40px!important;max-height:40px!important;overflow:hidden}
-#meihua-root .mh-scene-categories button{height:78px!important;min-height:78px!important;max-height:78px!important;overflow:hidden}
-#meihua-root .mh-scene-options button{height:44px!important;min-height:44px!important;max-height:44px!important;overflow:hidden}
+#meihua-root .mh-scene-categories button{height:58px!important;min-height:58px!important;max-height:58px!important;overflow:hidden}
+#meihua-root .mh-scene-options button{height:36px!important;min-height:36px!important;max-height:36px!important;overflow:hidden}
 #meihua-root #mh-scene-description{height:120px!important;min-height:120px!important;max-height:120px!important;resize:none;overflow:auto}
 
 #meihua-root .mh-result .mh-library-tabs{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
-#meihua-root .mh-result .mh-library-tabs button{box-sizing:border-box;height:44px!important;min-height:44px!important;max-height:44px!important;overflow:hidden;display:flex;align-items:center;justify-content:center;line-height:1.2}
+#meihua-root .mh-result .mh-library-tabs button{box-sizing:border-box;height:38px!important;min-height:38px!important;max-height:38px!important;overflow:hidden;display:flex;align-items:center;justify-content:center;line-height:1.2}
 #meihua-root .mh-result .mh-hexes{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px}
-#meihua-root .mh-result .mh-hex{height:202px!important;min-height:202px!important;max-height:202px!important;grid-template-rows:22px 86px 24px 18px;align-content:start;gap:0;overflow:hidden}
+#meihua-root .mh-result .mh-hex{height:174px!important;min-height:174px!important;max-height:174px!important;grid-template-rows:22px 70px 24px 18px;align-content:start;gap:0;overflow:hidden}
 #meihua-root .mh-result .mh-hex>b{height:22px;line-height:22px;overflow:hidden;white-space:nowrap}
-#meihua-root .mh-result .mh-hex .mh-lines{box-sizing:border-box;width:min(90%,85px);height:86px!important;min-height:86px!important;max-height:86px!important;gap:5px;padding:6px 0;overflow:hidden}
+#meihua-root .mh-result .mh-hex .mh-lines{box-sizing:border-box;width:min(90%,85px);height:70px!important;min-height:70px!important;max-height:70px!important;gap:4px;padding:3px 0;overflow:hidden}
 #meihua-root .mh-result .mh-hex .mh-line{height:7px!important;min-height:7px!important;max-height:7px!important}
 #meihua-root .mh-result .mh-hex>strong{height:24px;line-height:24px;overflow:hidden;white-space:nowrap}
 #meihua-root .mh-result .mh-hex>small{height:18px;line-height:18px;overflow:hidden;white-space:nowrap;letter-spacing:0}
@@ -190,6 +190,6 @@ body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!imp
 #meihua-root .mh-result .mh-summary-line h3{height:24px;line-height:24px;overflow:hidden;white-space:nowrap}
 #meihua-root .mh-result .mh-summary-line>p{max-height:42px;overflow:auto}
 #meihua-root .mh-result .mh-relation-summary{min-height:164px}
-#meihua-root .mh-result .mh-relation-cards{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;height:78px!important;min-height:78px!important;max-height:78px!important}
-#meihua-root .mh-result .mh-relation-cards>div{box-sizing:border-box;height:78px!important;min-height:78px!important;max-height:78px!important;overflow:hidden;align-content:center}
-#meihua-root .mh-result .mh-relation-flow{height:48px!important;min-height:48px!important;max-height:48px!important;overflow:hidden}
+#meihua-root .mh-result .mh-relation-cards{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;height:86px!important;min-height:86px!important;max-height:86px!important}
+#meihua-root .mh-result .mh-relation-cards>div{box-sizing:border-box;height:86px!important;min-height:86px!important;max-height:86px!important;overflow:hidden;align-content:center}
+#meihua-root .mh-result .mh-relation-flow{height:62px!important;min-height:62px!important;max-height:62px!important;overflow:hidden}
