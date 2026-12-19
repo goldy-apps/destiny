@@ -219,3 +219,120 @@ body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!imp
 #meihua-root .mh-numeric-layout .mh-rule-inline>button[data-mh=now]{background:var(--ga-selected,var(--gh-selected,#f0cadb));color:var(--gh-ink,#914961)}
 #meihua-root .mh-numeric-layout .mh-rule-inline .mh-cast-preview{font-size:clamp(9px,2.8vw,13px);font-weight:600;background:#fff;color:var(--gh-ink,#914961);white-space:nowrap}
 #meihua-root .mh-numeric-layout .mh-rule-inline .mh-cast-action{background:var(--ga-deep,#e6a1bc);color:#fff;font-weight:650;font-size:clamp(10px,2.9vw,14px)}
+
+/* 20261220: iOS input focus without Safari auto-zoom; preserve established control sizes. */
+#meihua-root input.mh-compact-field,
+#meihua-root .mh-numeric-layout .mh-rule-inline input[type="time"],
+#meihua-root #mh-object,
+#meihua-root #mh-scene-description,
+#meihua-root .mh-object-custom{
+  font-size:16px!important;
+  -webkit-text-size-adjust:100%;
+}
+/* Only casting-result hexagram overview, beginning at the moving line.
+   Existing formula, diagram, principles, readings and library remain unchanged. */
+#meihua-root .mh-result-content>.mh-overview{
+  gap:12px;
+  margin-top:8px;
+  color:#222;
+}
+#meihua-root .mh-result-content>.mh-overview>.mh-summary-line{
+  min-height:0;
+  padding-top:0;
+  border-top:0;
+}
+#meihua-root .mh-result-content>.mh-overview>.mh-moving-summary{
+  border-bottom:1px solid var(--gh-border,#e8dce2);
+  padding-bottom:12px;
+}
+#meihua-root .mh-result-content>.mh-overview>.mh-relation-summary{
+  border-top:1px solid var(--gh-border,#e8dce2);
+  padding-top:12px;
+  min-height:0;
+}
+#meihua-root .mh-result-content>.mh-overview .mh-summary-line h3{
+  height:auto;
+  line-height:1.5;
+  margin:0 0 4px;
+  overflow:visible;
+  white-space:normal;
+  color:#222;
+  font-size:16px;
+  font-weight:600;
+}
+#meihua-root .mh-result-content>.mh-overview>.mh-moving-summary h3{
+  color:var(--ga-deep,#b97899);
+}
+#meihua-root .mh-result-content>.mh-overview>.mh-summary-line>p{
+  max-height:none;
+  overflow:visible;
+  margin:0;
+  color:#333;
+  font-size:16px;
+  line-height:1.5;
+}
+#meihua-root .mh-result-content>.mh-overview>.mh-relation-summary .mh-relation-cards{
+  box-sizing:border-box;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  height:44px!important;
+  min-height:44px!important;
+  max-height:44px!important;
+  gap:4px;
+  margin:8px 0;
+}
+#meihua-root .mh-result-content>.mh-overview>.mh-relation-summary .mh-relation-cards>div{
+  height:44px!important;
+  min-height:44px!important;
+  max-height:44px!important;
+  padding:2px 2px;
+  gap:0;
+  border:0;
+  border-radius:8px;
+  background:#fff;
+  align-content:center;
+  justify-items:center;
+  box-shadow:none;
+}
+#meihua-root .mh-result-content>.mh-overview>.mh-relation-summary .mh-relation-cards small{
+  font-size:12px;
+  line-height:1.25;
+  color:#777;
+}
+#meihua-root .mh-result-content>.mh-overview>.mh-relation-summary .mh-relation-cards strong{
+  font-size:16px;
+  line-height:1.3;
+  font-weight:600;
+  color:#222;
+}
+#meihua-root .mh-result-content>.mh-overview>.mh-relation-summary .mh-relation-flow{
+  display:flex;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  align-items:center;
+  justify-content:center;
+  gap:20px;
+  padding:0;
+  overflow:visible;
+}
+#meihua-root .mh-result-content>.mh-overview>.mh-relation-summary .mh-relation-flow .mh-relation-pair{
+  display:grid;
+  gap:0;
+  justify-items:center;
+  min-width:0;
+}
+#meihua-root .mh-result-content>.mh-overview>.mh-relation-summary .mh-relation-flow .mh-relation-pair span{
+  color:#777;
+  font-size:12px;
+  line-height:1.3;
+}
+#meihua-root .mh-result-content>.mh-overview>.mh-relation-summary .mh-relation-flow .mh-relation-pair b{
+  color:#222;
+  font-size:16px;
+  line-height:1.4;
+  font-weight:600;
+}
+#meihua-root .mh-result-content>.mh-overview>.mh-relation-summary .mh-relation-flow .mh-relation-arrow{
+  color:#999;
+  font-size:16px;
+}
