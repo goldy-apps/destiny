@@ -1,21 +1,27 @@
 /* AI contextual reading: share only the selected cast, never account or other records. */
 window.GoldyMeihuaShare=(function(){
- function build(q,topic,lang){
+ function build(q,topic,lang,scene={},localReading=''){
   const zh=lang==='zh',t=(a,b)=>zh?a:b,E=window.GoldyMeihua;
   const h=x=>t(x.name+'（第'+x.id+'卦）',x.en+' (No. '+x.id+', '+x.name+')');
   const tr=n=>{const x=E.trigrams[n];return t(x.z+x.el,x.e+' / '+({金:'Metal',木:'Wood',水:'Water',火:'Fire',土:'Earth'})[x.el]);};
   const rel=x=>t(x,({比和:'Same element',体生用:'Body generates use',用生体:'Use generates body',体克用:'Body controls use',用克体:'Use controls body'})[x]);
   return [t('金耀魔法命理｜梅花易数','Goldy Magic Destiny | Meihua Yi Shu'),
    t('起卦数字：','Casting numbers: ')+q.values.join(t('、',', ')),
+   t('起卦规则：','Casting rule: ')+(q.algorithm||'numeric-v1'),
    t('测算方向：','Topic: ')+topic,
+   t('情景类型：','Scene type: ')+(scene.category||t('未指定','Unspecified')),
+   t('具体情景：','Scene option: ')+(scene.option||t('未指定','Unspecified')),
+   scene.description?t('情景描述：','Scene description: ')+scene.description:'',
    t('本卦：','Original: ')+h(q.original),t('互卦：','Mutual: ')+h(q.mutual),t('变卦：','Changed: ')+h(q.changed),
    t('动爻：','Moving line: ')+q.line+t('（第',' (line ')+q.moving+t('爻）',')'),
    t('体卦：','Body: ')+tr(q.body),t('用卦：','Use: ')+tr(q.use)+' → '+tr(q.changedUse),
    t('体用生克：','Five-element relationship: ')+rel(q.first)+' → '+rel(q.last),
-   t('请根据我所问的具体事宜，结合以上卦象、动爻及体用生克，进行梅花易数情景解卦。若尚未提供具体事宜，请先询问我。','Please interpret this Meihua Yi Shu cast in the context of my specific question, considering the hexagrams, moving line and five-element relationships. If I have not supplied the question yet, please ask me first.')].join('\n');
+   t('程序解卦：','Program reading: ')+(localReading||t('未提供','Not provided')),
+   t('请以以上起卦结果为依据，不重新起卦。结合具体情景和传统梅花易数卦理，分析当前状况、发展过程、未来趋势、针对性结论及行动建议；区分用户提供的事实和象征性推演，不将推演当成已证实事实。','Use the cast above without recasting. Combine the scene and traditional Meihua principles to analyze the current situation, development, outlook, focused conclusion and practical advice. Distinguish facts from symbolic interpretation and do not present symbolism as proven fact.'),
+   t('若尚未提供具体事宜且无法明确问题，请先询问我。','If no concrete matter or clear question is provided, ask me first.')].filter(Boolean).join('\n');
  }
- function open(q,topic,lang,trigger){
-  const zh=lang==='zh',t=(a,b)=>zh?a:b,text=build(q,topic,lang);
+ function open(q,topic,lang,trigger,scene={},localReading=''){
+  const zh=lang==='zh',t=(a,b)=>zh?a:b,text=build(q,topic,lang,scene,localReading);
   const old=document.querySelector('.mh-ai-dialog');if(old)old.close();
   const dialog=document.createElement('dialog');dialog.className='mh-ai-dialog';
   dialog.setAttribute('aria-labelledby','mh-ai-title');
