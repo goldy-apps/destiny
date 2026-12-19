@@ -145,12 +145,12 @@ body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!imp
 #meihua-root .mh-scene{margin:14px 0 12px;padding:16px;border:0;border-radius:14px;background:#f7effd}
 #meihua-root .mh-scene>h3{margin:0 0 12px;color:#79539b;font-size:22px;font-weight:600}
 #meihua-root .mh-scene-categories{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 12px}
-#meihua-root .mh-scene-categories button{display:grid;justify-items:center;align-content:center;gap:5px;min-width:0;min-height:78px;padding:7px 2px;border:1px solid #f0e8f8;border-radius:12px;background:#fff;color:#79539b;font:inherit}
+#meihua-root .mh-scene-categories button{display:grid;justify-items:center;align-content:center;gap:5px;min-width:0;height:78px;min-height:78px;max-height:78px;padding:7px 2px;border:1px solid #f0e8f8;border-radius:12px;background:#fff;color:#79539b;font:inherit;overflow:hidden}
 #meihua-root .mh-scene-categories button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #meihua-root .mh-scene-categories button span{font-size:clamp(11px,3vw,15px);white-space:nowrap}
 #meihua-root .mh-scene-categories button[aria-pressed=true]{background:#79539b;color:#fff;border-color:#79539b}
 #meihua-root .mh-scene-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}
-#meihua-root .mh-scene-options button{min-width:0;min-height:42px;padding:6px 3px;border:1px solid #f0e8f8;border-radius:10px;background:#fff;color:#79539b;font-size:clamp(11px,3.2vw,15px);white-space:normal}
+#meihua-root .mh-scene-options button{min-width:0;height:44px;min-height:44px;max-height:44px;padding:6px 3px;border:1px solid #f0e8f8;border-radius:10px;background:#fff;color:#79539b;font-size:clamp(11px,3.2vw,15px);line-height:1.2;white-space:normal;overflow:hidden}
 #meihua-root .mh-scene-options button[aria-pressed=true]{background:#79539b;color:#fff;border-color:#79539b;font-weight:650}
 #meihua-root #mh-scene-description{min-height:120px;margin:0;border-color:#d8c6e6;background:#faf6ff;color:#79539b;font-size:16px}
 #meihua-root .mh-formula{text-align:center;margin:12px 0;color:#756b78;font-size:14px}
