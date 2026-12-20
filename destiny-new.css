@@ -610,3 +610,5 @@ body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!imp
   font-size: 12px;
   border-radius: 8px;
 }
+
+.mh-library-topnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mh-library-topnav button{min-width:0;white-space:nowrap;padding:5px 2px;min-height:38px;box-sizing:border-box}.mh-library-topnav button[aria-pressed=true]{background:var(--gh-selected,#f0bfd0);border-color:var(--gh-selected,#f0bfd0)}.mh-result>.mh-library-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.mh-result>.mh-library-tabs button{min-width:0;padding-inline:2px}
