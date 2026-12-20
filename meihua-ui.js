@@ -116,8 +116,8 @@ window.GoldyMeihuaUI=(function mountMeihua(){
 
  const d=lockedTime||new Date(),counts=b('count:2',t('两数','Two'),count===2)+b('count:3',t('三数','Three'),count===3);
  const time='<input id="mh-clock" type="time" class="mh-compact-field" aria-label="'+t('选择时间','Choose time')+'" value="'+pad(d.getHours())+':'+pad(d.getMinutes())+'">';
- const now=b('now',t('现在','Now'),Boolean(lockedTime));
- const castButton='<button type="button" class="mh-cast-action" aria-pressed="'+Boolean(result)+'" data-mh="cast">'+t(method==='random'?(rolling?'确认数字':'开始起卦'):'开始起卦','Cast')+'</button>';
+ const now=b('now',t('现在','Now'),false);
+ const castButton='<button type="button" class="mh-cast-action" aria-pressed="false" data-mh="cast">'+t(method==='random'?(rolling?'确认数字':'开始起卦'):'开始起卦','Cast')+'</button>';
  const castPreview='<output class="mh-cast-preview" title="'+escapeHTML(previewText())+'">'+escapeHTML(previewText())+'</output>';
  const topicControls='<div class="mh-topic-select"><h3>'+t('测算方向','Topic')+'</h3><div class="mh-topic-buttons">'+topics.map(k=>b('topic:'+k,topicIcon(k)+'<span>'+topicName(k)+'</span>',topic===k)).join('')+'</div></div>';
  const methodControls='<h2>'+t('起卦方式','Casting method')+'</h2><div class="mh-compact-row mh-method" style="--mh-cols:6">'+b('method:calendar',t('年月日时','Calendar'),method==='calendar')+b('method:time',t('时间','Time'),method==='time')+b('method:random',t('随机','Random'),method==='random')+b('method:manual',t('手动','Manual'),method==='manual')+counts+'</div>';
