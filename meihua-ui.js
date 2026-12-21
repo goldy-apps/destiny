@@ -76,21 +76,18 @@ window.GoldyMeihuaUI=(function mountMeihua(){
   return contextText+parts.map(([title,body])=>'<section class="mh-classic"><h3>'+title+'</h3><p>'+body+'</p></section>').join('')+(item&&safeTopic(chosen)?topicSection(item,chosen):'');
  }
 
- function storyHex(h){
- const x=C[h.id],special={
- 6:'双方发生争执，即使自己有理由，也须审慎判断何时停止争论，适时寻求协调。',
- 27:'一个人拥有如灵龟般宝贵的内在依凭，却只顾羡慕别人的饮食。此意象提示珍惜自身能力，勿因外物失去自持。',
- 63:'渡河成功之后，若因完成而松懈，安定也可能转为混乱。成功之后仍须谨慎维护。',
- 64:'小狐狸渡河快到彼岸时弄湿尾巴，提示事情越接近完成，越应谨慎行事。'
- };
- const en={6:'Dispute calls for restraint and fair resolution.',27:'The sacred turtle image warns against abandoning inner worth for appetite.',63:'After completion, care is still needed.',64:'A young fox nearly crosses, but wets its tail.'};
- return '<section class="mh-classic mh-story"><h3>'+t('卦象典故 · ','Hexagram story · ')+hName(h)+'</h3><p>'+escapeHTML(t(special[h.id]||('以“'+x.meaning+'”为故事主线，从卦象中的处境理解言行、时机与选择。这是根据卦义所作的现代白话演绎，并非独立的古代历史故事。'),en[h.id]||('A modern story interpretation of the theme: '+x.meaning)))+'</p><p><b>'+t('卦辞','Judgment')+'：</b>'+escapeHTML(x.judgment)+'</p></section>';
+ function storyCard(h,n,role=''){
+ const x=n?C[h.id]?.lines?.[n-1]:C[h.id];
+ if(!x)return '';
+ const key=h.id+':'+n,item=window.GoldyMeihuaStories?.[key];
+ const heading=(role||t(n?'爻象典故':'卦象典故',n?'Line story':'Hexagram story'))+' · '+hName(h)+(n?' · '+x.tag:'');
+ if(!item)return '<section class="mh-classic mh-story"><h3>'+escapeHTML(heading)+'</h3><p>'+t('故事暂未收录。','Story unavailable.')+'</p><p>'+escapeHTML(n?x.text:x.judgment)+'</p></section>';
+ const src=escapeHTML(item.source),url=escapeHTML(item.url),source=/^https:\/\//.test(item.url)?'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+src+'</a>':src;
+ return '<section class="mh-classic mh-story" data-story-key="'+key+'"><h3>'+escapeHTML(heading)+'</h3><p lang="zh-CN"><strong>'+escapeHTML(item.title)+'</strong></p><p class="small" lang="zh-CN">'+escapeHTML(item.kind)+' · '+source+'</p><p lang="zh-CN">'+escapeHTML(item.body)+'</p><p><b>'+t(n?'爻辞':'卦辞',n?'Line text':'Judgment')+'：</b><span lang="zh-CN">'+escapeHTML(n?x.text:x.judgment)+'</span></p><p><b>'+t('故事寓意','Symbolic meaning')+'：</b><span lang="zh-CN">'+escapeHTML(item.meaning)+'</span></p></section>';
  }
- function storyLine(h,n){
- const x=C[h.id]?.lines?.[n-1];if(!x)return '';
- return '<section class="mh-classic mh-story"><h3>'+t('爻象典故 · ','Line story · ')+escapeHTML(x.tag)+'</h3><p><b>'+t('爻辞','Line text')+'：</b>'+escapeHTML(x.text)+'</p><p>'+t('爻意：','Meaning: ')+escapeHTML(x.meaning)+'</p><p class="small">'+t('以上为经典意象与爻义的白话讲述，并非独立的历史典故。','Modern interpretation of traditional imagery, not a historical anecdote.')+'</p></section>';
- }
- function resultStory(q){return storyHex(q.original)+storyLine(q.original,q.moving)+'<details class="mh-classic"><summary>'+t('互卦与变卦典故','Mutual and changed stories')+'</summary>'+storyHex(q.mutual)+storyHex(q.changed)+'</details>';}
+ function storyHex(h,role=''){return storyCard(h,0,role);}
+ function storyLine(h,n,role=''){return storyCard(h,n,role);}
+ function resultStory(q){return storyHex(q.original,t('本卦','Original'))+storyLine(q.original,q.moving,t('动爻','Moving line'))+'<details class="mh-classic"><summary>'+t('互卦与变卦典故','Mutual and changed stories')+'</summary>'+storyHex(q.mutual,t('互卦','Mutual'))+storyHex(q.changed,t('变卦','Changed'))+'</details>';}
  function resultHTML(q=result,label=used,history=false,chosen=resultTopic,scene={}){
   if(!q)return '';
   const item=L[q.original.id+':'+q.moving],f=(n,m)=>n+' ÷ '+m+t(' 余 ',' remainder ')+(n%m)+(n%m===0?t('（取',' (use ')+m+')':'');

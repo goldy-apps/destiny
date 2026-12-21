@@ -51,3 +51,5 @@
 - 以英语正式共享首页 `/english/shared-home.html?app=destiny` 为唯一场景及角色/换装运行来源；此入口重新加载时读取英语最新首页 DOM、CSS 和标记的共享运行脚本，不复制素材、脚本或英语学习数据。各应用角色/场景选择仍独立。
 - 上下框及其公共依赖统一仅通过 `/english/shared/chrome/current/goldy-loader.js` 加载，依赖顺序由正式 `manifest.json` 管理；不并行保留手工公共组件引用或本地旧副本运行入口。保留命理原五栏目、独立主题、品牌、语言及命盘存储。源清单 `/english/shared/chrome/current/manifest.json`；移除旧备份 CSS、旧导航和旧本地表头运行引用。正式母版更新后重新加载自动跟随；版本号透明，45px 导航背景、5px底部留白、30%透明度由母版管理。
 - 账号接入英语共享 Goldy Account 运行组件；命盘仍本机存储，不上传、不迁移。源已接入，Pages、真机、真实账号未验；参见中央 [通用规则本](https://github.com/goldy-apps/goldy-apps.github.io/blob/main/GOLDY-APPS-COMMON-RULES.md)。
+
+- 梅花易数结果页「卦象」「卦理」「典故」「解卦」按此顺序固定同行等宽等高，保持当前主题，适配窄屏；典故与梅花宝库共用按卦号、爻位索引的故事库（64卦、384爻、用九、用六）。每条包含独立标题、来源性质、情节、卦爻原文及寓意。优先采用可核查古籍故事，原创或经文演绎明确区分，不虚构古籍出处，不以卦义模板充当故事。

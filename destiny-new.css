@@ -177,8 +177,8 @@ body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!imp
 #meihua-root .mh-scene-options button{height:36px!important;min-height:36px!important;max-height:36px!important;overflow:hidden}
 #meihua-root #mh-scene-description{height:120px!important;min-height:120px!important;max-height:120px!important;resize:none;overflow:auto}
 
-#meihua-root .mh-result .mh-library-tabs{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
-#meihua-root .mh-result .mh-library-tabs button{box-sizing:border-box;height:38px!important;min-height:38px!important;max-height:38px!important;overflow:hidden;display:flex;align-items:center;justify-content:center;line-height:1.2}
+#meihua-root .mh-result .mh-library-tabs{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+#meihua-root .mh-result .mh-library-tabs button{box-sizing:border-box;height:38px!important;min-height:38px!important;max-height:38px!important;overflow:hidden;display:flex;align-items:center;justify-content:center;line-height:1.2;min-width:0;padding-inline:2px;white-space:nowrap;font-size:clamp(10px,3.1vw,13px)}
 #meihua-root .mh-result .mh-hexes{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px}
 #meihua-root .mh-result .mh-hex{height:174px!important;min-height:174px!important;max-height:174px!important;grid-template-rows:22px 70px 24px 18px;align-content:start;gap:0;overflow:hidden}
 #meihua-root .mh-result .mh-hex>b{height:22px;line-height:22px;overflow:hidden;white-space:nowrap}
@@ -611,4 +611,4 @@ body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!imp
   border-radius: 8px;
 }
 
-.mh-library-topnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mh-library-topnav button{min-width:0;white-space:nowrap;padding:5px 2px;min-height:38px;box-sizing:border-box}.mh-library-topnav button[aria-pressed=true]{background:var(--gh-selected,#f0bfd0);border-color:var(--gh-selected,#f0bfd0)}.mh-result>.mh-library-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.mh-result>.mh-library-tabs button{min-width:0;padding-inline:2px}
+.mh-library-topnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mh-library-topnav button{min-width:0;white-space:nowrap;padding:5px 2px;min-height:38px;box-sizing:border-box}.mh-library-topnav button[aria-pressed=true]{background:var(--gh-selected,#f0bfd0);border-color:var(--gh-selected,#f0bfd0)}

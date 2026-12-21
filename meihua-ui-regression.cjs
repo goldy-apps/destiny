@@ -3,7 +3,7 @@ const historyKey='goldy.destiny.meihua.history.v1',data=new Map(),events={},prev
 const root={hidden:false,get innerHTML(){return html},set innerHTML(v){html=v},addEventListener(k,f){events[k]=f},querySelector(s){return s==='.mh-cast-preview'?preview:null},querySelectorAll(){return []}};
 const context={window:{addEventListener(){}},document:{getElementById(id){return id==='meihua-root'?root:null},addEventListener(){},hidden:false},localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},crypto,Date,Intl,setInterval:()=>1,clearInterval:()=>{}};
 vm.createContext(context);
-for(const path of ['meihua-engine.js','meihua-library.js','meihua-classics.js','meihua-ui.js']){if(path==='meihua-ui.js'){const q=context.window.GoldyMeihua.cast([8,51]);data.set(historyKey,JSON.stringify([{id:'old',at:'2026-12-18T21:51:00Z',method:'time',values:[8,51],algorithm:q.algorithm,result:q}]))}vm.runInContext(fs.readFileSync(__dirname+'/'+path,'utf8'),context)}
+for(const path of ['meihua-engine.js','meihua-library.js','meihua-classics.js','meihua-stories.js','meihua-ui.js']){if(path==='meihua-ui.js'){const q=context.window.GoldyMeihua.cast([8,51]);data.set(historyKey,JSON.stringify([{id:'old',at:'2026-12-18T21:51:00Z',method:'time',values:[8,51],algorithm:q.algorithm,result:q}]))}vm.runInContext(fs.readFileSync(__dirname+'/'+path,'utf8'),context)}
 const UI=context.window.GoldyMeihuaUI,click=k=>events.click({target:{closest:()=>({dataset:{mh:k}})}}),records=()=>JSON.parse(data.get(historyKey));
 const input=(i,v)=>events.input({target:{id:'',value:v,hasAttribute:()=>true,dataset:{mhInput:i}}});
 const object=v=>events.input({target:{id:'mh-object',value:v}});
