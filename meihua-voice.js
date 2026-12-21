@@ -78,8 +78,8 @@
  function enhance(){
   if(active&&(!active.button.isConnected||!active.target.isConnected||root.hidden))stop();
   if(root.hidden)return;
-  const content=root.querySelector('.mh-result-content');if(!content)return;
-  const sections=content.querySelectorAll('.mh-classic,.mh-topic-reading');if(!sections.length)return;
+  const content=root.querySelector('.mh-result-detail')||root.querySelector('.mh-result-common');if(!content)return;
+  const sections=content.querySelectorAll('.mh-classic,.mh-topic-reading,.mh-summary-line');if(!sections.length)return;
   // Keep only the single whole-result speaker; do not add section-level speakers.
   install(content.closest('.mh-result')?.querySelector('h2'),content);
  }

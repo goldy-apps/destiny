@@ -1,7 +1,7 @@
 html body[data-goldy-common-shell]{background:var(--goldy-page-bg,#fdfbff)!important}
 body[data-goldy-common-shell] main{padding-bottom:var(--goldy-nav-space,45px)!important;max-width:58rem!important}
 body[data-goldy-common-shell] main>.header{background:transparent!important;border:0!important;padding:0!important}
-#destiny-home[hidden],#meihua-root[hidden],#destiny-me[hidden]{display:none!important}
+#destiny-home[hidden],#meihua-root[hidden]{display:none!important}
 #destiny-home iframe{display:block;width:100%;height:min(145vw,780px);min-height:460px;border:0;border-radius:12px;background:var(--goldy-page-bg)}
 body[data-goldy-chrome-follow]{--goldy-deep:var(--gh-ink,#654280);--goldy-edge:var(--gh-border,#ddcbe9);--goldy-shell-theme-light:var(--gh-soft,#FAF4FF)}
 .mh-controls>.primary{width:100%}
@@ -66,11 +66,6 @@ body[data-destiny-tab="home"] #destiny-home iframe{height:var(--goldy-shared-hom
 
 
 /* 20261217-2358: profile lab only — match the original homepage's full-bleed shell. */
-body[data-goldy-common-shell][data-destiny-tab="me"] main{display:flex;flex-direction:column;box-sizing:border-box;min-height:100svh;padding:0 0 var(--goldy-nav-space,45px)!important;background-color:var(--goldy-page-bg,#fdfbff)!important;background-image:var(--destiny-lab-scene,url('/english/v39-scene-forest-stairs.webp?v=20261214-1713'))!important;background-size:100% 100%!important;background-position:center top!important;background-repeat:no-repeat!important}
-body[data-destiny-tab="me"] main>.header{flex:none;margin:0;z-index:2}
-body[data-destiny-tab="me"] #destiny-me{flex:none;min-height:0;display:block;width:100%;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important}
-body[data-destiny-tab="me"] #destiny-angel-lab{display:block;flex:none;width:100%;min-height:0;max-height:none;border:0!important;border-radius:0!important;background:transparent!important}
-body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!important;inset:auto!important;margin:0!important;padding:8px 6px 10px!important;line-height:1.4;color:var(--gh-ink);background:transparent!important;border:0!important;pointer-events:none!important}
 
 /* Meihua compact controls — 20261218-0832; reuse shared theme variables. */
 #meihua-root .mh-compact-row{display:grid;grid-template-columns:repeat(var(--mh-cols),minmax(0,1fr));gap:6px;width:100%;align-items:stretch}
@@ -177,7 +172,7 @@ body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!imp
 #meihua-root .mh-scene-options button{height:36px!important;min-height:36px!important;max-height:36px!important;overflow:hidden}
 #meihua-root #mh-scene-description{height:120px!important;min-height:120px!important;max-height:120px!important;resize:none;overflow:auto}
 
-#meihua-root .mh-result .mh-library-tabs{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+#meihua-root .mh-result .mh-library-tabs{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
 #meihua-root .mh-result .mh-library-tabs button{box-sizing:border-box;height:38px!important;min-height:38px!important;max-height:38px!important;overflow:hidden;display:flex;align-items:center;justify-content:center;line-height:1.2;min-width:0;padding-inline:2px;white-space:nowrap;font-size:clamp(10px,3.1vw,13px)}
 #meihua-root .mh-result .mh-hexes{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:8px}
 #meihua-root .mh-result .mh-hex{height:174px!important;min-height:174px!important;max-height:174px!important;grid-template-rows:22px 70px 24px 18px;align-content:start;gap:0;overflow:hidden}
@@ -612,3 +607,21 @@ body[data-destiny-tab="me"] #goldy-release-version{flex:none;position:static!imp
 }
 
 .mh-library-topnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mh-library-topnav button{min-width:0;white-space:nowrap;padding:5px 2px;min-height:38px;box-sizing:border-box}.mh-library-topnav button[aria-pressed=true]{background:var(--gh-selected,#f0bfd0);border-color:var(--gh-selected,#f0bfd0)}
+
+/* Confirmed casting layout: equal method cells, time/now and final cast in separate rows.
+   Use the same selected palette as the existing count buttons. */
+#meihua-root .mh-numeric-layout .mh-method{grid-template-columns:repeat(4,minmax(0,1fr));}
+#meihua-root .mh-numeric-layout .mh-method>button{font-size:clamp(10px,3.2vw,13px);padding-inline:1px}
+#meihua-root .mh-numeric-layout .mh-rule-inline,
+#meihua-root .mh-numeric-layout .mh-compact-row:has(#mh-date),
+#meihua-root .mh-numeric-layout .mh-compact-row:has([data-mh-input]),
+#meihua-root .mh-numeric-layout .mh-compact-row:has([data-mh="random-start"]){margin-top:8px}
+#meihua-root .mh-numeric-layout button[data-mh="now"][aria-pressed=true],
+#meihua-root .mh-controls .mh-cast-row>.mh-cast-action[aria-pressed=true]{
+ background:var(--gh-selected,#dcc5ef)!important;color:var(--gh-ink,#654280)!important;border-color:var(--gh-border,#cbb1e2)!important;font-weight:650
+}
+#meihua-root .mh-controls .mh-cast-row{margin-top:10px}
+#meihua-root .mh-object-compass-row{display:flex;justify-content:center;margin:8px 0}
+#meihua-root .mh-object-compass-row>.mh-compass{width:min(130px,100%)}
+#meihua-root .mh-result .mh-result-common+.mh-library-tabs{margin:12px 0 0}
+#meihua-root .mh-result .mh-result-detail{margin-top:10px}
