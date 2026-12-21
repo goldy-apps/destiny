@@ -19,14 +19,14 @@ for(let id=1;id<=64;id++){click('hex:'+id);const expected=Array.from({length:id<
 assert.equal(count,450);assert.match(S['1:7'].original,/群龙无首/);assert.match(S['2:7'].original,/利永贞/);
 click('view:cast');click('method:manual');click('count:2');function input(i,value){events.input({target:{id:'',value,hasAttribute:()=>true,dataset:{mhInput:i}}})};
 input(0,'14');input(1,'4');click('cast');const q=E.cast([14,4]);const key='goldy.destiny.meihua.history.v1',history=data.get(key);
-assert.match(html,/mh-result-common.*卦理.*典故.*解卦/);assert.doesNotMatch(html,/data-mh="result-tab:pattern"/);click('result-tab:story');const expected=[q.original.id+':0',q.original.id+':'+q.moving,q.mutual.id+':0',q.changed.id+':0'];assert.deepEqual(keys(),expected);
+assert.match(html,/卦理.*典故.*解卦.*mh-result-common/);assert.doesNotMatch(html,/data-mh="result-tab:pattern"/);click('result-tab:story');const expected=[q.original.id+':0',q.original.id+':'+q.moving,q.mutual.id+':0',q.changed.id+':0'];assert.deepEqual(keys(),expected);
 for(const k of expected){assert.ok(html.includes(S[k].title));assert.ok(html.includes(S[k].body));}
 for(const tab of ['principle','reading','story'])click('result-tab:'+tab);
 assert.equal(data.get(key),history);UI.setLanguage('en');assert.match(html,/Principles.*Stories.*Reading/);assert.deepEqual(keys(),expected);assert.equal(data.get(key),history);
 click('view:history');click('record:0');click('result-tab:story');assert.deepEqual(keys(),expected);assert.equal(data.get(key),history);
 const css=fs.readFileSync(__dirname+'/destiny-new.css','utf8');
-assert.match(css,/#meihua-root \.mh-result \.mh-library-tabs\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+assert.match(css,/#meihua-root \.mh-result-nav\{display:grid;grid-template-columns:minmax\(0,1.35fr\) repeat\(3,minmax\(0,1fr\)\)/);
 
-assert.match(css,/#meihua-root \.mh-result \.mh-library-tabs button\{[^}]*height:38px!important[^}]*white-space:nowrap/);
+assert.match(css,/#meihua-root \.mh-result-nav>button\{[^}]*height:38px!important[^}]*white-space:nowrap/);
 const index=fs.readFileSync(__dirname+'/index.html','utf8');assert.ok(index.indexOf('meihua-classics.js?')<index.indexOf('meihua-stories.js?')&&index.indexOf('meihua-stories.js?')<index.indexOf('meihua-ui.js?'));
-console.log('PASS: 450 distinct entries and originals; all 64 catalog expansions; special lines; result/history shared data, three tabs + common result and CSS selectors; history unchanged; load order (DOM stub, not visual).');
+console.log('PASS: 450 distinct entries and originals; all 64 catalog expansions; special lines; result/history shared data, three exclusive detail pages + separate overview and CSS selectors; history unchanged; load order (DOM stub, not visual).');

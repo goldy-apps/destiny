@@ -8,7 +8,7 @@ const UI=context.window.GoldyMeihuaUI,click=k=>events.click({target:{closest:()=
 const input=(i,v)=>events.input({target:{id:'',value:v,hasAttribute:()=>true,dataset:{mhInput:i}}});
 const object=v=>events.input({target:{id:'mh-object',value:v}});
 UI.render();assert.match(html,/数字起卦.*万物起卦/);assert.match(html,/测算方向.*情景描述.*mh-cast-preview.*开始起卦/);assert.doesNotMatch(html,/起卦规则/);
-assert.match(html,/起卦设置.*梅花宝库.*我的记录.*AI情景解卦/);
+assert.match(html,/起卦设置.*梅花宝库.*我的记录/);assert.doesNotMatch(html,/AI情景解卦/);
 events.change({target:{id:'mh-clock',value:'08:51'}});click('count:3');assert.match(html,/8 · 51 · 59/);click('cast');assert.equal(records().length,2);assert.match(html,/mh-result-common/);assert.doesNotMatch(html,/mh-controls/);click('view:cast');assert.match(html,/aria-pressed="true" data-mh="cast"/);
 click('method:manual');click('count:2');input(0,'8');input(1,'51');assert.equal(preview.textContent,'8 · 51');click('cast');assert.equal(records().length,3);click('view:cast');
 click('method:random');click('random-start');click('random-stop');click('cast');assert.equal(records().length,4);click('view:cast');
@@ -16,6 +16,6 @@ click('method:calendar');click('cast');assert.equal(records().length,5);click('v
 click('family:object');assert.match(html,/你看到了什么东西？/);assert.match(html,/它在哪个方向？/);assert.doesNotMatch(html,/id="mh-clock"/);
 object('马');click('direction:S');click('topic:love');assert.match(html,/马 · 南/);click('cast');let r=records()[0];assert.equal(r.method,'object');assert.equal(r.topic,'love');assert.deepEqual(r.values.slice(0,2),[1,3]);assert.equal(r.objectText,'马');click('view:cast');
 object('不明物体<script>');click('cast');assert.match(html,/它最接近下面哪一类事物/);assert.equal(records().length,6);click('object-confirm:4');click('cast');assert.equal(records().length,7);assert.match(html,/不明物体&lt;script&gt;/);assert.doesNotMatch(html,/<script>/);
-click('result-tab:principle');assert.match(html,/体卦/);click('result-tab:reading');assert.match(html,/当前状况/);click('result-tab:reading');assert.match(html,/mh-overview/);assert.doesNotMatch(html,/mh-result-detail/);assert.match(html,/本卦/);assert.match(html,/互卦/);assert.match(html,/变卦/);
-click('view:library');assert.equal((html.match(/data-mh="hex:/g)||[]).length,64);assert.match(html,/梅花宝库/);click('view:history');click('record:0');assert.match(html,/不明物体&lt;script&gt;/);assert.equal(records().length,7);assert.equal(records().at(-1).id,'old');click('view:cast');UI.setLanguage('en');assert.match(html,/What did you see\?/);assert.match(html,/Settings.*Meihua Library.*My Records.*AI Contextual Reading/);
+click('result-tab:principle');assert.match(html,/mh-result-detail-page/);assert.doesNotMatch(html,/mh-overview/);click('result-tab:reading');assert.match(html,/当前状况/);click('result-tab:pattern');assert.match(html,/mh-overview/);assert.doesNotMatch(html,/mh-result-detail/);assert.match(html,/本卦/);assert.match(html,/互卦/);assert.match(html,/变卦/);
+click('view:library');assert.equal((html.match(/data-mh="hex:/g)||[]).length,64);assert.match(html,/梅花宝库/);click('view:history');click('record:0');assert.match(html,/不明物体&lt;script&gt;/);assert.equal(records().length,7);assert.equal(records().at(-1).id,'old');click('view:cast');UI.setLanguage('en');assert.match(html,/What did you see\?/);assert.match(html,/Settings.*Meihua Library.*My Records/);assert.doesNotMatch(html,/AI Contextual Reading/);
 console.log('UI event regression passed (DOM stub; not visual/browser verification)');

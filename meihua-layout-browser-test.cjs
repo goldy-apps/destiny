@@ -27,7 +27,7 @@ for(const width of [320,375,390,430]){
   const row=await page.evaluate(()=>{let r=s=>document.querySelector(s).getBoundingClientRect();return [r('.mh-method'),r('#mh-clock'),r('[data-mh=now]'),r('.mh-topic-select'),r('.mh-scene'),r('.mh-cast-preview'),r('[data-mh=cast]')].map(x=>({x:x.x,y:x.y,w:x.width,h:x.height}));});
   assert.ok(row[0].y<row[1].y&&row[1].y===row[2].y&&row[1].w===row[2].w&&row[3].y<row[4].y&&row[4].y<row[5].y&&row[5].y===row[6].y&&row[5].w===row[6].w,JSON.stringify(row));
   assert.equal(await $('.mh-rule-inline > *').count(),2);
-  assert.equal(await $('.mh-controls .mh-rule-title').count(),0);
+  assert.equal(await $('.mh-controls .mh-rule-title').count(),0);assert.equal(await $('.mh-cast-bottom-links button').count(),3);assert.equal(await $('[data-mh=ai-share]').count(),0);const widths=await $('.mh-cast-bottom-links button').evaluateAll(a=>a.map(n=>n.getBoundingClientRect().width));assert.ok(widths.every(w=>Math.abs(w-widths[0])<1));
   const color=k=>$('[data-mh="'+k+'"]').evaluate(n=>getComputedStyle(n).backgroundColor);
   assert.equal(await color('now'),'rgb(255, 255, 255)');
   await click('now');assert.equal(await pressed('now'),'true');assert.equal(await color('now'),await color('count:3'));
@@ -38,13 +38,13 @@ for(const width of [320,375,390,430]){
   await click('topic:mind');await click('scene-category:沟通');await click('scene-option:我发出信息');await $('#mh-scene-description').fill('Regression check');
   if(width===390&&lang==='zh'&&colors[0]==='#8a4967'&&process.env.SCREEN_DIR)await page.screenshot({path:path.join(process.env.SCREEN_DIR,'casting-390.png'),fullPage:true});
   const before=(await history()).length;await click('cast');assert.equal(await $('.mh-controls').count(),0);assert.equal(await $('.mh-result-common').count(),1);assert.equal(await $('.mh-result-detail').count(),0);assert.equal((await history()).length,before+1);
-  const common=await $('.mh-result-common').innerHTML();
+  const common=await $('.mh-result-common').innerHTML();assert.equal(await $('.mh-hex-row').count(),3);assert.equal(await $('.mh-moving-summary').count(),1);assert.equal(await $('[data-mh=ai-share]').count(),1);const hexRows=await $('.mh-hex-row').evaluateAll(a=>a.map(n=>{let r=n.getBoundingClientRect(),l=n.querySelector('.mh-hex-symbol').getBoundingClientRect(),t=n.querySelector('.mh-hex-copy').getBoundingClientRect();return {y:r.y,x:r.x,l:l.right,t:t.left};}));assert.ok(hexRows.every((n,i)=>n.l<n.t&&(!i||n.y>hexRows[i-1].y)));
   await click('view:cast');assert.equal(await $('#mh-scene-description').inputValue(),'Regression check');assert.equal(await pressed('cast'),'true');assert.equal(await color('cast'),await color('count:3'));
   await click('cast');assert.equal((await history()).length,before+2);
-  for(const tab of ['principle','story','reading']){await click('result-tab:'+tab);assert.equal(await $('.mh-result-common').innerHTML(),common);assert.equal(await $('.mh-result-detail').count(),1);assert.equal(await $('.mh-hexes').count(),1);
-   const metrics=await $('.mh-result .mh-library-tabs button').evaluateAll(a=>a.map(n=>{let r=n.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(n);let t=range.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,tx:t.x,tw:t.width};}));assert.equal(metrics.length,3);assert.ok(metrics.every(n=>Math.abs(n.y-metrics[0].y)<1&&Math.abs(n.w-metrics[0].w)<1&&Math.abs(n.h-metrics[0].h)<1&&n.tx>=n.x-.5&&n.tx+n.tw<=n.x+n.w+.5),JSON.stringify(metrics));
+  for(const tab of ['principle','story','reading']){await click('result-tab:'+tab);assert.equal(await $('.mh-result-common').count(),0);assert.equal(await $('.mh-result-detail').count(),1);assert.equal(await $('.mh-hex-row').count(),0);assert.equal(await $('[data-mh=ai-share]').count(),1);
+   const metrics=await $('.mh-result-nav button').evaluateAll(a=>a.map(n=>{let r=n.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(n);let t=range.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,tx:t.x,tw:t.width};}));assert.equal(metrics.length,4);assert.ok(metrics.every((n,i)=>Math.abs(n.y-metrics[0].y)<1&&(i===0||Math.abs(n.w-metrics[1].w)<1)&&Math.abs(n.h-metrics[0].h)<1&&n.tx>=n.x-.5&&n.tx+n.tw<=n.x+n.w+.5),JSON.stringify(metrics));
    if(tab==='story'){assert.equal(await $('[data-story-key]').count(),4);assert.equal(await $('.mh-result-detail').locator('p b').filter({hasText:/^(卦辞|爻辞|Judgment|Line text)$/}).count(),0);}
-   if(tab==='principle')assert.equal(await $('.mh-result-detail').locator('p b').filter({hasText:/^(卦辞|爻辞|Judgment|Line text)$/}).count(),0);
+   if(tab==='principle')assert.equal(await $('.mh-result-detail').locator('p b').filter({hasText:/^(卦辞|爻辞|Judgment|Line text)$/}).count(),0);await click('result-tab:pattern');assert.equal(await $('.mh-result-common').innerHTML(),common);assert.equal(await $('.mh-result-detail').count(),0);
   }
   if(width===390&&lang==='zh'&&colors[0]==='#8a4967'&&process.env.SCREEN_DIR)await page.screenshot({path:path.join(process.env.SCREEN_DIR,'result-390.png'),fullPage:true});
   await click('view:cast');assert.equal(await pressed('cast'),'false');assert.equal((await history()).length,before+2);cases++;
