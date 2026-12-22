@@ -18,7 +18,7 @@
  function state(button,s){
   if(!button?.isConnected)return;
   button.dataset.voiceState=s;button.innerHTML=svg(s);
-  const label=s==='ready'?t('朗读','Read aloud'):s==='loading'?t('停止加载','Stop loading'):t('停止朗读','Stop reading');
+  const label=s==='ready'?(button.dataset.voiceScope==='summary'?t('仅朗读总结','Read summary only'):t('朗读完整内容','Read full content')):s==='loading'?t('停止加载','Stop loading'):t('停止朗读','Stop reading');
   button.setAttribute('aria-label',label);button.setAttribute('title',label);button.setAttribute('aria-pressed',String(s!=='ready'));
  }
  function status(button,message){
@@ -69,10 +69,10 @@
    if(active===session&&error?.name!=='AbortError')status(button,t('朗读失败，请重试','Reading failed. Retry.'));
   }finally{if(active===session){active=null;state(button,'ready')}}
  }
- function install(heading,target){
+ function install(heading,target,scope='full'){
   if(!heading||!target||heading.querySelector(':scope > .mh-voice-button'))return;
   heading.classList.add('mh-voice-heading');
-  const button=document.createElement('button');button.type='button';button.className='mh-voice-button';heading.append(button);state(button,'ready');
+  const button=document.createElement('button');button.type='button';button.className='mh-voice-button';button.dataset.voiceScope=scope;heading.append(button);state(button,'ready');
   button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();void read(button,target);});
  }
  function enhance(){
@@ -81,8 +81,9 @@
   const content=root.querySelector('.mh-result-detail')||root.querySelector('.mh-result-common');if(!content)return;
   const target=content.querySelector('.gb-reading-active')||content;
   const sections=target.querySelectorAll('.gb-card,.mh-classic,.mh-topic-reading,.mh-summary-line');if(!sections.length)return;
-  // Keep only the single whole-result speaker; do not add section-level speakers.
+  // Only the whole tab and the explicitly marked body/line summary get narrators.
   install(content.closest('.mh-result')?.querySelector('h2'),target);
+  const summary=target.querySelector('[data-gb-summary]');if(summary)install(summary.querySelector('h3'),summary,'summary');
  }
  let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;enhance()})};
  const observer=new MutationObserver(schedule);observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});

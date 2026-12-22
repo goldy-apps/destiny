@@ -10,3 +10,10 @@
 .gl-trend span:last-child{border-color:var(--gh-selected,#dcc5ef)}
 
 .gb-combined .gb-card p{overflow-wrap:anywhere}.gb-three>div{min-width:0;overflow-wrap:anywhere}
+/* Reuse the established body/use palette and original speaker dimensions. */
+.gl-reading .gl-hexagrams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gl-reading .gl-hex{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-width:0}
+.gl-reading .gl-moving{text-align:center;padding:6px;background:var(--gh-soft,#faf4ff);border:1px solid var(--gh-border,#ddd);border-radius:8px}
+.gl-reading .gl-source{display:block;margin-top:8px;color:var(--gh-ink);opacity:.8}
+.gb-summary .mh-voice-heading{margin-top:0}
+.gl-reading .gl-branch-divider{border-top:1px dashed var(--gh-border,#ddd);margin:8px 0}

@@ -3,12 +3,12 @@
 const E=g.GoldyMeihua,C=g.GoldyMeihuaClassics,B=g.GoldyMeihuaBodyUse,K=g.GoldyLineKnowledge;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const taxonomy=[
- ['stop','暂缓／停止',/停止|止于|知止|不宜.*(?:前往|行动|变|再进)|不必追|不追|不冒进|节制前进|没有继续|退驻|不妄进|不可用|暂不施展|不能前进|不宜动/],
+ ['stop','暂缓／停止',/停止|暂止|暂停|暂缓|止步|止于|知止|不宜.*(?:前往|行动|变|再进)|不必追|不追|不冒进|节制前进|没有继续|退驻|不妄进|不可用|暂不施展|不能前进|不宜动/],
  ['wait','等待／时机',/待时|等待|时机|合宜日期|长期|迟延|延迟|缓慢|渐|随后|终能/],
- ['goal','意向／推进',/追逐|目标|前往|进取|求婚|前进|上升|推进|出行|行动|施展|实行/],
+ ['goal','意向／推进',/追逐|目标|前往|进取|求婚|求合|前进|上升|推进|出行|行动|施展|实行/],
  ['limit','条件／阻碍',/条件|没有.*向导|受阻|阻隔|危险|艰难|困|失序|不利|陷入|受限|障碍|窘迫/],
  ['support','支持／滋养',/支持|援助|辅助|助益|共享|供养|帮助|增益|照顾|承托|资源/],
- ['bond','相合／交流',/相合|亲近|结交|相遇|伙伴|诚信相交|联结|沟通|相互信任|分享|回应/],
+ ['bond','相合／交流',/相合|亲近|结交|相遇|结合|结盟|联结|伙伴|诚信相交|联结|沟通|相互信任|分享|回应/],
  ['correct','修正／守正',/守正|正道|谨慎|反省|警惕|修筑|纠正|改|防|节制|警戒/],
  ['release','解困／恢复',/解除|解开|返回|复得|清除|悔消|转机|终吉|恢复|脱出/],
  ['loss','损耗／失去',/失去|剥落|损|伤|荒|破漏|失财|倒入|失所|毁|淤泥/],
@@ -19,12 +19,10 @@ const tags=x=>taxonomy.filter(a=>a[2].test(x)).map(a=>a[0]);
 const label=k=>taxonomy.find(x=>x[0]===k)?.[1]||k;
 function knowledge(id,n){
  const x=C[id]?.lines[n-1],p=K[id-1]?.[n-1];if(!x||!p||n<1||n>6)throw Error('Invalid line');
- // Editorial source semantics are separate from public paraphrase formatting. Mapping is exact for Tun 3;
- // other lines are annotated as complete source units, avoiding invented clause correspondence.
- const nodes=p.split('；');const source=g.GoldyLineSourceGroups?.[id+':'+n]||[x.text];
- const pairs=source.length===nodes.length?source.map((v,i)=>({source:v,semantic:nodes[i]})):[{source:x.text,semantic:nodes.join(' → ')}];
- const concepts=[...new Set(nodes.flatMap(tags))];
- return {id,n,tag:x.tag,text:x.text,image:x.image,plain:nodes.join('。')+'。',pairs,nodes,concepts,core:x.meaning};
+ if(p.text!==x.text||p.image!==x.image||p.tag!==x.tag)throw Error('Line source mismatch');
+ // Use distinct authored semantic terms, not the reader-facing prose or final conclusion.
+ const concepts=[...new Set(p.pairs.flatMap(r=>tags(r.semantic).filter(t=>t!=='goal'||!/(?:不宜|不可|不必|不要|不能|未|止|凶|受阻|暂停|暂缓|受限)/.test(r.semantic))))];
+ return {...p,concepts};
 }
 const stage=['本卦','体互','用互','变卦'];
 function analyze(q,topic,scene={}){
@@ -35,6 +33,7 @@ function analyze(q,topic,scene={}){
  const priorEvidence=prior.rows.map(r=>({...r,tags:[...new Set([...(triTags[r.n]||[]),...tags(r.nature),...tags(r.meaning)])]}));
  const rows=k.concepts.map(concept=>{
   const shared=priorEvidence.filter(r=>r.tags.includes(concept));
+  const lineEvidence=k.pairs.filter(p=>tags(p.semantic).includes(concept)).map(p=>p.semantic);
   const evidence=[], candidates=[];
   const add=(object,action,why,independent)=>candidates.push({object,action,why,independent});
   if(concept==='stop'){
@@ -61,7 +60,7 @@ function analyze(q,topic,scene={}){
   }
   const viable=candidates.filter(x=>x.independent);
   const chosen=viable.length===1?viable[0]:null;
-  return {concept,shared,candidates,chosen,match:chosen?chosen.why:candidates.length?'存在候选，但作用对象或独立依据不足':'未找到充分的同维度情景依据'};
+  return {concept,lineEvidence,shared,candidates,chosen,match:chosen?chosen.why:candidates.length?'存在候选，但作用对象或独立依据不足':'未找到充分的同维度情景依据'};
  });
  const rest=rows.find(r=>r.concept==='stop'&&r.chosen?.object==='发送者');
  // Consolidate only an independently resolved common direction. No claim of a verified thought.
@@ -74,29 +73,46 @@ function analyze(q,topic,scene={}){
    (rows.some(r=>!r.chosen)?'其他象意仍保留在卦理层，不据此指定具体心理或原因。':'');
  }
  const trend=rest?[...k.nodes,'情景归一：暂停活动／休息']:k.nodes;
- return {k,prior,rows,target,reading,trend,raw,rest:!!rest};
+ const selected=rows.filter(r=>r.chosen);
+ const priorSummary=[[prior.rows[0]],prior.rows.slice(1,3),[prior.rows[3]]].map((rs,i)=>{const labels=[...new Set(rs.filter(r=>r.resolved).map(r=>r.key))];return labels.length?['本卦','互卦','变卦'][i]+'：'+labels.join('、'):null}).filter(Boolean).join('；');
+ const summary=rest?'对方可能希望你暂时停止勉强进行的活动，让自己充分休息。':selected.length?
+   (s.target==='other'?'就对方心象而言，':'就本次占问而言，')+'爻辞与前序卦理及情景共同指向：'+[...new Set(selected.map(r=>r.chosen.action))].join('、')+'。':'本爻的独立象意为：'+k.core+'。目前不将其强行归入具体心理或事项。';
+ return {k,prior,rows,target,reading,summary,priorSummary,trend,raw,rest:!!rest};
+}
+function lineDiagram(h,moving,role,lang){
+ const en=lang==='en',gold='#b39762',accent='#b85d7d';
+ const bars=h.lines.map((v,i)=>({v,n:i+1})).reverse().map(({v,n},i)=>{
+  const y=4+i*17,c=n===moving?accent:gold;
+  const rect=(x,w)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="9" rx="1" fill="'+c+'"/>';
+  return '<g data-line="'+n+'" data-yang="'+v+'"'+(n===moving?' data-moving="true"':'')+'>'+(v?rect(5,90):rect(5,39)+rect(56,39))+'</g>';
+ }).join('');
+ return '<div class="gl-hex"><small>'+esc(role)+'</small><b>'+esc(en?h.en:h.name)+'</b><svg viewBox="0 0 100 108" width="78" role="img" aria-label="'+esc((en?h.en:h.name)+' '+h.lines.slice().reverse().map(v=>v?'阳':'阴').join(' '))+'">'+bars+'</svg><small>'+ (en?'No. ':'第')+h.id+(en?'':'卦')+'</small></div>';
 }
 function render(q,topic,scene={},lang='zh'){
  const a=analyze(q,topic,scene),{k,prior,rows}=a,en=lang==='en',t=(z,e)=>en?e:z;
  const section=(i,z,e,html)=>'<section class="gb-card gl-step"><h3>'+String(i).padStart(2,'0')+'. '+t(z,e)+'</h3>'+html+'</section>';
+ const chain=(branches,cls='')=>branches.map(branch=>'<div class="gl-chain '+cls+'">'+branch.map(v=>'<span>'+esc(v)+'</span>').join('<i aria-hidden="true">↓</i>')+'</div>').join('<div class="gl-branch-divider" aria-label="'+t('另一条件或分支','Alternative condition or branch')+'"></div>');
  const p=x=>'<p>'+esc(x)+'</p>', chips=a=>'<div class="gl-chips">'+a.map(v=>'<span>'+esc(v)+'</span>').join('')+'</div>';
  const table=(h,rs)=>'<div class="gb-table-wrap"><table><thead><tr>'+h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rs.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  const evidence=prior.rows.filter(r=>r.read).map(r=>[stage[r.stage],r.relation,r.read]);
- return '<div class="gb-body-use gl-reading" lang="zh-CN"><div class="gb-card gl-head"><b>'+esc(q.original.name)+' · '+esc(k.tag)+'</b><small>'+t('测算对象','Focus')+'：'+esc(a.target)+'</small></div>'+
+ const move=q.original.lines[q.moving-1],movement=move?t('阳变阴','Yang → Yin'):t('阴变阳','Yin → Yang');
+ const overview='<div class="gb-card gl-head"><div class="gl-hexagrams">'+lineDiagram(q.original,q.moving,t('本卦','Original'),lang)+lineDiagram(q.changed,q.moving,t('变卦','Changed'),lang)+'</div><b class="gl-moving">'+esc(k.tag)+' · '+t('第','Line ')+q.moving+t('爻','')+' · '+movement+'</b><small>'+t('测算对象','Focus')+'：'+esc(a.target)+'</small></div>';
+ const summary='<section class="gb-card gb-summary" data-gb-summary><h3>'+t('综合白话总结','Summary')+'</h3>'+p(a.summary)+(a.priorSummary?p(t('前序体用结合情景：','Prior body/use: ')+a.priorSummary+'。'):'')+'</section>';
+ return '<div class="gb-body-use gl-reading" lang="zh-CN">'+overview+summary+
  (en?p('The new editorial line annotations are currently in Chinese; original text is retained.'):'')+
- section(1,'爻辞与小象传','Line and Image','<h4>'+t('原文爻辞','Line')+'</h4>'+p(k.text)+'<h4>'+t('小象传','Image')+'</h4>'+p(k.image))+
- section(2,'通俗理解','Plain meaning',p(k.plain))+
- section(3,'原文核心语义','Core semantics',table([t('原文依据','Source'),t('核心语义','Meaning')],k.pairs.map(r=>[r.source,r.semantic])))+
- section(4,'核心逻辑链','Logic chain','<div class="gl-chain">'+k.nodes.map(v=>'<span>'+esc(v)+'</span>').join('<i aria-hidden="true">↓</i>')+'</div>')+
- section(5,'核心卦意','Core imagery',p(k.core)+chips(k.concepts.map(label)))+
+ section(1,'爻辞与小象传','Line and Image','<h4>'+t('原文爻辞','Line')+'</h4>'+p(k.text)+'<h4>'+t('小象传','Image')+'</h4>'+p(k.image)+'<small class="gl-source">'+esc(g.GoldyLineKnowledgeSource.title+' · '+k.sourceRef)+' · <a href="'+esc(k.sourceLink)+'" target="_blank" rel="noopener">'+t('对照来源','Comparison source')+'</a></small>'+(k.variantNote?'<small class="gl-source">'+esc(k.variantNote)+'</small>':''))+
+ section(2,'通俗理解','Plain meaning','<h4>'+t('爻辞释义','Line explanation')+'</h4>'+p(k.plain)+'<h4>'+t('小象释义','Image explanation')+'</h4>'+p(k.imagePlain))+
+ section(3,'原文核心语义','Core semantics',table([t('原文依据','Source'),t('核心语义','Meaning')],k.pairs.map(r=>[r.source,r.semantic]))+'<h4>'+t('小象传核心语义','Image semantics')+'</h4>'+table([t('原文依据','Source'),t('核心语义','Meaning')],k.imagePairs.map(r=>[r.source,r.semantic])))+
+ section(4,'核心逻辑链','Logic chain',chain(k.logicBranches))+
+ section(5,'核心卦意','Core imagery',p(k.core)+chips([...new Set(k.pairs.map(r=>r.semantic))]))+
  section(6,'占问情景与前序成果','Context and prior results',p([scene.category,scene.option].filter(Boolean).join(' · '))+ (a.raw?'<details><summary>'+t('查看情景原文','Original context')+'</summary>'+p(a.raw)+'</details>':'')+p(prior.s.labels.map(x=>x[0]).join('、')||t('未识别明确情景语义','No matched context'))+table(['阶段','生克','前序象意'],evidence.length?evidence:prior.rows.map(r=>[stage[r.stage],r.relation,r.nature])))+
  section(7,'爻辞与情景融合分析','Fusion analysis',
  '<div class="gl-chain"><span>独立爻义</span><i>↓</i><span>前序同类象意 × 身份及作用方向 × 情景事实</span><i>↓</i><span>'+esc(a.rest?'统一止象：发送者休息':rows.some(r=>r.chosen)?'有依据的共同指向':'保留独立象意')+'</span></div>'+
- table(['核心卦象','情景匹配','测算对象心象／事项'],rows.length?rows.map(r=>[label(r.concept)+(r.shared.length?' · '+r.shared.map(x=>stage[x.stage]+' '+x.relation).join('、'):''),r.match,r.chosen?r.chosen.action:'保留原义']):[[k.core,'无足够匹配','保留原义']]))+
+ table(['核心卦象','情景匹配','测算对象心象／事项'],rows.length?rows.map(r=>[r.lineEvidence.join('、')+(r.shared.length?'；前序：'+r.shared.map(x=>stage[x.stage]+' '+x.relation).join('、'):''),r.match,r.chosen?r.chosen.action:'保留原义']):[[k.core,'无足够匹配','保留原义']]))+
  section(8,'融入情景后的综合白话','Integrated interpretation',p(a.reading))+
- section(9,'核心情景关键词及趋势','Keywords and trend',chips(a.rest?['活动意向','暂停','休息']:k.concepts.map(label))+'<div class="gl-chain gl-trend">'+a.trend.map(v=>'<span>'+esc(v)+'</span>').join('<i>↓</i>')+'</div>')+
+ section(9,'核心情景关键词及趋势','Keywords and trend',chips(a.rest?['活动意向','暂停','休息']:[...new Set([...rows.filter(r=>r.chosen).map(r=>r.chosen.action),...k.pairs.map(r=>r.semantic)])])+chain(a.rest?[['有行动意向','条件不足','暂时停止活动／休息']]:k.logicBranches,'gl-trend'))+
  '<p class="gb-note">传统象意推演，不是已证实的心理事实或概率预测。情景识别采用有限本地语义规则。</p></div>';
 }
-function rulesHTML(lang='zh'){return '<details><summary>'+(lang==='en'?'Line reading rules':'爻辞解读规则')+'</summary><p>九步体系：原文及小象、通俗理解、原文核心语义、逻辑链、核心卦意、占问情景与前序成果、象意融合、综合白话、关键词与趋势。</p><p>先独立取义，再继承体用生克结果。比较相近象意、测算身份、作用方向及情景独立依据，能归一则归一；无充分依据保留原义，不强行统一，不无故归责，不从局部称呼断定心象。趋势仅为象意，不作虚假分值。</p></details>';}
+function rulesHTML(lang='zh'){return '<details><summary>'+(lang==='en'?'Line reading rules':'爻辞解读规则')+'</summary><p>九步体系：原文及小象、通俗理解、原文核心语义、逻辑链、核心卦意、占问情景与前序成果、象意融合、综合白话、关键词与趋势。</p><p>图后先展示前置总结，提供仅朗读总结的独立按钮；顶栏朗读完整当前标签。逐爻知识独立记录原文、小象、白话、逐句语义、逻辑链、核心卦意及出处，不重复简短注解。先独立取义，再继承体用生克结果。比较相近象意、测算身份、作用方向及情景独立依据，能归一则归一；无充分依据保留原义，不强行统一，不无故归责，不从局部称呼断定心象。趋势仅为象意，不作虚假分值。</p></details>';}
 g.GoldyMeihuaLineFusion={knowledge,analyze,render,rulesHTML};
 })(window);
