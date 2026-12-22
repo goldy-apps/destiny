@@ -21,6 +21,6 @@
  const orig=adapter.restore.bind(adapter);
  adapter.restore=v=>{lang=v;orig(v);render();};adapter.set=v=>{adapter.restore(v);return true;};
  adapter.openSettings=()=>window.GoldyOnboarding?.openTheme?.();
- window.GoldySharedHomeMenu={rows:tabs.filter(r=>['meihua','bazi','ziwei'].includes(r[0])).map(r=>[r[0],r[1],r[2],'']),lowerRows:tabs.filter(r=>['meihua','bazi','ziwei'].includes(r[0])).map(r=>[r[0],r[1],r[2],'']),icons:Object.fromEntries(tabs.map(r=>[r[0],'<path d="'+r[3]+'"/>'])),open:navigate,messages:{zh:'欢迎来到魔法命理！\n让我陪你探索命理智慧。',en:'Welcome to Magic Destiny!\nExplore traditional destiny studies with me.'},summary:()=>[['梅花易数','Meihua','起卦','Cast'],['八字','Ba Zi','排盘','Chart'],['紫微','Zi Wei','排盘','Chart']]};
+ window.GoldySharedHomeMenu={rows:tabs.filter(r=>['meihua','bazi','ziwei'].includes(r[0])).map(r=>[r[0],r[1],r[2],'']),lowerRows:tabs.filter(r=>['meihua','bazi','ziwei'].includes(r[0])).map(r=>[r[0],r[1],r[2],'']),icons:Object.fromEntries(tabs.map(r=>[r[0],'<path d="'+r[3]+'"/>'])),open:navigate,messages:{zh:'欢迎来到Goldy AI命理！\n让我陪你探索命理智慧。',en:'Welcome to Goldy AI Destiny!\nExplore traditional destiny studies with me.'},summary:()=>[['梅花易数','Meihua','起卦','Cast'],['八字','Ba Zi','排盘','Chart'],['紫微','Zi Wei','排盘','Chart']]};
  render();sceneFrame.src=sceneFrame.dataset.src;
 })();

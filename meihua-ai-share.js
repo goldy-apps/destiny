@@ -5,7 +5,7 @@ window.GoldyMeihuaShare=(function(){
   const h=x=>t(x.name+'（第'+x.id+'卦）',x.en+' (No. '+x.id+', '+x.name+')');
   const tr=n=>{const x=E.trigrams[n];return t(x.z+x.el,x.e+' / '+({金:'Metal',木:'Wood',水:'Water',火:'Fire',土:'Earth'})[x.el]);};
   const rel=x=>t(x,({比和:'Same element',体生用:'Body generates use',用生体:'Use generates body',体克用:'Body controls use',用克体:'Use controls body'})[x]);
-  return [t('金耀魔法命理｜梅花易数','Goldy Magic Destiny | Meihua Yi Shu'),
+  return [t('Goldy AI命理｜梅花易数','Goldy AI Destiny | Meihua Yi Shu'),
    t('起卦数字：','Casting numbers: ')+q.values.join(t('、',', ')),
    t('起卦规则：','Casting rule: ')+(q.algorithm||'numeric-v1'),
    t('测算方向：','Topic: ')+topic,

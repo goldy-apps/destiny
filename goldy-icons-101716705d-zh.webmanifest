@@ -1,6 +1,6 @@
 {
-  "name": "金耀魔法命理",
-  "short_name": "金耀魔法命理",
+  "name": "Goldy AI命理",
+  "short_name": "Goldy AI命理",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

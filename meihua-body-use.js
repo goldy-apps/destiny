@@ -162,7 +162,7 @@ const classics=[
 ['用为占之即应，互为中间之应，变为事占之终应。','Use represents the immediate response, mutual the intermediate response, and changed the final response.'],
 ['体互最紧，用互次之。','The body-side mutual takes precedence over the use-side mutual.']];
 const rules=[
-['总结独立朗读','图后总结可独立朗读，顶栏朗读完整当前标签，播放互斥；原六节保留。','Summary narration','Read only the summary with its dedicated button; the top button reads the whole tab. Playback is exclusive.'],
+['统一朗读','顶栏唯一喇叭朗读完整当前标签，原六节保留。','Unified narration','The single top speaker reads the current tab; retain all six sections.'],
 ['完整四项与双方作用','图后先展示总结，原六节保留。本用、体互、用互、变用四项均进入基础关系及情景匹配表，分别说明体方与对应作用方，三个阶段均进入白话与趋势。','Complete stages and roles','Summary follows diagrams; retain six sections, four relationship rows, separate roles, and three stages.'],
 ['传统卦理依据','以《梅花易数》卷二、卷三体用互变为基础。','Classical basis','Use the body/use and mutual/change principles of Meihua Yishu, volumes 2–3.'],
 ['五行作用关系','区分用生体、体生用、体用比和、体克用、用克体。生克方向固定，按占问对象转换视角。','Five relations','Preserve the five-element direction; interpret from the requested subject.'],
