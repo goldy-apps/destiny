@@ -69,10 +69,11 @@
   if(privacy==='private'){
    const user=window.GoldyAccount?.state?.();lastUid=user?.uid||null;
    if(!user?.uid||!user.emailVerified){status(button,t('请先登录并验证 Goldy Account 邮箱后朗读私人内容。','Sign in and verify your Goldy Account email to read private content.'));return;}
-   if(consentedUid!==user.uid){
-    if(!window.confirm(t('朗读会把当前显示的文字发送给现有 Microsoft 实时语音服务生成音频，不进入共享缓存。是否继续？','Read aloud by sending displayed text to the existing Microsoft real-time voice service without shared caching. Continue?')))return;
-    consentedUid=user.uid;
+   if(consentedUid!==user.uid&&!window.GoldyPrivateVoice?.hasConsent?.(user.uid)){
+    if(!window.confirm(t('首次朗读需由 Microsoft 生成音频，之后优先使用本机为当前账号保存的加密音频，不重复合成。是否继续？','The first reading may use Microsoft speech synthesis. Subsequent readings reuse encrypted audio saved on this device for your account. Continue?')))return;
+    window.GoldyPrivateVoice?.allowConsent?.(user.uid);
    }
+   consentedUid=user.uid;
   }
   if(!player)player=new window.GoldyAudio({
    privateProvider:window.GoldyPrivateVoice?.getAudio,
