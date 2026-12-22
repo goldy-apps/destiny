@@ -1,17 +1,17 @@
 (function shell(){
- const nav=document.getElementById('destiny-nav'),old=document.getElementById('destiny-root'),home=document.getElementById('destiny-home'),mh=document.getElementById('meihua-root'),adapter=window.GoldyOnboardingAdapter;
+ const nav=document.getElementById('destiny-nav'),old=document.getElementById('destiny-root'),home=document.getElementById('destiny-home'),mh=document.getElementById('meihua-root'),ai=document.getElementById('destiny-ai'),adapter=window.GoldyOnboardingAdapter;
  let lang='zh',tab='meihua';
  const sceneIds=['forest-stairs','coast-stairs','city-stairs','forest','coast','city'];const sceneFrame=home.querySelector('iframe');let scene='forest-stairs',lastPalette='';
  function updateScene(id){if(!sceneIds.includes(id))return;scene=id;document.body.style.setProperty('--destiny-home-scene',`url('/english/v39-scene-${scene}.webp?v=20261214-1713')`);}
  try{updateScene(JSON.parse(localStorage.getItem('goldy.destiny.companions.v1')||'{}').scene||scene)}catch{updateScene(scene)}
  window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==sceneFrame.contentWindow)return;const d=e.data;if(d?.type==='goldy-shared-home-scene'){updateScene(d.scene);if(d.palette&&d.palette!==lastPalette&&window.GoldyOnboarding?.setTheme){lastPalette=d.palette;window.GoldyOnboarding.setTheme(d.palette)}if(typeof d.image==='string'&&/^\/english\/v39-scene-[a-z-]+\.webp$/.test(d.image))document.body.style.setProperty('--destiny-home-scene',`url('${d.image}')`)}else if(d?.type==='goldy-shared-home-size'&&Number.isFinite(d.height)&&d.height>0&&d.height<10000){const val=Math.ceil(d.height)+'px';if(sceneFrame.style.getPropertyValue('--goldy-shared-home-height')!==val)sceneFrame.style.setProperty('--goldy-shared-home-height',val)}});
  window.addEventListener('storage',e=>{if(e.key==='goldy.destiny.companions.v1'){try{updateScene(JSON.parse(e.newValue||'{}').scene||'forest-stairs')}catch{}}});
- const tabs=[['meihua','梅花易数','Meihua','M4 5h16M4 9h6m4 0h6M4 13h16M4 17h6m4 0h6M4 21h16'],['bazi','八字','Ba Zi','M4 4h16v16H4zM12 4v16M4 12h16'],['ziwei','紫微','Zi Wei','M12 2l2.5 7.5H22l-6 4.5 2.5 7.5-6.5-4.5-6.5 4.5L8 14 2 9.5h7.5z'],['home','首页','Home','M3 11 12 3 21 11 M5 10v11h14V10 M10 21v-7h4v7']];
+ const tabs=[['meihua','梅花易数','Meihua','M4 5h16M4 9h6m4 0h6M4 13h16M4 17h6m4 0h6M4 21h16'],['bazi','八字','Ba Zi','M4 4h16v16H4zM12 4v16M4 12h16'],['ziwei','紫微','Zi Wei','M12 2l2.5 7.5H22l-6 4.5 2.5 7.5-6.5-4.5-6.5 4.5L8 14 2 9.5h7.5z'],['ai','AI','AI','M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM5 17l.9 2.1L8 20l-2.1.9L5 23l-.9-2.1L2 20l2.1-.9z'],['home','首页','Home','M3 11 12 3 21 11 M5 10v11h14V10 M10 21v-7h4v7']];
  const t=(z,e)=>lang==='zh'?z:e;
  function drawNav(){nav.innerHTML=tabs.map(([id,z,e,p])=>'<button type="button" data-destiny-tab="'+id+'" '+(tab===id?'aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg><span data-goldy-nav-label>'+t(z,e)+'</span></button>').join('');}
- function render(){document.body.dataset.destinyTab=tab;home.hidden=tab!=='home';mh.hidden=tab!=='meihua';old.hidden=!['bazi','ziwei'].includes(tab);drawNav();
+ function render(){document.body.dataset.destinyTab=tab;home.hidden=tab!=='home';mh.hidden=tab!=='meihua';if(ai)ai.hidden=tab!=='ai';old.hidden=!['bazi','ziwei'].includes(tab);drawNav();
  if(!old.hidden){adapter.setMode(tab);old.hidden=false;}
- window.GoldyMeihuaUI?.setActive?.(!mh.hidden);if(!mh.hidden)window.GoldyMeihuaUI?.setLanguage(lang);
+ window.GoldyMeihuaUI?.setActive?.(!mh.hidden);if(!mh.hidden)window.GoldyMeihuaUI?.setLanguage(lang);if(ai){window.GoldyDestinyAI?.setLanguage?.(lang);window.GoldyDestinyAI?.setActive?.(!ai.hidden);}
  const frame=home.querySelector('iframe');frame.title=t('天使换装','Angel wardrobe');if(frame.contentWindow)frame.contentWindow.postMessage({type:'goldy-destiny-language',lang},location.origin);
  }
  function navigate(id){if(!tabs.some(r=>r[0]===id)||tab===id)return;tab=id;render();window.scrollTo(0,0);}

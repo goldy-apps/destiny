@@ -1,4 +1,6 @@
-/* Meihua reading adapter: direct reuse of the existing Microsoft voice player. */
+/* Meihua reading adapter: direct reuse of the existing Microsoft voice player and shared cache.
+ * Replaces blocking browser confirm() with a one-time inline explicit consent bar per verified account;
+ * after the first approval, subsequent clicks go straight into reading with isolated encrypted cache. */
 (()=>{
  'use strict';
  const root=document.getElementById('meihua-root');if(!root)return;
@@ -12,7 +14,7 @@
  const zh=()=>!/^en/i.test(document.documentElement.lang||'zh-CN');
  const t=(a,b)=>zh()?a:b;
  const svg=state=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+paths[state]+'</svg>';
- let player=null,active=null,consentedUid=null,lastUid=window.GoldyAccount?.state?.()?.uid||null;
+ let player=null,active=null,lastUid=window.GoldyAccount?.state?.()?.uid||null;
  function speed(){
   try{const shared=window.WMGlobalSettings?.getReadingSpeed?.();const current=JSON.parse(localStorage.getItem(storageKey)||'{}').readingSpeed;const legacy=JSON.parse(localStorage.getItem('word-match-home-preview-v1')||'{}').voiceSpeed;const n=Number(shared??current??legacy??1);return Number.isFinite(n)&&n>=.5&&n<=1.5?n:1}catch{return 1}
  }
@@ -28,7 +30,46 @@
   if(!out&&message){out=document.createElement('span');out.className='mh-voice-status';out.setAttribute('role','status');button.before(out)}
   if(out){if(message)out.textContent=message;else out.remove()}
  }
+ function clearConsentBar(){
+  root.querySelectorAll('.mh-voice-consent').forEach(el=>el.remove());
+ }
+ function showOneTimeConsent(button,target,uid){
+  clearConsentBar();
+  const host=button.closest('h2,h3')||button.parentElement;
+  if(!host)return;
+  const bar=document.createElement('div');
+  bar.className='mh-voice-consent';
+  bar.setAttribute('role','region');
+  bar.setAttribute('aria-label',t('私人语音首次授权','Private voice first-time consent'));
+  bar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 0;padding:8px 10px;border:1px solid var(--gh-border,#ddcbe9);border-radius:8px;background:var(--gh-soft,#faf4ff);font-size:12px;line-height:1.45;font-weight:400;width:100%;box-sizing:border-box;';
+  const msg=document.createElement('span');
+  msg.style.cssText='flex:1 1 180px;color:var(--gh-ink,#654280);';
+  msg.textContent=t('首次朗读私人内容需经 Microsoft 语音合成，之后优先复用本机当前账号加密缓存，不重复授权。','First private reading uses Microsoft speech synthesis; future readings reuse encrypted local cache for your account with no repeated prompt.');
+  const allow=document.createElement('button');
+  allow.type='button';
+  allow.className='mh-ai-btn mh-ai-btn-primary';
+  allow.textContent=t('同意并朗读','Allow & read');
+  const cancel=document.createElement('button');
+  cancel.type='button';
+  cancel.className='mh-ai-btn';
+  cancel.textContent=t('取消','Cancel');
+  allow.addEventListener('click',e=>{
+   e.preventDefault();e.stopPropagation();
+   const cur=window.GoldyAccount?.state?.();
+   if(!cur?.uid||cur.uid!==uid||!cur.emailVerified){clearConsentBar();status(button,t('账号状态已变更，请重新点击朗读。','Account changed. Please tap again.'));return;}
+   window.GoldyPrivateVoice?.allowConsent?.(uid);
+   clearConsentBar();
+   void read(button,target);
+  });
+  cancel.addEventListener('click',e=>{
+   e.preventDefault();e.stopPropagation();
+   clearConsentBar();
+  });
+  bar.append(msg,allow,cancel);
+  host.after(bar);
+ }
  function stop(){
+  clearConsentBar();
   const old=active;active=null;
   if(player)player.stop();
   if(old)state(old.button,'ready');window.GoldyPrivateVoice?.reset?.();
@@ -41,9 +82,9 @@
   const result=[];
   const nodes=Array.from(target.querySelectorAll('h3,h4,p,thead tr,tbody tr,.gl-chain > span,.gl-chips > span,.gb-trend > div,.gb-role,.gb-three > div,.gl-head,.gb-combined .gb-two > div,.mh-hex-copy,.mh-relation-cards > div,.mh-relation-pair,.mh-formula'));
   for(const node of nodes){
-   if(node.closest('.mh-ai-entry,[hidden],details:not([open])')||node.querySelector('a'))continue;
+   if(node.closest('.mh-ai-entry,.mh-voice-consent,[hidden],details:not([open])')||node.querySelector('a'))continue;
    if(nodes.some(parent=>parent!==node&&parent.contains(node)))continue;
-   const clone=node.cloneNode(true);clone.querySelectorAll('button,svg,.mh-voice-status,[aria-hidden="true"]').forEach(x=>x.remove());
+   const clone=node.cloneNode(true);clone.querySelectorAll('button,svg,.mh-voice-status,.mh-voice-consent,[aria-hidden="true"]').forEach(x=>x.remove());
    const value=(node.matches('tr')?Array.from(clone.querySelectorAll('th,td')).map(x=>x.textContent.trim()).join('；'):clone.innerText||clone.textContent).replace(/\s+/g,' ').trim();if(!value)continue;
    const l=locale(value);
    // Stay below the existing cloud service's 1500-character request limit.
@@ -55,6 +96,13 @@
   }
   return result;
  }
+ function formatVoiceError(e){
+  if(e?.code==='AUTH_REQUIRED')return t('登录失效，请重新登录','Sign in again');
+  if(e?.status===429)return t('已达免费语音额度，请稍后重试','Free voice limit reached');
+  if(e?.code==='PRIVATE_PROVIDER_REQUIRED')return t('私人情景语音暂不可用，请核验共享语音服务状态','Private narration unavailable');
+  if(e?.name==='NotAllowedError')return t('再次点击继续朗读','Tap again to resume');
+  return t('朗读失败，请重试','Reading failed. Retry.');
+ }
  async function read(button,target){
   if(active?.button===button){
    if(player.state==='loading'){stop();return;}
@@ -65,25 +113,24 @@
   const pieces=chunks(target);if(!pieces.length)return;
   if(!window.GoldyAudio){status(button,t('语音暂不可用','Voice unavailable'));return;}
   const selected=root.querySelector('.mh-result-card-row [aria-pressed=true]')?.dataset.mh;
-  const privacy=['result-tab:hex','result-tab:principle','result-tab:story'].includes(selected)?'public':'private';
+  const scope=button.dataset.voiceScope==='summary'?'summary':'full';
+  const privacy=['result-tab:hex','result-tab:principle','result-tab:story'].includes(selected)&&scope!=='summary'?'public':'private';
   if(privacy==='private'){
    const user=window.GoldyAccount?.state?.();lastUid=user?.uid||null;
    if(!user?.uid||!user.emailVerified){status(button,t('请先登录并验证 Goldy Account 邮箱后朗读私人内容。','Sign in and verify your Goldy Account email to read private content.'));return;}
-   if(consentedUid!==user.uid&&!window.GoldyPrivateVoice?.hasConsent?.(user.uid)){
-    if(!window.confirm(t('首次朗读需由 Microsoft 生成音频，之后优先使用本机为当前账号保存的加密音频，不重复合成。是否继续？','The first reading may use Microsoft speech synthesis. Subsequent readings reuse encrypted audio saved on this device for your account. Continue?')))return;
-    window.GoldyPrivateVoice?.allowConsent?.(user.uid);
+   // Explicit one-time consent per verified account; once granted, reused automatically without prompts.
+   if(!window.GoldyPrivateVoice?.hasConsent?.(user.uid)){
+    showOneTimeConsent(button,target,user.uid);
+    return;
    }
-   consentedUid=user.uid;
   }
   if(!player)player=new window.GoldyAudio({
    privateProvider:window.GoldyPrivateVoice?.getAudio,
    onState:s=>{if(!active)return;state(active.button,s);if(s==='ready'){active=null;window.GoldyPrivateVoice?.reset?.();}},
-   onError:e=>{const btn=active?.button||button;status(btn,e.code==='AUTH_REQUIRED'?t('登录失效，请重新登录','Sign in again'):e.status===429?t('已达免费语音额度，请稍后重试','Free voice limit reached'):e.code==='PRIVATE_PROVIDER_REQUIRED'?t('私人情景语音暂不可用','Private narration unavailable'):e.name==='NotAllowedError'?t('再次点击继续朗读','Tap again to resume'):t('朗读失败，请重试','Reading failed. Retry.'));if(player.state==='ready'){state(btn,'ready');active=null;}}
+   onError:e=>{const btn=active?.button||button;status(btn,formatVoiceError(e));if(player.state==='ready'){state(btn,'ready');active=null;}}
   });
-  // The callback below is updated per reading so that errors never affect an old button.
-  player.onError=e=>{status(button,e.code==='AUTH_REQUIRED'?t('登录失效，请重新登录','Sign in again'):e.status===429?t('已达免费语音额度，请稍后重试','Free voice limit reached'):e.code==='PRIVATE_PROVIDER_REQUIRED'?t('私人情景语音暂不可用','Private narration unavailable'):e.name==='NotAllowedError'?t('再次点击继续朗读','Tap again to resume'):t('朗读失败，请重试','Reading failed. Retry.'));if(player.state==='ready'){state(button,'ready');active=null;}};
+  player.onError=e=>{status(button,formatVoiceError(e));if(player.state==='ready'){state(button,'ready');active=null;}};
   active={button,target};state(button,'loading');
-  // start() resets its own prior media; set active after its synchronous reset.
   player.unlock();
   await player.start(pieces,{privacy,rate:speed(),title:t('Goldy AI命理','Goldy AI Destiny')});
  }
@@ -99,17 +146,18 @@
   const content=root.querySelector('.mh-result-detail')||root.querySelector('.mh-result-common');if(!content)return;
   const target=content.querySelector('.gb-reading-active')||content;
   const sections=target.querySelectorAll('.gb-card,.mh-classic,.mh-topic-reading,.mh-summary-line');if(!sections.length)return;
-  // Only the whole tab and the explicitly marked body/line summary get narrators.
-  install(content.closest('.mh-result')?.querySelector('h2'),target);
-
+  // Top full-tab speaker
+  install(content.closest('.mh-result')?.querySelector('h2'),target,'full');
+  // Independent summary speaker on body/line top summaries (reads the exact same summary node).
+  target.querySelectorAll('.gb-summary[data-gb-summary]').forEach(summaryEl=>{
+   install(summaryEl.querySelector(':scope > h3'),summaryEl,'summary');
+  });
  }
  let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;enhance()})};
  const observer=new MutationObserver(schedule);observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
- // Visibility changes must not stop native audio; true navigation and explicit cancel still stop.
  window.addEventListener('pagehide',stop);
  window.addEventListener('wm-companions-change',stop);
- window.addEventListener('goldy:account-state',()=>{const uid=window.GoldyAccount?.state?.()?.uid||null;if(uid!==lastUid){stop();consentedUid=null;lastUid=uid;}window.GoldyPrivateVoice?.clear?.(uid);});
+ window.addEventListener('goldy:account-state',()=>{const uid=window.GoldyAccount?.state?.()?.uid||null;if(uid!==lastUid){stop();lastUid=uid;}window.GoldyPrivateVoice?.clear?.(uid);});
  window.addEventListener('storage',e=>{if(e.key===storageKey&&player?.audio&&!player.audio.paused)player.audio.playbackRate=speed()});
  enhance();
 })();
-

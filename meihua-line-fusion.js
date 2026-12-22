@@ -12,7 +12,9 @@ const taxonomy=[
  ['correct','修正／守正',/守正|正道|谨慎|反省|警惕|修筑|纠正|改|防|节制|警戒/],
  ['release','解困／恢复',/解除|解开|返回|复得|清除|悔消|转机|终吉|恢复|脱出/],
  ['loss','损耗／失去',/失去|剥落|损|伤|荒|破漏|失财|倒入|失所|毁|淤泥/],
- ['tone','情绪／感应',/喜悦|和悦|忧|悲|叹|感应|心念|不快|情绪|惶惶/]
+ ['tone','情绪／感应',/喜悦|和悦|忧|悲|叹|感应|心念|不快|情绪|惶惶/],
+ ['choice','取舍／追随',/排他|兼顾|兼得|选择|追随|依附|倾向|舍弃|取舍|机会成本/],
+ ['risk','防范／风险',/防范|防备|预判|疏忽|放任|风险|暗伤|受害|警醒|小心/]
 ];
 const triTags={1:['goal'],2:['bond','tone'],3:['correct'],4:['goal'],5:['wait'],6:['limit'],7:['stop'],8:['support']};
 const tags=x=>taxonomy.filter(a=>a[2].test(x)).map(a=>a[0]);
@@ -57,6 +59,10 @@ function analyze(q,topic,scene={}){
    add('本次沟通','对所述失落有所感应','情景明确表达失落',shared.length>0);
   } else if(concept==='wait'&&has('obstacle')){
    add(target,'等待条件改善','情景明确存在限制',shared.length>0);
+  } else if(concept==='choice'&&(s.focus==='love'||s.focus==='career'||s.focus==='matter'||has('question')||has('intention'))){
+   add(target,'聚焦当下选择与兼顾成本','情景涉及关系取舍、去留或推进倾向',true);
+  } else if(concept==='risk'&&(has('obstacle')||has('pressure')||has('hostile')||has('formal')||has('money')||scene.option)){
+   add(target,'留意细节风险与预先防范','情景包含需要把关的条件、压力或不确定性',true);
   }
   const viable=candidates.filter(x=>x.independent);
   const chosen=viable.length===1?viable[0]:null;
@@ -93,24 +99,33 @@ function render(q,topic,scene={},lang='zh'){
  const section=(i,z,e,html)=>'<section class="gb-card gl-step"><h3>'+String(i).padStart(2,'0')+'. '+t(z,e)+'</h3>'+html+'</section>';
  const chain=(branches,cls='')=>branches.map(branch=>'<div class="gl-chain '+cls+'">'+branch.map(v=>'<span>'+esc(v)+'</span>').join('<i aria-hidden="true">↓</i>')+'</div>').join('<div class="gl-branch-divider" aria-label="'+t('另一条件或分支','Alternative condition or branch')+'"></div>');
  const p=x=>'<p>'+esc(x)+'</p>', chips=a=>'<div class="gl-chips">'+a.map(v=>'<span>'+esc(v)+'</span>').join('')+'</div>';
- const table=(h,rs)=>'<div class="gb-table-wrap"><table><thead><tr>'+h.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rs.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ const table=(h,rs,cls='')=>{
+  const cg=cls==='gl-col-2'?'<colgroup><col><col></colgroup>':cls==='gl-col-3'?'<colgroup><col><col><col></colgroup>':cls==='gl-col-fusion'?'<colgroup><col><col><col></colgroup>':'';
+  const shortCls=i=>(cls==='gl-col-3'&&i<2)?' class="gl-short"':'';
+  return '<div class="gb-table-wrap"><table'+(cls?' class="'+cls+'"':'')+'>'+cg+'<thead><tr>'+h.map((x,i)=>'<th'+shortCls(i)+'>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rs.map(r=>'<tr>'+r.map((x,i)=>'<td'+shortCls(i)+'>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ };
  const evidence=prior.rows.filter(r=>r.read).map(r=>[stage[r.stage],r.relation,r.read]);
  const move=q.original.lines[q.moving-1],movement=move?t('阳变阴','Yang → Yin'):t('阴变阳','Yin → Yang');
  const overview='<div class="gb-card gl-head"><div class="gl-hexagrams">'+lineDiagram(q.original,q.moving,t('本卦','Original'),lang)+lineDiagram(q.changed,q.moving,t('变卦','Changed'),lang)+'</div><b class="gl-moving">'+esc(k.tag)+' · '+t('第','Line ')+q.moving+t('爻','')+' · '+movement+'</b><small>'+t('测算对象','Focus')+'：'+esc(a.target)+'</small></div>';
- const summary='<section class="gb-card gb-summary" data-gb-summary><h3>'+t('综合白话总结','Summary')+'</h3>'+p(a.summary)+(a.priorSummary?p(t('前序体用结合情景：','Prior body/use: ')+a.priorSummary+'。'):'')+'</section>';
+ const summary='<section class="gb-card gb-summary" data-gb-summary><h3>'+t('综合白话总结','Summary')+'</h3>'+p(a.reading)+'</section>';
  return '<div class="gb-body-use gl-reading" lang="zh-CN">'+overview+summary+
  (en?p('The new editorial line annotations are currently in Chinese; original text is retained.'):'')+
  section(1,'爻辞与小象传','Line and Image','<h4>'+t('原文爻辞','Line')+'</h4>'+p(k.text)+'<h4>'+t('小象传','Image')+'</h4>'+p(k.image)+'<small class="gl-source">'+esc(g.GoldyLineKnowledgeSource.title+' · '+k.sourceRef)+' · <a href="'+esc(k.sourceLink)+'" target="_blank" rel="noopener">'+t('对照来源','Comparison source')+'</a></small>'+(k.variantNote?'<small class="gl-source">'+esc(k.variantNote)+'</small>':''))+
  section(2,'通俗理解','Plain meaning','<h4>'+t('爻辞释义','Line explanation')+'</h4>'+p(k.plain)+'<h4>'+t('小象释义','Image explanation')+'</h4>'+p(k.imagePlain))+
- section(3,'原文核心语义','Core semantics',table([t('原文依据','Source'),t('核心语义','Meaning')],k.pairs.map(r=>[r.source,r.semantic]))+'<h4>'+t('小象传核心语义','Image semantics')+'</h4>'+table([t('原文依据','Source'),t('核心语义','Meaning')],k.imagePairs.map(r=>[r.source,r.semantic])))+
+ section(3,'原文核心语义','Core semantics',table([t('原文依据','Source'),t('核心语义','Meaning')],k.pairs.map(r=>[r.source,r.semantic]),'gl-col-2')+'<h4>'+t('小象传核心语义','Image semantics')+'</h4>'+table([t('原文依据','Source'),t('核心语义','Meaning')],k.imagePairs.map(r=>[r.source,r.semantic]),'gl-col-2'))+
  section(4,'核心逻辑链','Logic chain',chain(k.logicBranches))+
  section(5,'核心卦意','Core imagery',p(k.core)+chips([...new Set(k.pairs.map(r=>r.semantic))]))+
- section(6,'占问情景与前序成果','Context and prior results',p([scene.category,scene.option].filter(Boolean).join(' · '))+ (a.raw?'<details><summary>'+t('查看情景原文','Original context')+'</summary>'+p(a.raw)+'</details>':'')+p(prior.s.labels.map(x=>x[0]).join('、')||t('未识别明确情景语义','No matched context'))+table(['阶段','生克','前序象意'],evidence.length?evidence:prior.rows.map(r=>[stage[r.stage],r.relation,r.nature])))+
+ section(6,'占问情景与前序成果','Context and prior results',p([scene.category,scene.option].filter(Boolean).join(' · '))+ (a.raw?'<details><summary>'+t('查看情景原文','Original context')+'</summary>'+p(a.raw)+'</details>':'')+p(prior.s.labels.map(x=>x[0]).join('、')||t('未识别明确情景语义','No matched context'))+table(['阶段','生克','前序象意'],evidence.length?evidence:prior.rows.map(r=>[stage[r.stage],r.relation,r.nature]),'gl-col-3'))+
  section(7,'爻辞与情景融合分析','Fusion analysis',
- '<div class="gl-chain"><span>独立爻义</span><i>↓</i><span>前序同类象意 × 身份及作用方向 × 情景事实</span><i>↓</i><span>'+esc(a.rest?'统一止象：发送者休息':rows.some(r=>r.chosen)?'有依据的共同指向':'保留独立象意')+'</span></div>'+
- table(['核心卦象','情景匹配','测算对象心象／事项'],rows.length?rows.map(r=>[r.lineEvidence.join('、')+(r.shared.length?'；前序：'+r.shared.map(x=>stage[x.stage]+' '+x.relation).join('、'):''),r.match,r.chosen?r.chosen.action:'保留原义']):[[k.core,'无足够匹配','保留原义']]))+
+ (a.rest?p('前序体互止象与爻辞止象及疲惫事实同向，统一指向发送者暂停活动、充分休息。'):rows.some(r=>r.chosen)?p('已识别到与前序生克及本次情景相呼应的共同指向：'+[...new Set(rows.filter(r=>r.chosen).map(r=>r.chosen.action))].join('、')+'。'):p(a.raw?'已对照本次输入情景与前序体用结果；当前未发现可强行合并的同维度证据，保留本爻原有象征意义。':'尚未输入具体情景，仅呈现本爻独立象意。'))+
+ table(['核心象意','与情景及前序的对应','融合指向'],rows.length?rows.map(r=>[r.lineEvidence.join('、')+(r.shared.length?'（呼应：'+r.shared.map(x=>stage[x.stage]+x.relation).join('、')+'）':''),r.chosen?r.chosen.why:(a.raw?r.match:'未提供具体情景，暂不归入心理或事件'),r.chosen?r.chosen.action:'保留本爻原义']):[[k.core,a.raw?'未找到强匹配证据':'未提供具体情景','保留本爻原义']],'gl-col-fusion'))+
  section(8,'融入情景后的综合白话','Integrated interpretation',p(a.reading))+
- section(9,'核心情景关键词及趋势','Keywords and trend',chips(a.rest?['活动意向','暂停','休息']:[...new Set([...rows.filter(r=>r.chosen).map(r=>r.chosen.action),...k.pairs.map(r=>r.semantic)])])+chain(a.rest?[['有行动意向','条件不足','暂时停止活动／休息']]:k.logicBranches,'gl-trend'))+
+ section(9,'核心情景关键词及趋势','Keywords and trend',(()=>{
+  const resolvedActions=[...new Set(rows.filter(r=>r.chosen).map(r=>r.chosen.action))];
+  const kw=a.rest?['活动意向','暂停','休息']:resolvedActions.length?[...new Set([...resolvedActions,...prior.s.labels.map(x=>x[0]).slice(0,2)])]:[...new Set([...prior.s.labels.map(x=>x[0]).slice(0,2),k.core])];
+  const trendChain=a.rest?[['有行动意向','条件不足','暂时停止活动／休息']]:resolvedActions.length?[[a.target+'当前处境',...resolvedActions,a.reading.length>42?a.reading.slice(0,40)+'…':a.reading]]:k.logicBranches;
+  return chips(kw)+chain(trendChain,'gl-trend');
+ })())+
  '<p class="gb-note">传统象意推演，不是已证实的心理事实或概率预测。情景识别采用有限本地语义规则。</p></div>';
 }
 function rulesHTML(lang='zh'){return '<details><summary>'+(lang==='en'?'Line reading rules':'爻辞解读规则')+'</summary><p>九步体系：原文及小象、通俗理解、原文核心语义、逻辑链、核心卦意、占问情景与前序成果、象意融合、综合白话、关键词与趋势。</p><p>图后先展示前置总结，提供仅朗读总结的独立按钮；顶栏朗读完整当前标签。逐爻知识独立记录原文、小象、白话、逐句语义、逻辑链、核心卦意及出处，不重复简短注解。先独立取义，再继承体用生克结果。比较相近象意、测算身份、作用方向及情景独立依据，能归一则归一；无充分依据保留原义，不强行统一，不无故归责，不从局部称呼断定心象。趋势仅为象意，不作虚假分值。</p></details>';}
