@@ -1,0 +1,41 @@
+/* Progressive integration: consumes existing structured analyses; no re-cast or invented hexagram analysis. */
+(function(g){'use strict';
+const B=g.GoldyMeihuaBodyUse,F=g.GoldyMeihuaLineFusion;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const local=(pair,lang)=>pair[lang==='en'?1:0];
+const stages=[['本卦','Original'],['体互','Body-side mutual'],['用互','Use-side mutual'],['变卦','Changed']];
+const pending=['卦辞融合规则尚待定稿，本次综合结果仅依据体用生克与动爻。','Hexagram integration is pending; only body/use and moving line are included.'];
+function analyze(q,topic,scene={},lang='zh'){
+ const L=p=>local(p,lang),a=B.analyze(q,topic,scene,lang),line=F.analyze(q,topic,scene);
+ const resolved=line.rows.filter(r=>r.chosen);
+ // A resolved common direction is represented by its linked stage and independent evidence.
+ const converged=new Set(resolved.flatMap(r=>r.shared.filter(x=>x.resolved &&
+  ((r.concept==='stop'&&line.rest&&x.stage>0&&x.stage<3&&x.relation==='用克体'&&[7,8].includes(x.n))||
+   (r.concept==='support'&&['体生用','用生体','比和'].includes(x.relation)&&x.stage!==1&&x.stage!==2)||
+   (r.concept==='bond'&&x.key==='温暖亲近'))).map(x=>x.stage)));
+ const independent=a.rows.filter(r=>r.resolved&&!converged.has(r.stage));
+ const summary=[...new Set(independent.map(r=>r.read))];
+ if(resolved.length||!summary.length)summary.push(line.reading);
+ else summary.push(L(['动爻独立象意：','Independent line imagery: '])+line.k.core+'。');
+ if(a.rows.some(r=>!r.resolved))summary.push(L(['中间或其他阶段的未明确象意仍保留于下方，不强作具体心理归因。','Unresolved imagery remains in the stage analysis below; no psychological attribution is assumed.']));
+ const keywords=[...new Set([...a.rows.filter(r=>r.resolved).map(r=>r.key),...resolved.map(r=>r.chosen.action)])];
+ const facts=a.s.facts.map(L),tone=a.s.labels.map(L);
+ return {a,line,summary,keywords,facts,tone,converged:[...converged],pending:L(pending),hexagrams:[q.original,q.mutual,q.changed].map(h=>lang==='en'?h.en:h.name)};
+}
+function render(q,topic,scene={},lang='zh'){
+ const L=p=>local(p,lang),d=analyze(q,topic,scene,lang),{a,line}=d;
+ const section=(n,title,html)=>'<section class="gb-card" data-gc-section="'+n+'"><h3>'+esc(L(title))+'</h3>'+html+'</section>';
+ const para=x=>'<p>'+esc(x)+'</p>',pair=(label,value)=>'<div><small>'+esc(label)+'</small><b>'+esc(value||L(['未指定','Unspecified']))+'</b></div>';
+ const focus={mind:['心象','Mind image'],love:['感情','Relationship'],career:['事业','Career'],wealth:['财运','Finance'],matter:['具体事宜','Matter']};
+ const purpose=a.s.target==='other'?L(['了解对方对本次情景的心象','Interpret the other person’s possible response']):a.s.target==='self'?L(['了解本次自身心象','Interpret own context']):a.s.target==='unclear'?L(['心象对象尚未明确','Mind-image subject not specified']):L(['了解所问事项的象意发展','Interpret the requested matter']);
+ return '<div class="gb-body-use gb-combined">'+
+ section('overall',['整体解卦总结','Overall reading'],para(d.hexagrams.join(' → '))+d.summary.map(para).join('')+(d.keywords.length?'<h4>'+L(['核心关键词','Key themes'])+'</h4>'+para(d.keywords.join(' · ')):'')+para(d.pending))+
+ section('context',['01. 本次情景内容提要','01. Context summary'],'<div class="gb-two">'+pair(L(['测算方向','Direction']),L(focus[a.s.focus]||focus.matter))+pair(L(['情景类型','Context type']),scene.category)+pair(L(['具体情景','Specific context']),scene.option)+pair(L(['测算对象','Subject']),a.subject)+'</div><h4>'+L(['内容提要','Content summary'])+'</h4>'+para(d.facts.length?d.facts.join('；'):L(['未识别到可靠的具体内容提要','No reliable factual summary recognized']))+'<h4>'+L(['整体情景定性','Context tone'])+'</h4>'+para(d.tone.join('、')||L(['未明确','Unresolved']))+'<h4>'+L(['占问目的','Purpose'])+'</h4>'+para(purpose))+
+ section('body',['02. 体用生克综合总结','02. Body/use summary'],a.rows.map(r=>'<h4>'+esc(L(stages[r.stage])+' · '+r.relation)+'</h4>'+para(r.read)).join(''))+
+ section('line',['03. 爻辞综合总结','03. Line summary'],para(line.k.tag+' · '+line.k.core)+para(line.reading))+
+ section('hex',['04. 卦辞综合总结','04. Hexagram summary'],para(d.pending))+
+ '<p class="gb-note">'+L(['传统象意推演，并非现实心理事实或概率预测。','Traditional symbolic reading, not verified mental facts or probability.'])+'</p></div>';
+}
+function rulesHTML(lang='zh'){const L=p=>local(p,lang);return '<details><summary>'+L(['综合解卦规则','Combined rules'])+'</summary><p>'+L(['结论前置；情景提要、体用四项、爻辞成果、卦辞成果依次展示。前序同对象同方向象意有依据时归一，不强行归并，不虚构未完成板块。','Conclusion first; context, four body/use stages, moving line, and hexagram results. Merge independently grounded common directions; do not invent pending modules.'])+'</p></details>';}
+g.GoldyMeihuaCombined={analyze,render,rulesHTML};
+})(window);

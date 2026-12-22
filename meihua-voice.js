@@ -38,11 +38,11 @@
  }
  function chunks(target){
   const result=[];
-  const nodes=Array.from(target.querySelectorAll('h3,p'));
+  const nodes=Array.from(target.querySelectorAll('h3,h4,p,thead tr,tbody tr,.gl-chain > span,.gl-chips > span,.gb-trend > div,.gb-role,.gb-three > div,.gl-head,.gb-combined .gb-two > div'));
   for(const node of nodes){
-   if(node.closest('.mh-ai-entry')||node.querySelector('a'))continue;
-   const clone=node.cloneNode(true);clone.querySelectorAll('button,.mh-voice-status,[aria-hidden="true"]').forEach(x=>x.remove());
-   const value=clone.textContent.replace(/\s+/g,' ').trim();if(!value)continue;
+   if(node.closest('.mh-ai-entry,[hidden],details:not([open])')||node.querySelector('a'))continue;
+   const clone=node.cloneNode(true);clone.querySelectorAll('button,svg,.mh-voice-status,[aria-hidden="true"]').forEach(x=>x.remove());
+   const value=(node.matches('tr')?Array.from(clone.querySelectorAll('th,td')).map(x=>x.textContent.trim()).join('；'):clone.innerText||clone.textContent).replace(/\s+/g,' ').trim();if(!value)continue;
    const l=locale(value);
    // Stay below the existing cloud service's 1500-character request limit.
    const sentences=value.match(/[^。！？；.!?;]+[。！？；.!?;]*|[。！？；.!?;]+/g)||[value];
@@ -79,9 +79,10 @@
   if(active&&(!active.button.isConnected||!active.target.isConnected||root.hidden))stop();
   if(root.hidden)return;
   const content=root.querySelector('.mh-result-detail')||root.querySelector('.mh-result-common');if(!content)return;
-  const sections=content.querySelectorAll('.mh-classic,.mh-topic-reading,.mh-summary-line');if(!sections.length)return;
+  const target=content.querySelector('.gb-reading-active')||content;
+  const sections=target.querySelectorAll('.gb-card,.mh-classic,.mh-topic-reading,.mh-summary-line');if(!sections.length)return;
   // Keep only the single whole-result speaker; do not add section-level speakers.
-  install(content.closest('.mh-result')?.querySelector('h2'),content);
+  install(content.closest('.mh-result')?.querySelector('h2'),target);
  }
  let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;enhance()})};
  const observer=new MutationObserver(schedule);observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
@@ -91,3 +92,4 @@
  window.addEventListener('storage',e=>{if(e.key===storageKey&&player?.audio&&!player.audio.paused)player.audio.playbackRate=speed()});
  enhance();
 })();
+

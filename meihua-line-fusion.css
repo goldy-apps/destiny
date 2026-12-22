@@ -1,0 +1,12 @@
+/* Existing body/use visual vocabulary, scoped to the moving-line section. */
+.gl-reading .gl-head{display:flex;flex-direction:column;gap:4px;color:var(--gh-ink)}
+.gl-reading .gl-step h3{border-bottom:1px solid var(--gh-border,#ddd);padding-bottom:7px}
+.gl-chain{display:grid;gap:3px;justify-items:stretch;text-align:center;margin:8px 0}
+.gl-chain span{padding:7px 8px;border-radius:8px;background:var(--gh-soft,#faf4ff);border:1px solid var(--gh-border,#ddd);overflow-wrap:anywhere}
+.gl-chain i{font-style:normal;color:var(--gh-ink);line-height:1.15}
+.gl-chips{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+.gl-chips span{border:1px solid var(--gh-border,#ddd);color:var(--gh-ink);background:var(--gh-soft,#faf4ff);padding:3px 7px;border-radius:8px;font-size:12px}
+.gl-reading details{margin:6px 0}.gl-reading details summary{cursor:pointer}
+.gl-trend span:last-child{border-color:var(--gh-selected,#dcc5ef)}
+
+.gb-combined .gb-card p{overflow-wrap:anywhere}.gb-three>div{min-width:0;overflow-wrap:anywhere}
