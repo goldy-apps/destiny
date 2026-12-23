@@ -1,0 +1,444 @@
+/* Goldy AI Destiny — Zi Wei Dou Shu KB & Chart Styles (ziwei-kb.css)
+ * Version: 20261223-1039
+ */
+.zw-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.zw-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.zw-mode-tabs button {
+  min-height: 38px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #d8d0ee);
+  background: #fff;
+  color: var(--ink, #2d2542);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.zw-mode-tabs button[aria-selected="true"] {
+  background: var(--gh-ink, #7c4dff);
+  border-color: var(--gh-ink, #7c4dff);
+  color: #fff;
+}
+
+.zw-subtabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.zw-subtabs button {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #d8d0ee);
+  background: #fff;
+  color: var(--ink, #2d2542);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.zw-subtabs button[aria-selected="true"] {
+  background: var(--gh-ink, #7c4dff);
+  border-color: var(--gh-ink, #7c4dff);
+  color: #fff;
+}
+
+.zw-scope-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.zw-scope-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line, #e4def4);
+  background: #fff;
+  cursor: pointer;
+}
+.zw-scope-badge {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--gh-soft, #ede9fe);
+  color: var(--gh-ink, #6d28d9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+}
+.zw-scope-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.zw-scope-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1f1933;
+}
+.zw-scope-sub {
+  font-size: 12px;
+  color: #6b6384;
+  margin-top: 2px;
+}
+.zw-meter {
+  height: 4px;
+  border-radius: 999px;
+  background: #f1edf9;
+  margin-top: 6px;
+  overflow: hidden;
+}
+.zw-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #8b5cf6, #c084fc);
+}
+.zw-scope-arrow {
+  color: #9b92b5;
+  font-size: 18px;
+}
+
+.zw-chart-shell {
+  position: relative;
+}
+.zw-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(96px, auto));
+  gap: 2px;
+  background: #c8bfe2;
+  border: 1px solid #b5a9d8;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.zw-lines-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+.zw-palace {
+  position: relative;
+  z-index: 1;
+  background: #fff;
+  border: 0;
+  padding: 4px 3px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.25;
+}
+.zw-palace.is-selected {
+  background: #f5f0ff;
+  box-shadow: inset 0 0 0 2px #7c4dff;
+}
+.zw-palace.is-sanfang {
+  background: #fdfbff;
+}
+.zw-palace.is-body {
+  box-shadow: inset 0 0 0 1px #ec4899;
+}
+.zw-stars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 3px;
+  align-items: baseline;
+}
+.zw-star-major {
+  font-weight: 700;
+  color: #4c1d95;
+  font-size: 11px;
+}
+.zw-star-minor {
+  color: #9a3412;
+  font-size: 10px;
+}
+.zw-star-adj {
+  color: #64748b;
+  font-size: 9.5px;
+}
+.zw-bright {
+  font-style: normal;
+  font-size: 9px;
+  color: #b91c1c;
+  margin-left: 1px;
+}
+.zw-mut {
+  display: inline-block;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 0 3px;
+  border-radius: 3px;
+  margin-left: 1px;
+  line-height: 1.3;
+}
+.zw-mut-禄 { background: #15803d; color: #fff; }
+.zw-mut-权 { background: #7e22ce; color: #fff; }
+.zw-mut-科 { background: #1d4ed8; color: #fff; }
+.zw-mut-忌 { background: #b91c1c; color: #fff; }
+
+.zw-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 2px;
+}
+.zw-flag {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 0 3px;
+  border-radius: 3px;
+  line-height: 1.35;
+}
+.zw-flag-laiyin { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+.zw-flag-self { background: #f3e8ff; color: #6d28d9; border: 1px solid #d8b4fe; }
+
+.zw-p-meta {
+  font-size: 9.5px;
+  color: #6b7280;
+  margin-top: 2px;
+}
+.zw-p-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px;
+  border-top: 1px dashed #e5e0f2;
+  padding-top: 2px;
+  margin-top: 2px;
+}
+.zw-p-name {
+  background: #0d9488;
+  color: #fff;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.zw-p-name.is-body-tag {
+  background: #db2777;
+}
+.zw-p-gz {
+  font-size: 9.5px;
+  color: #374151;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.zw-center {
+  grid-column: 2 / 4;
+  grid-row: 2 / 4;
+  background: #faf9fd;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #2d2542;
+  z-index: 1;
+}
+.zw-center strong {
+  font-size: 13px;
+  color: #4c1d95;
+}
+.zw-bazi-mini {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  width: 100%;
+  max-width: 168px;
+  margin-top: 5px;
+  border: 1px solid #d8d0ee;
+  border-radius: 6px;
+  background: #fff;
+  padding: 3px 2px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.zw-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  color: #4b5563;
+  align-items: center;
+}
+.zw-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 3px;
+  vertical-align: -1px;
+}
+
+.zw-daxian-bar {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 2px 0;
+}
+.zw-daxian-bar button {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid #d8d0ee;
+  background: #fff;
+  font-size: 11px;
+  text-align: center;
+  cursor: pointer;
+}
+.zw-daxian-bar button[aria-selected="true"] {
+  background: #db2777;
+  border-color: #db2777;
+  color: #fff;
+}
+
+.zw-card {
+  background: #fff;
+  border: 1px solid #e4def4;
+  border-radius: 12px;
+  padding: 12px;
+}
+.zw-card h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #3b1d7a;
+}
+.zw-card p {
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #2d2542;
+}
+.zw-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0;
+}
+.zw-tag {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f3f0fc;
+  color: #5b21b6;
+}
+
+.zw-palace-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.zw-palace-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #e4def4;
+  background: #fff;
+  cursor: pointer;
+}
+.zw-palace-row.is-active {
+  border-color: #7c4dff;
+  background: #f6f2ff;
+}
+.zw-palace-icon {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #7c4dff;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.zw-palace-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.zw-palace-info strong {
+  display: block;
+  font-size: 14px;
+  color: #1f1933;
+}
+.zw-palace-info span {
+  display: block;
+  font-size: 12px;
+  color: #6b6384;
+  margin-top: 2px;
+}
+.zw-score-pill {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5b21b6;
+  background: var(--gh-soft, #ede9fe);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.zw-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.zw-table th, .zw-table td {
+  border: 1px solid #e4def4;
+  padding: 6px 5px;
+  text-align: left;
+  vertical-align: top;
+}
+.zw-table th {
+  background: #f5f2fc;
+  color: #3b1d7a;
+  font-weight: 700;
+}
+.zw-kb-item {
+  border-top: 1px solid #eeeaf7;
+  padding: 9px 0;
+}
+.zw-kb-item:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.zw-note {
+  font-size: 12px;
+  color: #6b6384;
+  line-height: 1.5;
+}

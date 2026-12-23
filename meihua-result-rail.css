@@ -1,31 +1,34 @@
-/* Result rail: uniform flat buttons aligned on one horizontal line, no floating animation. */
-#meihua-root .mh-result-card-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:center;width:100%;min-width:0;container-type:inline-size;padding:6px 0;box-sizing:border-box}
-#meihua-root .mh-result-card-row>button:first-child,
-#meihua-root .mh-result-card-row .go-card{
+/* Result-only preference: fixed back and Reading, scroll remaining cards horizontally. */
+#meihua-root#meihua-root .mh-result-card-row{display:flex;gap:6px;align-items:center;width:100%;min-width:0;container-type:inline-size;padding:6px 4px;box-sizing:border-box}
+#meihua-root#meihua-root .mh-result-card-row>button:first-child,
+#meihua-root#meihua-root .mh-result-card-row .go-card{
   display:flex;align-items:center;justify-content:center;
-  width:100%;height:40px;min-width:0;min-height:40px;max-height:40px;
-  padding:0 4px;margin:0;box-sizing:border-box;
+  height:40px;min-height:40px;max-height:40px;min-width:max-content;
+  padding:0 7px;margin:0;box-sizing:border-box;
   border:1px solid var(--gh-border,#ddcbe9);border-radius:8px;
   background:#fff;color:var(--gh-ink,#654280);
-  box-shadow:none;transform:none;animation:none;transition:background-color .15s ease,color .15s ease,border-color .15s ease;
+  box-shadow:none;transform:none;animation:none;
+  transition:background .15s ease,color .15s ease,border-color .15s ease;
   font-size:clamp(11px,2.8cqw,13px);font-weight:500;line-height:1.15;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;overflow:visible;
   touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
 }
-#meihua-root .mh-result-card-row .go-card:hover,
-#meihua-root .mh-result-card-row .go-card:active,
-#meihua-root .mh-result-card-row>button:first-child:hover,
-#meihua-root .mh-result-card-row>button:first-child:active{transform:none;box-shadow:none}
-#meihua-root .mh-result-card-row .go-card[aria-pressed=true]{
-  background:var(--gh-selected,#dcc5ef);color:var(--gh-ink,#654280);border-color:var(--gh-ink,#654280);font-weight:600;
+#meihua-root#meihua-root .mh-result-card-row>button:first-child{flex:0 0 auto;width:auto}
+#meihua-root#meihua-root .mh-result-card-row .go-card{flex:none;width:auto}
+#meihua-root#meihua-root .mh-result-card-row>.go-card{flex:0 0 max-content}
+#meihua-root#meihua-root .mh-result-card-row .go-card[aria-pressed=true]{
+  background:var(--ga-selected,var(--gh-selected,#dcc5ef));color:var(--gh-ink,#654280);border-color:var(--gh-ink,#654280);font-weight:600;
+  box-shadow:var(--ga-shadow,inset 0 1px 2px #fff);animation:mh-result-selected-float 2.8s ease-in-out infinite;
 }
-#meihua-root .mh-result-scroll{
-  grid-column:span 5;min-width:0;display:flex;gap:6px;align-items:center;
-  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0;margin:0;
+@keyframes mh-result-selected-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){#meihua-root#meihua-root .mh-result-card-row .go-card[aria-pressed=true]{animation:none}}
+#meihua-root#meihua-root .mh-result-scroll{
+  flex:1 1 0;min-width:0;display:flex;gap:6px;align-items:center;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:4px 0;margin:0;
   touch-action:pan-x pan-y;overscroll-behavior-inline:contain;
 }
-#meihua-root .mh-result-scroll::-webkit-scrollbar{display:none}
-#meihua-root .mh-result-scroll .go-card{flex:0 0 calc((100% - 24px)/5);width:calc((100% - 24px)/5)}
-#meihua-root .mh-result-card-row .go-card .go-label{white-space:nowrap;line-height:1.15;max-width:100%}
-#meihua-root .mh-result-card-row .go-card:focus-visible,
-#meihua-root .mh-result-card-row>button:first-child:focus-visible{outline:2px solid var(--gh-ink,#654280);outline-offset:-2px}
+#meihua-root#meihua-root .mh-result-scroll::-webkit-scrollbar{display:none}
+#meihua-root#meihua-root .mh-result-scroll .go-card{flex:0 0 auto;width:max-content;min-width:max(42px,calc((100% - 24px)/5))}
+#meihua-root#meihua-root .mh-result-card-row .go-card .go-label{white-space:nowrap;line-height:1.15;max-width:none}
+#meihua-root#meihua-root .mh-result-card-row .go-card:focus-visible,
+#meihua-root#meihua-root .mh-result-card-row>button:first-child:focus-visible{outline:2px solid var(--gh-ink,#654280);outline-offset:-2px}

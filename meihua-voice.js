@@ -99,7 +99,7 @@
  function formatVoiceError(e){
   if(e?.code==='AUTH_REQUIRED')return t('登录失效，请重新登录','Sign in again');
   if(e?.status===429)return t('已达免费语音额度，请稍后重试','Free voice limit reached');
-  if(e?.code==='PRIVATE_PROVIDER_REQUIRED')return t('私人情景语音暂不可用，请核验共享语音服务状态','Private narration unavailable');
+  if(e?.status===404||e?.status===503||e?.code==='PRIVATE_PROVIDER_REQUIRED')return t('私人情景语音暂不可用，请核验共享语音服务状态','Private narration unavailable');
   if(e?.name==='NotAllowedError')return t('再次点击继续朗读','Tap again to resume');
   return t('朗读失败，请重试','Reading failed. Retry.');
  }
@@ -112,14 +112,15 @@
   stop();status(button,'');
   const pieces=chunks(target);if(!pieces.length)return;
   if(!window.GoldyAudio){status(button,t('语音暂不可用','Voice unavailable'));return;}
-  const selected=root.querySelector('.mh-result-card-row [aria-pressed=true]')?.dataset.mh;
+  const selected=target.closest('[data-audio-privacy]')?.dataset.audioPrivacy;
   const scope=button.dataset.voiceScope==='summary'?'summary':'full';
-  const privacy=['result-tab:hex','result-tab:principle','result-tab:story'].includes(selected)&&scope!=='summary'?'public':'private';
+  const privacy=selected==='public'&&scope!=='summary'?'public':'private';
   if(privacy==='private'){
    const user=window.GoldyAccount?.state?.();lastUid=user?.uid||null;
    if(!user?.uid||!user.emailVerified){status(button,t('请先登录并验证 Goldy Account 邮箱后朗读私人内容。','Sign in and verify your Goldy Account email to read private content.'));return;}
    // Explicit one-time consent per verified account; once granted, reused automatically without prompts.
-   if(!window.GoldyPrivateVoice?.hasConsent?.(user.uid)){
+   if(!window.GoldyPrivateVoice?.getAudio){status(button,formatVoiceError({code:'PRIVATE_PROVIDER_REQUIRED'}));return;}
+   if(!window.GoldyPrivateVoice.hasConsent(user.uid)){
     showOneTimeConsent(button,target,user.uid);
     return;
    }
@@ -130,9 +131,9 @@
    onError:e=>{const btn=active?.button||button;status(btn,formatVoiceError(e));if(player.state==='ready'){state(btn,'ready');active=null;}}
   });
   player.onError=e=>{status(button,formatVoiceError(e));if(player.state==='ready'){state(button,'ready');active=null;}};
-  active={button,target};state(button,'loading');
+  active={button,target,privacy};state(button,'loading');
   player.unlock();
-  await player.start(pieces,{privacy,rate:speed(),title:t('Goldy AI命理','Goldy AI Destiny')});
+  try{await player.start(pieces,{privacy,rate:speed(),title:t('Goldy AI命理','Goldy AI Destiny')});}catch(e){if(active?.button===button){stop();status(button,formatVoiceError(e));}}
  }
  function install(heading,target,scope='full'){
   if(!heading||!target||heading.querySelector(':scope > .mh-voice-button'))return;
@@ -157,7 +158,7 @@
  const observer=new MutationObserver(schedule);observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
  window.addEventListener('pagehide',stop);
  window.addEventListener('wm-companions-change',stop);
- window.addEventListener('goldy:account-state',()=>{const uid=window.GoldyAccount?.state?.()?.uid||null;if(uid!==lastUid){stop();lastUid=uid;}window.GoldyPrivateVoice?.clear?.(uid);});
+ window.addEventListener('goldy:account-state',()=>{const uid=window.GoldyAccount?.state?.()?.uid||null;if(uid!==lastUid||!window.GoldyAccount?.state?.()?.emailVerified&&active?.privacy==='private'){stop();lastUid=uid;}window.GoldyPrivateVoice?.clear?.(uid);});
  window.addEventListener('storage',e=>{if(e.key===storageKey&&player?.audio&&!player.audio.paused)player.audio.playbackRate=speed()});
  enhance();
 })();

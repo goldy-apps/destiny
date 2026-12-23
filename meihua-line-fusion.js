@@ -74,15 +74,15 @@ function analyze(q,topic,scene={}){
  if(rest) reading='综合本次占问情境，'+k.tag+'呈现的'+target+'心象是：'+target+'可能认为你当前的状态宜先暂停勉强进行的活动，让自己充分休息。爻辞的独立止象与'+(rows.find(r=>r.concept==='stop').shared.some(r=>r.stage===1&&r.n===7&&r.relation==='用克体')?'体互':'用互')+'艮止克体方向、信息中所述疲惫相互匹配，两处止象优先指向你当下的活动。';
  else {
   const resolved=rows.filter(r=>r.chosen);
-  reading=(s.target==='unclear'?'本次尚未明确心象对象，先保留爻义。':'就'+target+'而言，'+k.tag+'的核心象意是'+k.core+'。')+
-   (resolved.length?'结合独立取象和情景，可能指向'+[...new Set(resolved.map(r=>r.chosen.action))].join('、')+'。':'')+
+  reading=(s.target==='unclear'?'本次尚未明确心象对象，先保留爻义。':k.tag+'：'+k.core.replace(/[。！？]$/,'')+'。')+
+   (resolved.length?'结合情景，可能涉及'+[...new Set(resolved.map(r=>r.chosen.action))].join('、')+'。':'')+
    (rows.some(r=>!r.chosen)?'其他象意仍保留在卦理层，不据此指定具体心理或原因。':'');
  }
  const trend=rest?[...k.nodes,'情景归一：暂停活动／休息']:k.nodes;
  const selected=rows.filter(r=>r.chosen);
  const priorSummary=[[prior.rows[0]],prior.rows.slice(1,3),[prior.rows[3]]].map((rs,i)=>{const labels=[...new Set(rs.filter(r=>r.resolved).map(r=>r.key))];return labels.length?['本卦','互卦','变卦'][i]+'：'+labels.join('、'):null}).filter(Boolean).join('；');
  const summary=rest?'对方可能希望你暂时停止勉强进行的活动，让自己充分休息。':selected.length?
-   (s.target==='other'?'就对方心象而言，':'就本次占问而言，')+'爻辞与前序卦理及情景共同指向：'+[...new Set(selected.map(r=>r.chosen.action))].join('、')+'。':'本爻的独立象意为：'+k.core+'。目前不将其强行归入具体心理或事项。';
+   '爻辞与前序卦理及情景共同指向：'+[...new Set(selected.map(r=>r.chosen.action))].join('、')+'。':'本爻的独立象意为：'+k.core+'。目前不将其强行归入具体心理或事项。';
  return {k,prior,rows,target,reading,summary,priorSummary,trend,raw,rest:!!rest};
 }
 function lineDiagram(h,moving,role,lang){
@@ -128,6 +128,6 @@ function render(q,topic,scene={},lang='zh'){
  })())+
  '<p class="gb-note">传统象意推演，不是已证实的心理事实或概率预测。情景识别采用有限本地语义规则。</p></div>';
 }
-function rulesHTML(lang='zh'){return '<details><summary>'+(lang==='en'?'Line reading rules':'爻辞解读规则')+'</summary><p>九步体系：原文及小象、通俗理解、原文核心语义、逻辑链、核心卦意、占问情景与前序成果、象意融合、综合白话、关键词与趋势。</p><p>图后先展示前置总结，提供仅朗读总结的独立按钮；顶栏朗读完整当前标签。逐爻知识独立记录原文、小象、白话、逐句语义、逻辑链、核心卦意及出处，不重复简短注解。先独立取义，再继承体用生克结果。比较相近象意、测算身份、作用方向及情景独立依据，能归一则归一；无充分依据保留原义，不强行统一，不无故归责，不从局部称呼断定心象。趋势仅为象意，不作虚假分值。</p></details>';}
+function rulesHTML(lang='zh'){return '<details><summary>'+(lang==='en'?'Line reading rules':'爻辞解读规则')+'</summary><p>九步体系：原文及小象、通俗理解、原文核心语义、逻辑链、核心卦意、占问情景与前序成果、象意融合、综合白话、关键词与趋势。</p><p>图后先展示前置总结，提供仅朗读总结的独立按钮；顶栏朗读完整当前标签。逐爻知识独立记录原文、小象、白话、逐句语义、逻辑链、核心卦意及出处，不重复简短注解。先独立取义，再继承体用生克结果。比较相近象意、测算身份、作用方向及情景独立依据，能归一则归一；无充分依据保留原义，不强行统一，不无故归责，不从局部称呼断定心象。趋势仅为象意，不作虚假分值。白话总结直接表达爻义及匹配的情景，不使用“就对方而言”“就本次占问而言”等重复开场套话；保留实际测算对象、证据与不确定性。</p></details>';}
 g.GoldyMeihuaLineFusion={knowledge,analyze,render,rulesHTML};
 })(window);

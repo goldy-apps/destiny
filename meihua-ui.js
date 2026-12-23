@@ -99,7 +99,7 @@ window.GoldyMeihuaUI=(function mountMeihua(){
   };
   const c=contexts[safeTopic(chosen)||'general'],r1=relations[q.first]||relations['比和'],r2=relations[q.last]||relations['比和'];
   const parts=[
-   [t('当前状况','Current situation'),t('就'+c[0]+'而言，本卦'+hName(q.original)+'提示可以从“'+a.meaning+'”理解眼前局面。'+r1[0]+'。','For '+c[1]+', '+hName(q.original)+' frames the present situation. Its traditional theme is “'+a.meaning+'”. '+r1[1])],
+   [t('当前状况','Current situation'),t('本卦'+hName(q.original)+'提示可以从“'+a.meaning+'”理解眼前局面。'+r1[0]+'。','For '+c[1]+', '+hName(q.original)+' frames the present situation. Its traditional theme is “'+a.meaning+'”. '+r1[1])],
    [t('发展过程','Developing situation'),t('互卦'+hName(q.mutual)+'提示过程中应关注“'+m.meaning+'”。'+line.tag+'动，重点在于“'+line.meaning+'”，可据此反思当前需要调整的地方。','The mutual hexagram '+hName(q.mutual)+' highlights “'+m.meaning+'”. The moving line emphasizes “'+line.meaning+'”; consider what needs adjustment.')],
    [t('未来趋势','Possible outlook'),t('变卦'+hName(q.changed)+'提示后续可从“'+z.meaning+'”观察变化。'+r2[0]+'。这是一种可能的情境提示，并非确定的结果。','The changed hexagram '+hName(q.changed)+' suggests reflecting on “'+z.meaning+'”. '+r2[1]+' This is a symbolic possibility, not a certain outcome.')],
    [t('行动建议','Practical advice'),t('可把“'+line.meaning+'”作为反思重点。'+c[2], 'Use the moving line as a point for reflection. '+c[3])]
@@ -211,3 +211,4 @@ window.GoldyMeihuaUI=(function mountMeihua(){
  window.addEventListener('pageshow',()=>{syncTimers();if(active)render();});
  return {render,setActive,setLanguage(v){lang=v;render();}};
 })();
+
