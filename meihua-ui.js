@@ -148,7 +148,10 @@ window.GoldyMeihuaUI=(function mountMeihua(){
   const back=isDetail?b('result-tab:pattern',t('‹ 返回卦象','‹ Back to result')):history?b('history-back',t('‹ 返回记录列表','‹ Back to records')):b('view:cast',t('‹ 返回起卦','‹ Back to casting'));
   const card=([k,n])=>'<button class="go-card" type="button" data-mh="result-tab:'+k+'" aria-pressed="'+(resultTab===k)+'"><span class="go-label">'+n+'</span></button>';
   const nav='<div class="mh-return mh-result-rail goldy-home-card-host" aria-label="'+t('起卦结果栏目','Casting result sections')+'"><div class="go-menu mh-result-card-row">'+back+card(tabs[0])+'<div class="mh-result-scroll">'+tabs.slice(1).map(card).join('')+'</div></div></div>';
-  const privacy=['hex','principle','story'].includes(resultTab)?'public':'private';
+  // A context-free Line reading renders canonical text and deterministic editorial analysis only.
+  // Never treat any selected topic, scene category/option or free description as public.
+  const lineIsPublic=resultTab==='line'&&!chosen&&!['category','option','description'].some(k=>String(scene?.[k]??'').trim());
+  const privacy=['hex','principle','story'].includes(resultTab)||lineIsPublic?'public':'private';
   if(isDetail){
    const detail=resultTab==='principle'?principle:resultTab==='story'?resultStory(q):readingSections(q,chosen,scene,resultTab);
    return nav+'<section class="panel mh-result mh-result-detail-page" data-audio-privacy="'+privacy+'"><h2>'+selected[1]+'</h2><div class="mh-result-content mh-result-detail">'+detail+'</div></section>';

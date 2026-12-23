@@ -113,8 +113,7 @@
   const pieces=chunks(target);if(!pieces.length)return;
   if(!window.GoldyAudio){status(button,t('语音暂不可用','Voice unavailable'));return;}
   const selected=target.closest('[data-audio-privacy]')?.dataset.audioPrivacy;
-  const scope=button.dataset.voiceScope==='summary'?'summary':'full';
-  const privacy=selected==='public'&&scope!=='summary'?'public':'private';
+  const privacy=selected==='public'?'public':'private'; // Explicit renderer metadata also governs context-free summaries.
   if(privacy==='private'){
    const user=window.GoldyAccount?.state?.();lastUid=user?.uid||null;
    if(!user?.uid||!user.emailVerified){status(button,t('请先登录并验证 Goldy Account 邮箱后朗读私人内容。','Sign in and verify your Goldy Account email to read private content.'));return;}
