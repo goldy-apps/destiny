@@ -254,7 +254,7 @@ function append(text,kind='',skipPersist=false,meta={engineMode}){if(kind!=='use
     w.appendChild(author(meta.engineMode));w.appendChild(p);w.appendChild(makeActBar(text));
     chat.appendChild(w);
   }else if(kind==='user'){
-    const wrap=document.createElement('div');wrap.className='gem-msg-wrap resume-own';wrap.append(p,makeActBar(text));chat.appendChild(wrap);
+    const wrap=document.createElement('div');wrap.className='gem-msg-wrap gem-own';wrap.append(p,makeActBar(text));chat.appendChild(wrap);
   }else if(kind==='notice'||kind==='note'){const w=document.createElement('div');w.className='gem-msg-wrap';w.append(author(meta.engineMode),p,makeActBar(text));chat.appendChild(w);
   }else{
     chat.appendChild(p);
@@ -449,7 +449,7 @@ function applyLanguage(value){
  Object.assign(stateNames,{chat:t('陪伴','Chat'),thinking:t('思考','Thinking'),work:t('工作','Working'),reminder:t('提醒','Reminder'),sleep:t('待机','Resting')});
  const labels=[['[data-drawer-new]','新建','New'],['[data-history-search]','搜索对话','Search chats']];
  for(const [sel,zh,english] of labels){const el=q(sel);if(!el)continue;if(el.tagName==='INPUT')el.placeholder=t(zh,english);else el.textContent=t(zh,english)}
- for(const [page,zh,english] of [['gem','Gem','Gem'],['me','我的','Me']]){const el=document.querySelector('.english-main-nav [data-english-nav="'+page+'"] span:last-child');if(el)el.textContent=t(zh,english)}
+ for(const [page,zh,english] of [['gem','Gem','Gem'],['me','我的','Me']]){const el=document.querySelector('.destiny-main-nav [data-destiny-nav="'+page+'"] span:last-child');if(el)el.textContent=t(zh,english)}
  const langBtn=q('[data-lang]');if(langBtn){langBtn.querySelector('span').textContent=en?'EN':'中';langBtn.title=t('切换至 English','Switch to 简体中文');langBtn.setAttribute('aria-label',langBtn.title)}
  const uiLabels=[['[data-history]','历史对话','Chat history'],['[data-new]','新建对话','New chat'],['[data-chat-search]','搜索对话','Search chats'],['[data-drawer-search]','搜索对话','Search chats'],['[data-settings]','设置','Settings'],['[data-history-close]','关闭','Close'],['[data-drawer-backdrop]','关闭历史对话','Close chat history'],['[data-drawer-settings]','我的设置','My settings']];
  for(const [sel,z,e] of uiLabels){const b=q(sel);if(b){b.setAttribute('aria-label',t(z,e));if(sel==='[data-history-close]')b.textContent=t(z,e)}}

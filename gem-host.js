@@ -1,7 +1,7 @@
 (()=>{'use strict';
 // Destiny owns its own Gem session and conversations. No foreign app records or credentials.
 const ROUTES={gem:1,me:1};
-const shell=document.querySelector('.gem-shell'),dialog=document.getElementById('english-gem-settings'),body=document.getElementById('eg-settings-body');if(!shell||!dialog||!window.GoldyGem)return;
+const shell=document.querySelector('.gem-shell'),dialog=document.getElementById('destiny-gem-settings'),body=document.getElementById('eg-settings-body');if(!shell||!dialog||!window.GoldyGem)return;
 const KEY='goldy.destiny.interface-language',GUESTKEY='goldy.destiny.gem.guest.v1';
 let session=null,version=0,mode='autonomous',busy=false,settingDestroy=null,settingsKind='overview',acquire=null;
 let bfcacheRestore=false,bfcacheGeneration=0;
@@ -58,10 +58,10 @@ async function send(req){
  }catch(e){guard(ctx);if(req.signal?.aborted)throw e;return {ok:false,text:bilingual('Gemini’s response was not confirmed. No automatic switch to Gem or another model was made.','Gemini 请求未得到确认；没有切换到 Gem 或调用其他模型。')}}
  finally{busy=false}
 }
-function sync(){if(bfcacheRestore)return;if(!ready()){if(session&&!session.cancel.signal.aborted){session.cancel.abort();window.GoldyGem.unbindProvider()}shell.dataset.englishAccount='restoring';return}const account=uid(),owner=account?'uid:'+account:guest,sameOwner=session?.owner===owner;if(sameOwner&&!session.cancel.signal.aborted)return;if(session){session.cancel.abort();window.GoldyGem.unbindProvider()}if(!sameOwner){mode='autonomous';lastLocal=null}session={account,owner,version:++version,cancel:new AbortController()};shell.dataset.englishAccount=account?'signed-in':'guest';window.GoldyGem.bindProvider({send},{uid:owner,version},['text']);}
+function sync(){if(bfcacheRestore)return;if(!ready()){if(session&&!session.cancel.signal.aborted){session.cancel.abort();window.GoldyGem.unbindProvider()}shell.dataset.destinyAccount='restoring';return}const account=uid(),owner=account?'uid:'+account:guest,sameOwner=session?.owner===owner;if(sameOwner&&!session.cancel.signal.aborted)return;if(session){session.cancel.abort();window.GoldyGem.unbindProvider()}if(!sameOwner){mode='autonomous';lastLocal=null}session={account,owner,version:++version,cancel:new AbortController()};shell.dataset.destinyAccount=account?'signed-in':'guest';window.GoldyGem.bindProvider({send},{uid:owner,version},['text']);}
 function clearSettings(){settingDestroy?.();settingDestroy=null;window.GoldyAccount?.clear?.();body.replaceChildren()}
 function layoutDiagnostic(){
- const d=document.documentElement, v=window.visualViewport, nav=document.querySelector('.english-main-nav');
+ const d=document.documentElement, v=window.visualViewport, nav=parent.document.getElementById('destiny-nav');
  const probe=document.createElement('div');
  probe.style.cssText='position:absolute;top:0;left:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);height:100lvh;box-sizing:border-box;';
  document.body.append(probe);
@@ -107,10 +107,10 @@ function renderSettings(kind='overview'){
  body.append(btn(t('我的','Me'),()=>navigate('me')));
  const details=node('details','eg-layout-diagnostic'),summary=node('summary','',t('全屏诊断','Fullscreen diagnostic')),pre=node('pre');
  pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.45;';
- details.append(summary,pre);details.addEventListener('toggle',()=>{if(details.open)pre.textContent=layoutDiagnostic()});body.append(details,node('footer','','Goldy AI Destiny · v20261227-0845'));
+ details.append(summary,pre);details.addEventListener('toggle',()=>{if(details.open)pre.textContent=layoutDiagnostic()});body.append(details,node('footer','','Goldy AI Destiny · v20261227-0910'));
 
 }
-function setLanguage(value){if(!['zh','en'].includes(value)||!write(KEY,value))return false;write(KEY+'.explicit-choice','1');window.ResumeI18n?.set(value,true);window.GoldyGem.setLanguage(value);document.documentElement.lang=value==='en'?'en':'zh-CN';window.ResumeI18n?.sync();return true}
+function setLanguage(value){if(!['zh','en'].includes(value)||!write(KEY,value))return false;write(KEY+'.explicit-choice','1');window.DestinyI18n?.set(value,true);window.GoldyGem.setLanguage(value);document.documentElement.lang=value==='en'?'en':'zh-CN';window.DestinyI18n?.sync();return true}
 function navigate(route){if(!ROUTES[route]||route==='gem'||window.GoldyGemInput?.canLeave?.()===false)return;parent.GoldyDestinyCenter?.home()}
 window.GoldyDestinyGemHost=Object.freeze({
  getMode:()=>mode,
@@ -125,13 +125,13 @@ window.GoldyDestinyGemHost=Object.freeze({
  voiceAccount(frame){const ctx=session,u=user();if(!valid(frame)||!ctx?.account||!u?.emailVerified)return null;return {uid:u.uid,emailVerified:true,getIdToken:async()=>{guard(ctx);const token=await u.getIdToken();guard(ctx);return token}}},
  composerFocus(){syncViewport()},
  setLanguage(frame,value){return frame===window&&setLanguage(value)},
- openSettings(frame){if(frame!==window||window.GoldyGemInput?.canLeave?.()===false)return false;openDialog();return true},
+ openSettings(frame,kind='overview'){if(frame!==window||window.GoldyGemInput?.canLeave?.()===false)return false;openDialog(kind);return true},
  navigate(frame,route){if(frame===window)navigate(route)}
 });
 dialog.querySelector('[data-eg-close]').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',clearSettings);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-english-nav]');if(b){e.preventDefault();navigate(b.dataset.englishNav)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-destiny-nav]');if(b){e.preventDefault();navigate(b.dataset.destinyNav)}});
 window.addEventListener('goldy:account-state',sync);window.addEventListener('goldy:account-settled',sync);window.GoldyAccount?.whenReady?.().then(sync).catch(()=>{});sync();
-if(read(KEY)==='en')window.GoldyGem.setLanguage('en');else window.GoldyGem.setLanguage('zh');window.ResumeI18n?.sync();window.addEventListener('goldy:destiny-language',()=>window.GoldyGem.setLanguage(window.ResumeI18n.lang()));
+if(read(KEY)==='en')window.GoldyGem.setLanguage('en');else window.GoldyGem.setLanguage('zh');window.DestinyI18n?.sync();window.addEventListener('goldy:destiny-language',()=>window.GoldyGem.setLanguage(window.DestinyI18n.lang()));
 function syncViewport(){window.GoldyDestinyGemViewport?.()}
 function syncPalette(){const palettes=[['classic','经典','Classic','#FFFFFF','#333333','#BDBDBD','#F5F6F7','#E5E7EB'],['gold','香槟流金','Champagne Gold','#D9B36A','#79521E','#D8C08A','#FFF7DF','#ECD29A'],['pink','流金珠光粉','Pearl Pink','#E8A4C0','#934C6C','#E6B8CD','#FFF4F6','#F3CBDC'],['green','流金翡翠绿','Emerald Green','#85BF9B','#286745','#9CC8A5','#F3FFF2','#C5E5C5'],['blue','冰蓝琉璃','Crystal Blue','#9DBCE5','#33568D','#B0C8E3','#F2F7FF','#C6DDF5'],['purple','紫晶流光','Amethyst','#B79AD9','#654280','#CBB1E2','#FAF4FF','#DCC5EF'],['sapphire','深蓝星光','Sapphire Blue','#7298CD','#264D89','#8DAED9','#EDF6FF','#A8BDE8']];const key=read('goldy.destiny.theme')||'gold';let colors=(palettes.find(p=>p[0]===key)||palettes[1]).slice(4);
  try{const saved=JSON.parse(read('goldy.destiny.palette.v2'));if(saved?.key===key&&saved.colors?.length===4&&saved.colors.every(v=>CSS.supports('color',v)))colors=saved.colors}catch{}
@@ -139,5 +139,5 @@ function syncPalette(){const palettes=[['classic','经典','Classic','#FFFFFF','
 syncPalette();window.addEventListener('storage',syncPalette);window.addEventListener('pageshow',syncPalette);
 const deep=new URL(location.href).searchParams.get('settings');if(['1','gemini','voice','account'].includes(deep))openDialog(deep==='1'?'overview':deep);
 syncViewport();
-window.addEventListener('pageshow',async event=>{if(!event.persisted)return;const generation=++bfcacheGeneration;bfcacheRestore=true;shell.dataset.englishAccount='restoring';session?.cancel.abort();window.GoldyGem.unbindProvider();try{await window.GoldyAccount?.whenReady?.();await new Promise(resolve=>requestAnimationFrame(resolve))}catch{}if(generation!==bfcacheGeneration)return;bfcacheRestore=false;sync()});window.addEventListener('pagehide',()=>{bfcacheGeneration++;bfcacheRestore=false;session?.cancel.abort();settingDestroy?.();settingDestroy=null});
+window.addEventListener('pageshow',async event=>{if(!event.persisted)return;const generation=++bfcacheGeneration;bfcacheRestore=true;shell.dataset.destinyAccount='restoring';session?.cancel.abort();window.GoldyGem.unbindProvider();try{await window.GoldyAccount?.whenReady?.();await new Promise(resolve=>requestAnimationFrame(resolve))}catch{}if(generation!==bfcacheGeneration)return;bfcacheRestore=false;sync()});window.addEventListener('pagehide',()=>{bfcacheGeneration++;bfcacheRestore=false;session?.cancel.abort();settingDestroy?.();settingDestroy=null});
 })();

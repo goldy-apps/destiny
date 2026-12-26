@@ -9,13 +9,62 @@
 #destiny-ai iframe{width:100%;height:100%;border:none}
 body[data-destiny-tab=ai] main>header{display:none!important}
 body[data-destiny-tab=ai]{overflow:hidden}
-.destiny-center{margin:10px;padding:10px}
-.destiny-center>div{display:flex;overflow:auto;gap:5px;margin-block:8px}
-.destiny-center button{flex:1 0 auto;padding:8px;border-radius:9px}
-.destiny-center button[aria-pressed=true]{background:var(--gh-selected,#f0bfd0)}
 #destiny-ai:not([hidden]){padding:0!important;max-width:none!important}
-#destiny-profile{margin-inline:10px;min-width:0}
 #meihua-root .mh-result-detail-page>h2{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 #meihua-root .mh-result-detail-page>h2>button[data-mh]{margin:0;white-space:nowrap}
 #meihua-root .mh-article{scroll-margin-top:95px}
 #meihua-root .mh-result-card-row button:first-child{word-break:normal;text-wrap:balance}
+
+/* My: same visible geometry and original gallery/settings controls as AI Memory. */
+
+
+/* Original wardrobe card structure, local theme inherited from selected app. */
+.memory-angel-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.memory-angel-gallery .goldy-cal-choice{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;padding:6px 4px;gap:5px;border:1px solid var(--ga-edge);border-radius:12px;background:rgba(255,255,255,.75);color:var(--ga-ink)}
+.memory-angel-gallery .goldy-cal-choice[aria-pressed=true]{outline:1px solid var(--ga-ink);background:var(--ga-soft)}
+.memory-angel-gallery .goldy-cal-choice[aria-pressed=true]::after{content:'✓';position:absolute;right:6px;top:6px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--ga-ink);color:white}
+.memory-angel-gallery .goldy-portrait{display:flex;align-items:flex-end;justify-content:center;width:100%;height:clamp(110px,37vw,165px);min-width:0}
+.memory-angel-gallery .goldy-portrait img{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:center bottom}
+.memory-angel-gallery .goldy-portrait[data-kind=scene] img{width:100%;height:100%;object-fit:cover;object-position:center;border-radius:8px}
+#destinyAngelContent .memory-inline-setting{box-sizing:border-box;width:min(100%,660px);margin-inline:auto;padding:12px;background:color-mix(in srgb,var(--ga-soft,#fff) 88%,transparent);border:1px solid var(--ga-edge);border-radius:12px;overflow-wrap:anywhere}
+.memory-theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.memory-theme-choice{border:1px solid var(--ga-edge);border-radius:10px;padding:7px;min-width:0;background:rgba(255,255,255,.72);color:var(--ga-ink);display:grid;gap:5px;align-content:start;cursor:pointer}
+.memory-theme-choice[aria-pressed=true]{background:var(--ga-mid);border:2px solid var(--ga-ink);padding:6px}
+.memory-theme-choice:focus-visible{outline:2px solid var(--ga-ink);outline-offset:2px}
+.memory-theme-mini{border:1px solid var(--preview-edge);border-radius:7px;overflow:hidden;display:grid;height:50px;background:var(--preview-soft);grid-template-rows:10px 1fr 9px}
+.memory-theme-mini .mini-top{background:var(--preview-base)}
+.memory-theme-mini .mini-body{background:white;border:1px solid var(--preview-edge);border-radius:4px;margin:3px 8px;position:relative}
+.memory-theme-mini .mini-body::after{content:'';position:absolute;inset:4px auto auto 4px;width:58%;height:3px;background:var(--preview-ink);border-radius:3px}
+.memory-theme-mini .mini-nav{background:var(--preview-mid)}
+.memory-theme-swatches{display:flex;height:12px;border:1px solid var(--ga-edge);border-radius:4px;overflow:hidden}
+.memory-theme-swatches i{flex:1;min-width:0}
+.memory-theme-label{font-size:12px;text-align:center;font-weight:600}
+.memory-binding-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:stretch}
+.memory-binding-actions button{min-width:0;white-space:normal;margin:0!important}
+/* About: three equal-width controls, one row, including diagnostic toggle. */
+.memory-binding-actions.memory-about-actions{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+
+.memory-gemini-binding .memory-binding-actions{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+.memory-gemini-binding .memory-binding-actions>button{box-sizing:border-box;width:100%;min-width:0;overflow-wrap:anywhere}
+
+/* Local settings visual consistency. Preserve existing scene/gallery geometry. */
+#destinyAngelContent .memory-inline-setting{background:color-mix(in srgb,var(--ga-soft,#fff) 72%,transparent)}
+.memory-local-account{display:grid;gap:5px;overflow-wrap:anywhere}
+.memory-binding-actions button svg{width:20px;height:20px;vertical-align:middle;margin-inline-end:5px}
+html body[data-destiny-tab="home"][data-goldy-common-shell]{background:var(--destiny-home-scene) center top/cover fixed no-repeat!important}
+body[data-destiny-tab="home"] main{max-width:none!important;width:100%;padding:0 0 calc(var(--goldy-nav-space,50px) + 12px)!important;background:transparent!important}
+body[data-destiny-tab="home"] main>.header,body[data-destiny-tab="home"] main>.header :is([data-goldy-header-anchor],#goldy-onboarding,.goldy-header-top,.goldy-header-languages){background:transparent!important;background-image:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:transparent!important}
+#destiny-home{container-type:inline-size;margin:0!important;padding:0!important;background:none!important;border-radius:0!important;overflow:visible!important}
+#destinyScene{position:relative;width:100%;height:var(--scene-height,222.222vw);overflow:hidden;background:transparent}
+#destiny-home #destinySceneFrame{display:block;position:absolute;inset:0;width:100%;height:var(--scene-frame-height,100%);min-height:0;border:0;background:transparent;border-radius:0}
+#destinyHomeStatus{position:absolute;top:8px;left:8px;right:8px;z-index:9;background:#fff;color:var(--gh-ink,#654280);padding:8px;border-radius:8px;font-size:12px}
+#destinyAngelContent{padding:8px 10px calc(var(--goldy-nav-space,50px) + 12px);color:var(--ga-ink,var(--gh-ink,#654280))}
+#destinyAngelContent .memory-inline-setting{background:color-mix(in srgb,var(--ga-soft,var(--gh-soft,#fff)) 72%,transparent)}
+#destinyAngelContent .memory-inline-setting h3{margin:0 0 8px}
+#destinyAngelContent .memory-inline-setting>.destiny-settings-action{display:block;width:100%;margin:6px 0}
+#destinyAngelContent .destiny-inline-gem-settings{height:540px;min-height:420px;width:100%;border:0;background:transparent}
+#destinyAngelContent .gp-title .gp-back{display:none}
+#destinyAngelContent .gp-title{display:none}
+#destinyAngelContent [hidden]{display:none!important}
+/* Shared Memory account sheet geometry, scoped to Destiny account/register/reset/verify. */
+html:root body[data-goldy-header-app="destiny"][data-destiny-tab] #goldy-coachmark#goldy-coachmark:is([data-account-view="account"],[data-account-origin="account"]){position:fixed!important;inset:auto!important;top:calc(var(--destiny-vv-top,0px) + max(calc(env(safe-area-inset-top,0px) + 8px), 7vh))!important;left:calc(var(--destiny-vv-left,0px) + var(--destiny-vv-width,100vw)/2)!important;transform:translateX(-50%)!important;margin:0!important;max-height:calc(var(--destiny-vv-height,100vh) - max(calc(env(safe-area-inset-top,0px) + 8px),7vh) - 16px)!important;overflow:auto!important}
