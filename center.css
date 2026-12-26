@@ -1,0 +1,21 @@
+#meihua-root .mh-library-topnav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px}
+#meihua-root .mh-library-topnav button{font-size:clamp(11px,3.4vw,15px);white-space:normal}
+#meihua-root#meihua-root .mh-result-card-row{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important;padding-inline:0!important}
+#meihua-root#meihua-root .mh-result-card-row .mh-result-scroll{display:contents!important}
+#meihua-root#meihua-root .mh-result-card-row button,#meihua-root#meihua-root .mh-result-card-row .go-label{min-width:0!important;width:100%!important;max-width:none!important;padding:0!important;white-space:normal!important;line-height:1.15;font-size:clamp(11px,3.3vw,14px)!important;overflow-wrap:anywhere}
+#meihua-root .mh-result-detail-page h2 button[data-mh]{font-size:12px;margin-inline-start:8px;padding:4px 7px}
+.mh-result-detail .mh-classic p{white-space:pre-line}
+#destiny-ai:not([hidden]){position:fixed!important;inset:0 0 calc(50px + env(safe-area-inset-bottom));background:var(--goldy-page-bg,#fff);z-index:30}
+#destiny-ai iframe{width:100%;height:100%;border:none}
+body[data-destiny-tab=ai] main>header{display:none!important}
+body[data-destiny-tab=ai]{overflow:hidden}
+.destiny-center{margin:10px;padding:10px}
+.destiny-center>div{display:flex;overflow:auto;gap:5px;margin-block:8px}
+.destiny-center button{flex:1 0 auto;padding:8px;border-radius:9px}
+.destiny-center button[aria-pressed=true]{background:var(--gh-selected,#f0bfd0)}
+#destiny-ai:not([hidden]){padding:0!important;max-width:none!important}
+#destiny-profile{margin-inline:10px;min-width:0}
+#meihua-root .mh-result-detail-page>h2{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+#meihua-root .mh-result-detail-page>h2>button[data-mh]{margin:0;white-space:nowrap}
+#meihua-root .mh-article{scroll-margin-top:95px}
+#meihua-root .mh-result-card-row button:first-child{word-break:normal;text-wrap:balance}
