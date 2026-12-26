@@ -187,3 +187,11 @@ html[data-eg-keyboard] .gem-shell[data-app="destiny-gem"] .gem-composer{margin-b
 .gem-shell[data-app="destiny-gem"] .gem-composer .gem-send:not(:disabled){color:var(--destiny-gem-action-fg,#fff)!important;background:var(--destiny-gem-action-fill,var(--jm-theme))!important;border-radius:50%}
 .gem-shell .gem-composer .gem-send svg{stroke:currentColor!important}
 
+
+/* Parent-sized Destiny iframe. iOS PWA must not use top-level lvh/dvh to size a child.
+   These declarations apply to Gem only, not inline My settings or external pages. */
+html[data-destiny-embedded]:root:has(body[data-goldy-chrome-follow]),html[data-destiny-embedded]:root:not([data-eg-inline-settings]) body[data-goldy-chrome-follow]{position:relative!important;inset:auto!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;margin:0!important;padding:0!important;background:transparent!important;overscroll-behavior:none}
+html[data-destiny-embedded][data-eg-standalone] body[data-goldy-chrome-follow]::after{display:none!important;content:none!important}
+html[data-destiny-embedded] body[data-goldy-chrome-follow] .gem-shell[data-app="destiny-gem"]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important}
+html[data-destiny-embedded] body .gem-shell[data-app="destiny-gem"]>.gem-footer{padding-bottom:0!important;inset:auto 0 0!important}
+html[data-destiny-embedded] body .gem-shell[data-app="destiny-gem"] .gem-top{padding-top:var(--jm-parent-safe-top,0px)!important}

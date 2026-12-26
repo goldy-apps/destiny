@@ -330,7 +330,7 @@ async function submit(voiceText=null,voiceEngine=null){
     const result=await provider.send({text,threadId:submittedThread,recentMessages,uid:identity.uid,sessionVersion:identity.version,signal:aborter.signal,confirm:async message=>{taskDetail=t('等待你确认…','Awaiting your confirmation…');syncEngine();return ask(message,[[t('确认执行','Confirm'),true],[t('取消','Cancel'),false]],aborter.signal)},onStatus:message=>{if(token===generation&&identity===session&&!aborter.signal.aborted){taskDetail=String(message);syncEngine()}},onState:name=>{if(token===generation&&identity===session&&!aborter.signal.aborted&&['thinking','work','reminder','chat'].includes(name))state(name)}});
     if(token!==generation||identity!==session||aborter.signal.aborted)return;
     if(typeof result?.text!=='string'||!result.text.trim())throw Error('Invalid reply');
-    const speak=append(cleanReply(result.text),'',false,{engineMode:submittedEngine,pendingAction:result.pendingAction});
+    const speak=append(cleanReply(result.text),'',false,{engineMode:['autonomous','gemini-collab'].includes(result.engineMode)?result.engineMode:submittedEngine,pendingAction:result.pendingAction});
     if(result.ok!==false&&submittedThread===conversationId){try{if(voiceText===null)await window.GoldyGemInput?.commitDraft?.()}catch{notice.textContent=t('附件仍保留在本机草稿中。','Attachments remain in the local draft.')}if(token!==generation||identity!==session||aborter.signal.aborted)return;window.GoldyGemInput?.renderCards?.();maybeAutoSpeak(speak)}
     if(result.actionResult?.committed){root.dataset.finished='true';q('[data-auto-status]')?.replaceChildren(t('已完成','Completed'))}
   }catch(err){
@@ -444,7 +444,7 @@ q('[data-auto-speak]')?.addEventListener('click',e=>{
 });
 function applyLanguage(value){
  const en=value==='en'||String(value).startsWith('en-');document.documentElement.lang=en?'en':'zh-CN';
- const greeting=q('[data-greeting]');if(greeting){const zh='我是 Gem，你的命理小助手。打开一卦后，告诉我发生了什么、想问谁和哪件事。我会沿用原卦，区分事实和象意。';const enText='I’m Gem. Open a reading and tell me what happened and what you want to understand. I’ll use that cast and distinguish facts from symbolism.';greeting.textContent=en?enText:zh;const bar=greeting.parentElement?.querySelector('.gem-msg-actions');if(bar)bar.replaceWith(makeActBar(greeting.textContent,true))}
+ const greeting=q('[data-greeting]');if(greeting){const zh='我是 Gem，你的命理小助手。直接报两个或三个数字（如14、22、36），我就能起卦并解读。你也可以打开已有卦例再问我。我会区分事实和象意。';const enText='I’m Gem, your destiny assistant. Give me two or three numbers (such as 14, 22, 36) and I can cast and interpret them. You can also open an existing reading. I distinguish facts from symbolism.';greeting.textContent=en?enText:zh;const bar=greeting.parentElement?.querySelector('.gem-msg-actions');if(bar)bar.replaceWith(makeActBar(greeting.textContent,true))}
 
  Object.assign(stateNames,{chat:t('陪伴','Chat'),thinking:t('思考','Thinking'),work:t('工作','Working'),reminder:t('提醒','Reminder'),sleep:t('待机','Resting')});
  const labels=[['[data-drawer-new]','新建','New'],['[data-history-search]','搜索对话','Search chats']];

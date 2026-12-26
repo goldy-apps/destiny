@@ -1,6 +1,6 @@
 (function shell(){
  const nav=document.getElementById('destiny-nav'),old=document.getElementById('destiny-root'),home=document.getElementById('destiny-home'),mh=document.getElementById('meihua-root'),ai=document.getElementById('destiny-ai'),adapter=window.GoldyOnboardingAdapter;
- let lang='zh',tab='meihua';
+ let lang='zh',tab='ai';
  const sceneIds=['forest-stairs','coast-stairs','city-stairs','forest','coast','city'];const sceneFrame=home.querySelector('iframe'),sceneHost=document.getElementById('destinyScene'),sceneStatus=document.getElementById('destinyHomeStatus');
  const sceneAsset=id=>'/memory/angel-home/assets/v39-scene-'+id+'.webp';
  let scene='forest-stairs',frameReady=false,lastHeight=0,lastCrop=0,sceneModal=false,frameFailed=false,loadTimer;
@@ -19,13 +19,13 @@
  window.addEventListener('storage',e=>{if(e.key==='goldy.destiny.companions.v1'){try{updateScene(JSON.parse(e.newValue||'{}').scene||'forest-stairs')}catch{}}});
  window.addEventListener('goldy:themechange',sendHome);new MutationObserver(sendHome).observe(document.body,{attributes:true,attributeFilter:['data-goldy-active-theme']});
  const modalViewport=()=>{const v=window.visualViewport;if(!v||Math.abs(v.scale-1)>.01)return;for(const [k,val] of [['top',v.offsetTop],['left',v.offsetLeft],['width',v.width],['height',v.height]])document.documentElement.style.setProperty('--destiny-vv-'+k,Math.max(0,val)+'px')};window.visualViewport?.addEventListener('resize',modalViewport);window.visualViewport?.addEventListener('scroll',modalViewport);window.addEventListener('resize',modalViewport);modalViewport();
- const tabs=[['meihua','梅花易数','Meihua','M4 5h16M4 9h6m4 0h6M4 13h16M4 17h6m4 0h6M4 21h16'],['bazi','八字','Ba Zi','M4 4h16v16H4zM12 4v16M4 12h16'],['ziwei','紫微','Zi Wei','M12 2l2.5 7.5H22l-6 4.5 2.5 7.5-6.5-4.5-6.5 4.5L8 14 2 9.5h7.5z'],['ai','Gem','Gem','M12 3c-3 0-6 7-6 11a6 6 0 0 0 12 0c0-4-3-11-6-11ZM6 12C3 11 2 8 1 6c2 2 4 2 6 3M18 12c3-1 4-4 5-6-2 2-4 2-6 3M2 11c1 3 2 4 4 5m16-5c-1 3-2 4-4 5M12 9l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z'],['home','我的','Me','M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21v-2a8 8 0 0 1 16 0v2']];
+ const tabs=[['ai','Gem','Gem','M12 3c-3 0-6 7-6 11a6 6 0 0 0 12 0c0-4-3-11-6-11ZM6 12C3 11 2 8 1 6c2 2 4 2 6 3M18 12c3-1 4-4 5-6-2 2-4 2-6 3M2 11c1 3 2 4 4 5m16-5c-1 3-2 4-4 5M12 9l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z'],['meihua','梅花易数','Meihua','M4 5h16M4 9h6m4 0h6M4 13h16M4 17h6m4 0h6M4 21h16'],['bazi','八字','Ba Zi','M4 4h16v16H4zM12 4v16M4 12h16'],['ziwei','紫微','Zi Wei','M12 2l2.5 7.5H22l-6 4.5 2.5 7.5-6.5-4.5-6.5 4.5L8 14 2 9.5h7.5z'],['home','我的','Me','M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21v-2a8 8 0 0 1 16 0v2']];
  const t=(z,e)=>lang==='zh'?z:e;
  function drawNav(){nav.innerHTML=tabs.map(([id,z,e,p])=>'<button type="button" data-destiny-tab="'+id+'" '+(tab===id?'aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg><span data-goldy-nav-label>'+t(z,e)+'</span></button>').join('');}
  function render(){document.body.dataset.destinyTab=tab;home.hidden=tab!=='home';mh.hidden=tab!=='meihua';if(ai)ai.hidden=tab!=='ai';old.hidden=!['bazi','ziwei'].includes(tab);drawNav();
  if(!old.hidden){adapter.setMode(tab);old.hidden=false;}
- window.GoldyMeihuaUI?.setActive?.(!mh.hidden);if(!mh.hidden)window.GoldyMeihuaUI?.setLanguage(lang);if(ai){window.GoldyDestinyAI?.setLanguage?.(lang);window.GoldyDestinyAI?.setActive?.(!ai.hidden);}
- if(tab==='ai')showGem();if(tab==='home'){document.body.dataset.goldyPageBg='preserve';center();openScene()}else delete document.body.dataset.goldyPageBg;
+ window.GoldyMeihuaUI?.setActive?.(!mh.hidden);window.GoldyMeihuaUI?.setLanguage(lang);if(ai){window.GoldyDestinyAI?.setLanguage?.(lang);window.GoldyDestinyAI?.setActive?.(!ai.hidden);}
+ document.documentElement.toggleAttribute('data-destiny-gem-active',tab==='ai');if(tab==='ai'){document.body.dataset.goldyPageBg='preserve';showGem();scheduleGemLayout()}else{nav.hidden=false;document.body.removeAttribute('data-destiny-gem-keyboard');}if(tab==='home'){document.body.dataset.goldyPageBg='preserve';center();openScene()}else if(tab!=='ai')delete document.body.dataset.goldyPageBg;
  }
  function navigate(id){if(tab==="ai"&&frame?.contentWindow?.GoldyGemInput?.canLeave?.()===false)return;if(!tabs.some(r=>r[0]===id)||tab===id)return;tab=id;render();window.scrollTo(0,0);}
  nav.addEventListener('click',e=>{const b=e.target.closest('[data-destiny-tab]');if(b)navigate(b.dataset.destinyTab);});
@@ -48,9 +48,33 @@
  const button=(z,e,fn)=>{const x=node('button','destiny-settings-action',t(z,e));x.type='button';x.onclick=fn;return x};
  let group='angel',sub='scene',frame,profileLoad,profileInstance,profileHost,inlineFrame,inlineKey='';
  const own=()=>{const u=window.GoldyAccount?.state?.();return u?.uid?'uid:'+u.uid:'device'};
- function showGem(kind){if(!frame){frame=document.createElement('iframe');frame.title='Gem';frame.src='gem.html?v=20261227-0910';ai.replaceChildren(frame)}
+ const safeProbe=document.createElement('div');safeProbe.id='destiny-gem-inset-probe';safeProbe.setAttribute('aria-hidden','true');document.body.append(safeProbe);
+ let layoutFrame=0,stableWidth=0,stableVisibleHeight=0,gemKeyboard=false;
+ function scheduleGemLayout(){if(!layoutFrame)layoutFrame=requestAnimationFrame(syncGemLayout)}
+ function syncGemLayout(){layoutFrame=0;if(tab!=='ai'||!frame?.isConnected)return;
+  const vv=window.visualViewport,unzoomed=vv&&Math.abs(vv.scale-1)<.01,visibleHeight=unzoomed?vv.height:window.innerHeight,visibleTop=unzoomed?Math.max(0,vv.offsetTop):0,width=unzoomed?vv.width:window.innerWidth;
+  if(!Number.isFinite(visibleHeight)||visibleHeight<=0)return;
+  let editing=false;try{editing=frame.contentDocument?.activeElement?.matches('textarea,input:not([type=button]):not([type=checkbox]):not([type=file]),[contenteditable=true]')||false}catch{}
+  if(Math.abs(width-stableWidth)>1){stableWidth=width;stableVisibleHeight=visibleHeight;gemKeyboard=false}
+  const layoutHeight=Math.max(window.innerHeight||0,document.documentElement.clientHeight||0);
+  // A keyboard can shrink either visual viewport alone or both viewports. Keep the measured
+  // pre-edit viewport until the observed shrink ends, including a short blur/retraction interval.
+  const shrunk=visibleHeight+visibleTop<layoutHeight-1||visibleHeight<stableVisibleHeight-1;
+  gemKeyboard=Boolean(unzoomed&&(editing||gemKeyboard)&&shrunk);
+  if(!editing&&!gemKeyboard)stableVisibleHeight=visibleHeight;
+  nav.hidden=gemKeyboard;document.body.toggleAttribute('data-destiny-gem-keyboard',gemKeyboard);
+  const top=gemKeyboard?visibleTop:0;let bottom=gemKeyboard?visibleTop+visibleHeight:nav.getBoundingClientRect().top;
+  if(!gemKeyboard&&(!Number.isFinite(bottom)||bottom<=top))bottom=visibleTop+visibleHeight-(nav.getBoundingClientRect().height||50);
+  document.documentElement.style.setProperty('--destiny-gem-top',top+'px');document.documentElement.style.setProperty('--destiny-gem-height',Math.max(1,bottom-top)+'px');
+  const safeTop=parseFloat(getComputedStyle(safeProbe).paddingTop)||0;
+  try{const inner=frame.contentDocument?.documentElement;if(inner){inner.style.setProperty('--jm-parent-safe-top',Math.max(0,safeTop-top)+'px');inner.style.setProperty('--jm-parent-safe-bottom','0px');inner.toggleAttribute('data-eg-keyboard',gemKeyboard)}}catch{}
+ }
+ window.visualViewport?.addEventListener('resize',scheduleGemLayout);window.visualViewport?.addEventListener('scroll',scheduleGemLayout);
+ for(const e of ['resize','orientationchange','pageshow'])window.addEventListener(e,scheduleGemLayout);
+ document.addEventListener('goldy:chrome-ready',scheduleGemLayout);new ResizeObserver(scheduleGemLayout).observe(nav);
+ function showGem(kind){if(!frame){frame=document.createElement('iframe');frame.title='Gem';frame.src='gem.html?v=20261227-0915';ai.replaceChildren(frame)}
   const update=()=>{const w=frame.contentWindow;w.GoldyGem?.setLanguage(lang);const name=window.GoldyMeihuaUI.castName();w.document.querySelector('.gem-shell')?.setAttribute('data-cast',name);const status=w.document.querySelector('[data-work-status]');if(status&&name)status.textContent=name;if(kind)w.GoldyDestinyGemHost?.openSettings(w)};
-  if(frame.contentWindow.GoldyGem)update();else frame.onload=update
+  if(frame.contentWindow.GoldyGem){update();scheduleGemLayout()}else frame.onload=()=>{update();scheduleGemLayout()}
  }
  function refreshMenu(){try{sceneFrame.contentWindow?.dispatchEvent(new sceneFrame.contentWindow.Event('goldy:destiny-menu'))}catch{}}
  function loadWebsiteProfile(){if(window.GoldyWebsiteProfile)return Promise.resolve();if(!profileLoad){profileLoad=(async()=>{const response=await fetch('/me/index.html',{cache:'no-store'});if(!response.ok)throw Error('Website profile source unavailable');const source=new DOMParser().parseFromString(await response.text(),'text/html'),rev=source.querySelector('script[data-version][data-app="website"]')?.dataset.version||'current';const urls=path=>{const n=[...source.querySelectorAll('link[rel="stylesheet"],script[src]')].find(n=>{try{return new URL(n.getAttribute('href')||n.getAttribute('src'),response.url).pathname===path}catch{return false}});if(!n)throw Error('Profile dependency missing');const u=new URL(n.getAttribute('href')||n.getAttribute('src'),response.url);u.searchParams.set('goldy-rev',rev);return u.href};const attach=(path,css)=>new Promise((resolve,reject)=>{const n=document.createElement(css?'link':'script');if(css){n.rel='stylesheet';n.href=urls(path)}else{n.src=urls(path);n.async=false}n.onload=resolve;n.onerror=reject;document.head.append(n)});await Promise.all([attach('/common-code/profile/current/goldy-personal-center.css',true),attach('/me/website-profile.css',true)]);if(!window.GoldyPersonalCenter)await attach('/common-code/profile/current/goldy-personal-center.js',false);await attach('/me/website-profile-adapter.js',false)})().catch(e=>{profileLoad=null;throw e})}return profileLoad}
@@ -72,18 +96,19 @@
   if(sub==='guide'||sub==='install'){if(!o?.profile?.mountInstall?.(box,()=>mine('settings','theme')))add(sub==='guide'?'查看使用指引':'查看添加到主屏幕指引',sub==='guide'?'Open guide':'Add to Home Screen',()=>o?.openGuide?.());return}
   if(sub==='identity'){const u=window.GoldyAccount?.state?.();const card=node('div','memory-local-account');if(u?.uid){card.append(node('strong','',u.displayName||u.email||'Goldy Account'),node('p','',u.email||''),node('p','',u.emailVerified?t('邮箱已验证','Email verified'):t('邮箱尚未验证','Email not verified')))}else card.append(node('p','',t('尚未登录 Goldy Account','Not signed in to Goldy Account')));box.append(card);add(u?.uid?'管理账户':'登录账户',u?.uid?'Manage account':'Sign in',()=>o?.openAccount?.());return}
   if(sub==='share'){const url=new URL('./',location.href).href;msg(url,url);const actions=node('div','memory-binding-actions');box.append(actions);actions.append(button('分享应用','Share app',()=>document.getElementById('goldy-header-share')?.click()),button('复制链接','Copy link',async()=>{try{await navigator.clipboard.writeText(url)}catch{}}));return}
-  if(sub==='about'){msg('金耀AI命理 · '+ '20261227-0910','Goldy AI Destiny · 20261227-0910');msg('梅花易数、八字和紫微命理学习及分析。','Study and explore Meihua, Ba Zi and Zi Wei.');return}
+  if(sub==='about'){msg('金耀AI命理 · '+ '20261227-0915','Goldy AI Destiny · 20261227-0915');msg('梅花易数、八字和紫微命理学习及分析。','Study and explore Meihua, Ba Zi and Zi Wei.');return}
   if(sub==='contact'||sub==='rights'){if(sub==='rights')msg('请尊重他人的版权和隐私，仅使用您有权使用的内容。','Respect copyright and privacy. Use only content you have permission to use.');msg('意见建议及问题反馈','Suggestions and issue feedback');msg('goldyyangapps@gmail.com','goldyyangapps@gmail.com');add('复制联系邮箱','Copy email address',()=>navigator.clipboard?.writeText('goldyyangapps@gmail.com'));return}
   if(sub==='targets'||sub==='migration'){msg('卦例资料保存在本机。官方账户和个人云盘备份尚未接通；不会自动上传命理资料。','Readings stay on this device. Official and personal cloud backups are not connected; your records are not uploaded automatically.');add('导出我的卦例','Export readings',()=>window.GoldyMeihuaUI.exportRecords());return}
   if(sub==='drive'){msg('个人云盘备份尚未接通。现有命理资料保持在本机。','Personal cloud backup is not connected. Your readings remain on this device.');return}
   if(sub==='gem'){add('打开 Gem','Open Gem',()=>navigate('ai'));return}
   if(sub==='local'){msg('Gem 使用已有本机命理规则，不自动切换至 Gemini。','Gem uses your existing on-device destiny rules and never switches to Gemini automatically.');add('打开 Gem','Open Gem',()=>navigate('ai'));return}
-  if(sub==='gemini'||sub==='voice'){inlineFrame=node('iframe','destiny-inline-gem-settings');inlineFrame.title=t(row[1],row[2]);inlineFrame.src='gem.html?v=20261227-0910&inlineSettings=1';inlineKey=key;box.append(inlineFrame);inlineFrame.onload=()=>{const w=inlineFrame?.contentWindow;if(!w)return;w.GoldyGem?.setLanguage(lang);w.GoldyDestinyGemHost?.openSettings(w,sub==='voice'?'voice':'gemini')};return}
+  if(sub==='gemini'||sub==='voice'){inlineFrame=node('iframe','destiny-inline-gem-settings');inlineFrame.title=t(row[1],row[2]);inlineFrame.src='gem.html?v=20261227-0915&inlineSettings=1';inlineKey=key;box.append(inlineFrame);inlineFrame.onload=()=>{const w=inlineFrame?.contentWindow;if(!w)return;w.GoldyGem?.setLanguage(lang);w.GoldyDestinyGemHost?.openSettings(w,sub==='voice'?'voice':'gemini')};return}
   if(sub==='privacy'){openPrivacy(box);return}
   if(sub==='lock'){msg('AI命理尚未接入独立应用锁屏。请使用设备系统锁屏保护资料。','Destiny has no independent app lock. Use your device lock to protect your data.')}
  }
  function mine(g='angel',s=null){group=groups.some(r=>r[0]===g)?g:'angel';const rows=groups.find(r=>r[0]===group)[3];sub=rows.some(r=>r[0]===s)?s:rows[0][0];if(tab==='home')center();else navigate('home');refreshMenu();scrollTo(0,0)}
- window.GoldyDestinyCenter={home:()=>mine(),read:(source,uid,text,prior)=>source===frame?.contentWindow&&tab==='ai'&&(window.GoldyAccount?.state?.()?.uid||null)===uid?window.GoldyMeihuaUI.reading(text,prior):null};
+  function gemOwner(source,uid){return source===frame?.contentWindow&&tab==='ai'&&window.GoldyAccount?.diagnostics?.().ready===true&&(window.GoldyAccount?.state?.()?.uid||null)===uid}
+ window.GoldyDestinyCenter={home:()=>mine(),syncGemViewport(source){if(source===frame?.contentWindow&&tab==='ai')scheduleGemLayout()},read:(source,uid,text,prior,thread)=>gemOwner(source,uid)?window.GoldyMeihuaUI.reading(text,prior,false,thread):null,cast:(source,uid,values,question,thread)=>{if(!gemOwner(source,uid))return null;const result=window.GoldyMeihuaUI.castFromGem(values,question,uid,thread);if(result){try{frame.contentDocument?.querySelector('.gem-shell')?.setAttribute('data-cast',result.name)}catch{}}return result}};
  document.addEventListener('click',e=>{const b=e.target.closest('#goldy-header-settings,#goldy-header-account');if(b){e.preventDefault();e.stopImmediatePropagation();mine(b.id==='goldy-header-settings'?'settings':'account',b.id==='goldy-header-account'?'identity':'theme')}},true);
  adapter.openSettings=()=>mine('settings','theme');adapter.openAccount=()=>mine('account','identity');
  window.addEventListener('goldy:account-settled',()=>{if(tab==='home'){center();refreshMenu()}});window.addEventListener('goldy:account-state',()=>{if(tab==='home'){center();refreshMenu()}});
