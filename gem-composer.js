@@ -43,7 +43,7 @@ async function refreshVoice(){const ctx=key,n=epoch,user=voiceIdentity(),refresh
 async function setVoiceConsent(allow,user=voiceIdentity(),ctx=key,n=epoch,signal){if(!user?.uid||!ctx)fail('auth');voiceRefresh++;availabilityAbort?.abort();const r=await cloudRequest('/consent',{ctx,n,user,method:'POST',body:JSON.stringify({version:CONSENT_VERSION,allow}),signal});if(r.consentVersion!==CONSENT_VERSION||r.consent!==allow)fail('consent');if(contextValid(ctx,n,user.uid)){rememberRevoked(user.uid,!allow);voiceState={uid:user.uid,available:r.available===true,consent:allow,serverConsent:allow};syncMic()}return allow}
 async function revokeCloud(){clearRetry();syncMic();if(busy())cancelRecording();const ctx=key,n=epoch,user=voiceIdentity();if(!user?.uid)return false;rememberRevoked(user.uid,true);voiceState={uid:user.uid,available:false,consent:false,serverConsent:voiceState?.serverConsent||voiceState?.consent};syncMic();const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);try{await setVoiceConsent(false,user,ctx,n,ctrl.signal);return true}catch(e){tellCloudError(e.code||'service');return false}finally{clearTimeout(timer)}}
 let retryClip=null,clock=0,level=null;
-const voiceRow=el('div',{className:'resume-dictate',hidden:true}),timeLabel=el('span'),wave=el('canvas',{width:360,height:60});
+const voiceRow=el('div',{className:'eg-dictate',hidden:true}),timeLabel=el('span'),wave=el('canvas',{width:360,height:60});
 voiceRow.append(wave,timeLabel);text.insertAdjacentElement('afterend',voiceRow);
 function primeMeter(){
  try{level=new (window.AudioContext||window.webkitAudioContext)();level.resume?.().catch(()=>{})}catch{}
