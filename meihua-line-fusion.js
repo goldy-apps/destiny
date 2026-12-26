@@ -107,7 +107,7 @@ function render(q,topic,scene={},lang='zh'){
  const evidence=prior.rows.filter(r=>r.read).map(r=>[stage[r.stage],r.relation,r.read]);
  const move=q.original.lines[q.moving-1],movement=move?t('阳变阴','Yang → Yin'):t('阴变阳','Yin → Yang');
  const overview='<div class="gb-card gl-head"><div class="gl-hexagrams">'+lineDiagram(q.original,q.moving,t('本卦','Original'),lang)+lineDiagram(q.changed,q.moving,t('变卦','Changed'),lang)+'</div><b class="gl-moving">'+esc(k.tag)+' · '+t('第','Line ')+q.moving+t('爻','')+' · '+movement+'</b><small>'+t('测算对象','Focus')+'：'+esc(a.target)+'</small></div>';
- const summary='<section class="gb-card gb-summary" data-gb-summary><h3>'+t('综合白话总结','Summary')+'</h3>'+p(a.reading)+'</section>';
+ const summary='<section class="gb-card gb-summary" data-gb-summary><h3>'+t('综合白话总结','Summary')+'</h3>'+p(k.core)+'</section>';
  return '<div class="gb-body-use gl-reading" lang="zh-CN">'+overview+summary+
  (en?p('The new editorial line annotations are currently in Chinese; original text is retained.'):'')+
  section(1,'爻辞与小象传','Line and Image','<h4>'+t('原文爻辞','Line')+'</h4>'+p(k.text)+'<h4>'+t('小象传','Image')+'</h4>'+p(k.image)+'<small class="gl-source">'+esc(g.GoldyLineKnowledgeSource.title+' · '+k.sourceRef)+' · <a href="'+esc(k.sourceLink)+'" target="_blank" rel="noopener">'+t('对照来源','Comparison source')+'</a></small>'+(k.variantNote?'<small class="gl-source">'+esc(k.variantNote)+'</small>':''))+
@@ -115,18 +115,7 @@ function render(q,topic,scene={},lang='zh'){
  section(3,'原文核心语义','Core semantics',table([t('原文依据','Source'),t('核心语义','Meaning')],k.pairs.map(r=>[r.source,r.semantic]),'gl-col-2')+'<h4>'+t('小象传核心语义','Image semantics')+'</h4>'+table([t('原文依据','Source'),t('核心语义','Meaning')],k.imagePairs.map(r=>[r.source,r.semantic]),'gl-col-2'))+
  section(4,'核心逻辑链','Logic chain',chain(k.logicBranches))+
  section(5,'核心卦意','Core imagery',p(k.core)+chips([...new Set(k.pairs.map(r=>r.semantic))]))+
- section(6,'占问情景与前序成果','Context and prior results',p([scene.category,scene.option].filter(Boolean).join(' · '))+ (a.raw?'<details><summary>'+t('查看情景原文','Original context')+'</summary>'+p(a.raw)+'</details>':'')+p(prior.s.labels.map(x=>x[0]).join('、')||t('未识别明确情景语义','No matched context'))+table(['阶段','生克','前序象意'],evidence.length?evidence:prior.rows.map(r=>[stage[r.stage],r.relation,r.nature]),'gl-col-3'))+
- section(7,'爻辞与情景融合分析','Fusion analysis',
- (a.rest?p('前序体互止象与爻辞止象及疲惫事实同向，统一指向发送者暂停活动、充分休息。'):rows.some(r=>r.chosen)?p('已识别到与前序生克及本次情景相呼应的共同指向：'+[...new Set(rows.filter(r=>r.chosen).map(r=>r.chosen.action))].join('、')+'。'):p(a.raw?'已对照本次输入情景与前序体用结果；当前未发现可强行合并的同维度证据，保留本爻原有象征意义。':'尚未输入具体情景，仅呈现本爻独立象意。'))+
- table(['核心象意','与情景及前序的对应','融合指向'],rows.length?rows.map(r=>[r.lineEvidence.join('、')+(r.shared.length?'（呼应：'+r.shared.map(x=>stage[x.stage]+x.relation).join('、')+'）':''),r.chosen?r.chosen.why:(a.raw?r.match:'未提供具体情景，暂不归入心理或事件'),r.chosen?r.chosen.action:'保留本爻原义']):[[k.core,a.raw?'未找到强匹配证据':'未提供具体情景','保留本爻原义']],'gl-col-fusion'))+
- section(8,'融入情景后的综合白话','Integrated interpretation',p(a.reading))+
- section(9,'核心情景关键词及趋势','Keywords and trend',(()=>{
-  const resolvedActions=[...new Set(rows.filter(r=>r.chosen).map(r=>r.chosen.action))];
-  const kw=a.rest?['活动意向','暂停','休息']:resolvedActions.length?[...new Set([...resolvedActions,...prior.s.labels.map(x=>x[0]).slice(0,2)])]:[...new Set([...prior.s.labels.map(x=>x[0]).slice(0,2),k.core])];
-  const trendChain=a.rest?[['有行动意向','条件不足','暂时停止活动／休息']]:resolvedActions.length?[[a.target+'当前处境',...resolvedActions,a.reading.length>42?a.reading.slice(0,40)+'…':a.reading]]:k.logicBranches;
-  return chips(kw)+chain(trendChain,'gl-trend');
- })())+
- '<p class="gb-note">传统象意推演，不是已证实的心理事实或概率预测。情景识别采用有限本地语义规则。</p></div>';
+ '</div>';
 }
 function rulesHTML(lang='zh'){return '<details><summary>'+(lang==='en'?'Line reading rules':'爻辞解读规则')+'</summary><p>九步体系：原文及小象、通俗理解、原文核心语义、逻辑链、核心卦意、占问情景与前序成果、象意融合、综合白话、关键词与趋势。</p><p>图后先展示前置总结，提供仅朗读总结的独立按钮；顶栏朗读完整当前标签。逐爻知识独立记录原文、小象、白话、逐句语义、逻辑链、核心卦意及出处，不重复简短注解。先独立取义，再继承体用生克结果。比较相近象意、测算身份、作用方向及情景独立依据，能归一则归一；无充分依据保留原义，不强行统一，不无故归责，不从局部称呼断定心象。趋势仅为象意，不作虚假分值。白话总结直接表达爻义及匹配的情景，不使用“就对方而言”“就本次占问而言”等重复开场套话；保留实际测算对象、证据与不确定性。</p></details>';}
 g.GoldyMeihuaLineFusion={knowledge,analyze,render,rulesHTML};
