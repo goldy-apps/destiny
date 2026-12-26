@@ -5,8 +5,10 @@
 #meihua-root#meihua-root .mh-result-card-row button,#meihua-root#meihua-root .mh-result-card-row .go-label{min-width:0!important;width:100%!important;max-width:none!important;padding:0!important;white-space:normal!important;line-height:1.15;font-size:clamp(11px,3.3vw,14px)!important;overflow-wrap:anywhere}
 #meihua-root .mh-result-detail-page h2 button[data-mh]{font-size:12px;margin-inline-start:8px;padding:4px 7px}
 .mh-result-detail .mh-classic p{white-space:pre-line}
-#destiny-ai:not([hidden]){position:fixed!important;inset:0 0 calc(50px + env(safe-area-inset-bottom));background:var(--goldy-page-bg,#fff);z-index:30}
-#destiny-ai iframe{width:100%;height:100%;border:none}
+/* The parent alone reserves exactly the real 50px navigation boundary.
+   The child receives a sized rectangle; never subtract the safe bottom again. */
+#destiny-ai:not([hidden]){position:fixed!important;inset:var(--destiny-gem-top,0px) 0 auto!important;height:var(--destiny-gem-height,calc(100dvh - var(--goldy-nav-height,50px)))!important;min-height:0!important;max-height:none!important;overflow:hidden!important;background:#EDE2FA url('/memory/jm/assets/goldy-background-500.webp?v=20261226-0720') center top/cover no-repeat;z-index:30}
+#destiny-ai iframe{display:block;width:100%;height:100%;min-height:0;max-height:100%;margin:0;padding:0;border:0;background:transparent}
 body[data-destiny-tab=ai] main>header{display:none!important}
 body[data-destiny-tab=ai]{overflow:hidden}
 #destiny-ai:not([hidden]){padding:0!important;max-width:none!important}
@@ -68,3 +70,11 @@ body[data-destiny-tab="home"] main>.header,body[data-destiny-tab="home"] main>.h
 #destinyAngelContent [hidden]{display:none!important}
 /* Shared Memory account sheet geometry, scoped to Destiny account/register/reset/verify. */
 html:root body[data-goldy-header-app="destiny"][data-destiny-tab] #goldy-coachmark#goldy-coachmark:is([data-account-view="account"],[data-account-origin="account"]){position:fixed!important;inset:auto!important;top:calc(var(--destiny-vv-top,0px) + max(calc(env(safe-area-inset-top,0px) + 8px), 7vh))!important;left:calc(var(--destiny-vv-left,0px) + var(--destiny-vv-width,100vw)/2)!important;transform:translateX(-50%)!important;margin:0!important;max-height:calc(var(--destiny-vv-height,100vh) - max(calc(env(safe-area-inset-top,0px) + 8px),7vh) - 16px)!important;overflow:auto!important}
+
+/* Paint the same visual surface in the parent, including the OS-owned inset.
+   This is a background only, not an extra nav bar or a spacer. */
+html:root[data-destiny-gem-active]:has(>body[data-goldy-common-shell][data-destiny-tab="ai"]),html:root[data-destiny-gem-active] body[data-destiny-tab="ai"][data-goldy-common-shell]{background:#EDE2FA url('/memory/jm/assets/goldy-background-500.webp?v=20261226-0720') center top/cover no-repeat!important}
+html[data-destiny-gem-active]{height:100%;min-height:100%;overflow:hidden!important;overscroll-behavior:none}
+html[data-destiny-gem-active] body[data-destiny-tab="ai"]{height:100%;min-height:100%;margin:0!important;padding:0!important;overflow:hidden!important}
+html[data-destiny-gem-active] body[data-destiny-tab="ai"] main{height:100%;min-height:0!important;padding:0!important;margin:0!important;background:transparent!important;overflow:hidden!important}
+#destiny-gem-inset-probe{position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none;box-sizing:content-box}
