@@ -652,3 +652,12 @@ body[data-destiny-tab="home"] #destiny-home iframe{height:var(--goldy-shared-hom
 #meihua-root .mh-result-overview-page .mh-overview>.mh-relation-summary{border:1px solid var(--gh-border,#cbb1e2);border-radius:8px;padding:8px 10px}
 #meihua-root .mh-result-detail-page .mh-result-detail{margin-top:4px}
 #meihua-root .mh-result-detail-page .mh-result-detail>.mh-classic,#meihua-root .mh-result-detail-page .mh-result-detail>.mh-topic-reading{border:1px solid var(--gh-border,#cbb1e2);border-radius:8px;padding:9px 10px;margin-top:8px}
+
+/* Destiny-only reading voice row inside the existing shared settings modal. */
+#goldy-coachmark #destiny-voice-settings{display:grid;gap:7px;margin:8px 0;padding:8px 0;border-top:1px solid var(--gh-border,#ddcbe9)}
+#destiny-voice-settings h3,#destiny-voice-settings p{margin:0}
+#destiny-reading-voice{box-sizing:border-box;width:100%;min-height:38px;padding:6px 8px;border:1px solid var(--gh-border,#ddcbe9);border-radius:7px;background:var(--gh-soft,#fff);color:var(--gh-ink,#654280);font:inherit}
+#destiny-voice-settings .destiny-voice-note{font-size:12px;line-height:1.4;color:var(--gh-ink,#654280)}
+#destiny-voice-settings .destiny-voice-previews{display:flex;gap:7px;flex-wrap:wrap}
+#destiny-voice-settings .destiny-voice-previews button{flex:1 1 120px;min-height:36px;border:1px solid var(--gh-border,#ddcbe9);border-radius:7px;background:var(--gh-soft,#fff);color:var(--gh-ink,#654280);font:inherit}
+#destiny-voice-settings .destiny-voice-previews button[aria-pressed=true]{background:var(--gh-selected,#dcc5ef)}
