@@ -179,7 +179,7 @@
  }
  window.GoldyDestinyTone=Object.freeze({stop:stopPreview,mount(host){
   if(previewButton&&!previewButton.isConnected)stopPreview();
-  if(!host?.isConnected||!host.closest('#destinyAngelContent')||host.querySelector('#destiny-voice-settings'))return false;
+  if(!host?.isConnected||!host.closest('#destinyAngelContent,#destiny-preferences')||host.querySelector('#destiny-voice-settings'))return false;
   const section=document.createElement('section');section.id='destiny-voice-settings';section.className='mkt-custom destiny-voice-settings';
   const heading=document.createElement('h3');heading.textContent=t('朗读音色','Reading voice');
   const select=document.createElement('select');select.id='destiny-reading-voice';select.setAttribute('aria-label',heading.textContent);
