@@ -26,7 +26,7 @@ window.GoldyMeihuaUI=(function mountMeihua(){
  window.addEventListener('goldy:account-state',()=>{
   const next=currentUid();
   if(next===activeUid)return;
-  activeUid=next;
+  links.clear();pending=null;activeUid=next;
   try{stopRandom();}catch{}
   try{clearNow();}catch{}
   try{clearCastLock();}catch{}
@@ -133,12 +133,23 @@ window.GoldyMeihuaUI=(function mountMeihua(){
   const rec=view==='history'&&selectedRecord!==null&&records[selectedRecord];
   if(rec)return {q:E.cast(rec.values,rec.algorithm||'numeric-v1'),chosen:rec.topic,scene:rec.scene||{}};
  }
+ const links=new Map();
+ let pending=null,sequence=0;
+ function bindCast(thread,data){
+   links.set(thread,{...data,key:++sequence});
+   if(links.size>100)links.delete(links.keys().next().value);
+ }
+ function receive(uid,thread){
+   if(!pending||!thread||uid!==activeUid||uid!==currentUid())return null;
+   bindCast(thread,pending);pending=null;
+   return reading('','',false,thread)?.local;
+ }
  function reading(question='',prior='',general=false,gemThread=null){
-  let data=activeCast(),fallback=null;
-  if(gemThread&&(!data||(view==='result'&&resultGemThread&&resultGemThread!==gemThread))&&activeUid===currentUid()){
-   fallback=records.find(r=>r.gemThreadId===gemThread);
-   if(fallback)data={q:E.cast(fallback.values,fallback.algorithm),chosen:safeTopic(fallback.topic),scene:fallback.scene||{}};
-   else if(resultGemThread&&resultGemThread!==gemThread)data=null;
+  if(activeUid!==currentUid())return null;
+  let data=gemThread?links.get(gemThread):activeCast();
+  if(gemThread&&!data){
+   const rec=records.find(r=>r.gemThreadId===gemThread);
+   if(rec){bindCast(gemThread,{q:E.cast(rec.values,rec.algorithm),chosen:safeTopic(rec.topic),scene:rec.scene||{}});data=links.get(gemThread)}
   }
   if(!data)return null;
   const {q,chosen,scene}=data, detail={...scene,description:[scene.description,prior,question].filter(Boolean).join('\n')};
@@ -151,14 +162,55 @@ window.GoldyMeihuaUI=(function mountMeihua(){
   const prompt=window.GoldyMeihuaShare.build(q,topicName(chosen),lang,scene,x.summary.join(' '))+'\n'+[...parts,line,...hex,...[q.original,q.mutual,q.changed].map(h=>C[h.id].image)].join('\n');
   const ask=t('你想问谁、发生了什么、最想弄清哪一点？','Who is involved, what happened and what would you like to understand?');
   const unclear=!general&&!prior&&!scene.description&&!scene.option&&(!question||/^(请)?(帮我)?(解卦|情景解卦|分析|解读|继续)[。！ ]*$/.test(question));
-  const contextKey=JSON.stringify([q.values,q.algorithm,scene,chosen,fallback?'history':view,fallback?.id||selectedRecord,fallback?.id||(view==='result'?resultStamp:records[selectedRecord]?.id)]);
+  const contextKey=JSON.stringify([q.values,q.algorithm,scene,chosen,data.key??resultStamp]);
   const next=t('现实中可以先核实','Check in practice')+'　'+(/感情|他|她|回复|消息/.test(detail.description)?t('对方实际说了什么、后续行动是否一致。仅凭卦象无法确认内心。','Look for consistency between words and actions. Thoughts cannot be verified from a reading.'):t('观察是否出现与“'+C[q.changed.id].meaning+'”相符的变化，再决定下一步。','Compare real changes with the changed hexagram before acting.'));
   const focus=/爻辞|动爻|moving line/i.test(question)?line:/生克|体用|elements/i.test(question)?parts.join('\n'):'';
   const stageKeys=[t('当前','Now'),t('发展','Process'),t('走向','Outlook')];
   const flow=hex.map((h,i)=>stageKeys[i]+' · '+h);
   const local=unclear?name+'\n'+ask:[name,focus||x.summary.join(' '),t('占问','Question')+'　'+([scene.category,scene.option,detail.description].filter(Boolean).join(' · ')||t('未指定具体占问，以下为一般卦象。','No specific question was given; this is a general symbolic reading.')),...(focus===line?parts:focus?[]:parts),...(focus===line?[]:[t('动爻','Moving line')+'　'+line]),...flow,next,t('以上为本地规则的象征性推演。','Symbolic interpretation by local rules.')].join('\n\n');
-  return {name,local,prompt,unclear,ask,contextKey};
+  const card=name+' · '+t('互卦','Mutual')+hName(q.mutual)+'\n'+t('体','Body ')+tri(q.body)+' · '+t('用','Use ')+tri(q.use)+' → '+tri(q.changedUse)+' · '+rel(q.first)+' → '+rel(q.last);
+  let reply=local;
+  if(!question)reply=card+'\n'+k.text+'\n'+(unclear?ask:local);
+  if(lang==='zh'){
+    const answer=dialogue({question,scene,prior,q,k,parts,flow,summary:x.summary,ask});
+    if(answer)reply=question?answer:card+'\n'+k.text+'\n'+answer;
+  }
+  return {name,local:reply,prompt,unclear,ask,contextKey};
  }
+ function dialogue({question,scene,prior,q,k,parts,flow,summary,ask}){
+   const turn=question.trim(), all=[scene.description,scene.option,prior,turn].filter(Boolean).join('\n');
+   const context=all.split(/换个情景|换个问题|前面说错了/).pop();
+   const focus=turn||context;
+   if(/^(换个问题|换个情景|前面说错了)$/.test(turn))return ask;
+   if(/^(谢谢|好的|明白了|懂了)[。！!]*$/.test(turn))return '不客气。这一卦还在，可以接着问。';
+   if(/^(你好|在吗|嗨)[？?！!]*$/.test(turn))return '我在。我们可以接着看'+flow[0]+'。你想聊哪一点？';
+   if(/体用|生克|用卦|体卦/.test(focus))return parts.join('\n');
+   const five=Number(q.original.id)===23&&/贯鱼|宮人|宫人/.test(k.text);
+   const tease=/调侃|玩笑|打趣|逗他|逗她|反话|撒娇|teas|jok|(?:每周|每星期|every week).*(?:女孩|姑娘|girl)|girl.*every week/i.test(context);
+   const line=five?'“贯鱼”描绘鱼依次串起，“以宫人宠”借宫中依次受宠来讲次序。“无不利”要结合前面的分寸来读。':[k.plain,k.core].filter(Boolean).join(' ');
+   if(/爻辞|动爻|贯鱼|宫人宠|工人宠/.test(focus))return k.text+'\n'+line+(five&&tease?' 放进你的玩笑里，可以理解为给对方留个接话的余地。爻里的宫人不能用来推算现实中有几位女孩。':'');
+   if(/卦辞|本卦|互卦|变卦|走向/.test(focus))return flow[/互卦/.test(focus)?1:/变卦|走向/.test(focus)?2:0];
+   if(!context||/^(继续|解卦|分析|帮我解卦)$/.test(context))return ask;
+   const target=/心情|情绪|想法|怎么想|感受|会怎么|反应|收到后|怎么理解|feel|think/i;
+   const message=/发给|转发|信息|消息|收到|短剧|视频|短信|留言|message/i.test(context)||tease;
+   const tones=context.match(/没(?:有)?开玩笑|不是(?:在)?(?:开玩笑|调侃)|很认真|严肃|开玩笑|调侃|其实是玩笑|逗他|逗她/g)||[];
+   const serious=/^(没|不是|很认真|严肃)/.test(tones.at(-1)||'');
+   if(message&&/真的有|真有|到底有没有|是不是骗子|出轨|劈腿/.test(focus)&&!target.test(focus))return '这卦无法核实对方的私生活。'+(five?'“贯鱼”用的是次序的意象，不能当成人数证据。':'')+'你有看到具体行为，还是只想知道对方怎样理解这句话？';
+   if(message&&/怎么回|怎么说|怎么办|怎么接/.test(focus))return tease&&!serious?'可以轻轻补一句“刚才看到那段就想逗逗你，你看完第一反应是什么呀？”这样对方可以说自己的感受。':'可以直接问“你看到那句话时是怎么理解的？”先听对方怎么说。';
+   if(message&&tease&&!serious){
+     if(!target.test(context)&&!/为什么|然后呢|接着|继续/.test(turn))return '这句话听起来有亲昵的调侃，也可能让人听出试探。你想看对方收到时的心情，还是想知道怎么接着聊？';
+     const reason=five?'剥卦可以借来理解话里的两层意思。六五说“贯鱼，以宫人宠”，放在这里看的是回应的分寸。体用从比和转为用克体，可以理解为原本轻松的交流多了一点压力。变卦为观，可以引申为先看你接下来的语气，再决定怎么回。':line+' '+flow[2];
+     if(/为什么|依据|怎么看出/.test(turn))return '因为亲昵的称呼和带怀疑的内容传递了两种信号。'+reason+' 这是象征性解读，无法确认真实心理。';
+     return '对方可能先觉得你在逗人，随后又琢磨“这话里有几分认真？”如果平时常这样打趣，可能会顺着开玩笑。如果对方介意被怀疑，也可能急着解释。\n'+reason+'\n现实里可以看对方是接梗、反问还是认真澄清。仅凭卦象无法确认对方的心情。';
+   }
+   if(message&&serious)return '明白，你是认真说的。对方可能会先判断你希望得到解释，还是希望对方表态。'+line+' 要区分这两种理解，可以看对方先解释事实还是先回应你的感受。';
+   if(target.test(context)&&!message&&!scene.option&&!/见面|吵架|争执|表白|分手|合作|交谈/.test(context))return '你想了解对方的感受。之前发生了什么，或者你给对方说了哪句话？';
+   if(message&&target.test(context))return '你问的是对方收到消息时的反应。'+summary.join(' ')+'\n'+line+'\n'+(/发给|转发|短剧|视频|“/.test(context)?'可以对照对方回复里最先谈到的内容。卦象无法证实真实想法。':'能说说消息原文吗？这样可以结合语气再看。');
+   if(/为什么|依据/.test(turn))return [parts[0],k.text,line,parts.at(-1)].join('\n');
+   if(/继续|然后呢|接着说/.test(turn))return [flow[1],flow[2],parts.at(-1)].join('\n');
+   return '';
+ }
+
  function readingSections(q,chosen,scene,tab){
   if(tab==='body')return window.GoldyMeihuaBodyUse.render(q,'',{},lang)+basicFortune(q,'',{});
   if(tab==='line')return window.GoldyMeihuaLineFusion.render(q,'',{},lang);
@@ -213,10 +265,10 @@ window.GoldyMeihuaUI=(function mountMeihua(){
   stopRandom();clearNow();clearCastLock();family='numeric';method='manual';count=values.length;manual=values.map(String);while(manual.length<3)manual.push('');
   lockedTime=null;error='';topic='';sceneCategory='';sceneOption='';sceneDescription=description;resultTopic='';resultScene={category:'',option:'',description};result=q;resultGemThread=thread;used=t('Gem 报数','Gem number casting');resultStamp++;resultTab='combined';resultRailLeft=0;selectedRecord=null;view='result';castLocked=true;
   saveRecord(q,new Date(),thread);if(active)render();
-  const r=reading('','',true,thread);if(!r)return null;
+  bindCast(thread,activeCast());const r=reading('','',false,thread);if(!r)return null;
   const labels=[t('起卦数字','Casting numbers')+'：'+q.values.join('、'),t('起卦规则','Casting rule')+'：numeric-v1',t('本卦','Original')+'：'+hName(q.original)+' ('+q.original.id+')',t('互卦','Mutual')+'：'+hName(q.mutual)+' ('+q.mutual.id+')',t('变卦','Changed')+'：'+hName(q.changed)+' ('+q.changed.id+')',t('动爻','Moving line')+'：'+q.line,t('体卦','Body')+'：'+tri(q.body),t('用卦','Use')+'：'+tri(q.use)+' → '+tri(q.changedUse),t('体用生克','Body/use relations')+'：'+rel(q.first)+' → '+rel(q.last)];
   if(historyStatus==='save-error')labels.push(t('本次卦例暂存在当前页面；本机保存未确认。','This reading is in the current session; device saving is unconfirmed.'));
-  return {name:hName(q.original)+' · '+q.line,contextKey:r.contextKey,text:labels.join('\n')+'\n\n'+r.local};
+  return {name:hName(q.original)+' · '+q.line,contextKey:r.contextKey,text:labels[0]+' · numeric-v1\n'+(historyStatus==='save-error'?labels.at(-1)+'\n':'')+r.local};
  }
  function historyNotice(){return historyStatus==='save-error'?'<p class="error" role="alert">'+t('本次记录暂存在当前页面，设备保存失败。','Record is available in this session; device storage failed.')+'</p>':historyStatus==='read-error'?'<p class="error" role="alert">'+t('部分或全部原有记录无法读取，原始数据仍保留。','Some or all existing records could not be read; original data is preserved.')+'</p>':'';}
  function bottomLinks(){return '<div class="mh-bottom-links'+(view==='cast'?' mh-cast-bottom-links':'')+'">'+b('settings',t('起卦设置','Settings'))+b('view:library',t('梅花宝库','Meihua Library'),view==='library')+b('view:history',t('我的记录','My Records'),view==='history')+ (view==='cast'?b('view:rules',t('解卦规则','Reading rules')):b('ai-share',t('AI情景解卦','AI Contextual Reading')) )+'</div>';}
@@ -258,7 +310,7 @@ window.GoldyMeihuaUI=(function mountMeihua(){
  root.addEventListener('change',e=>{if(!['mh-clock','mh-date'].includes(e.target.id))return;const d=new Date(lockedTime||new Date());if(e.target.id==='mh-clock'&&/^\d{2}:\d{2}$/.test(e.target.value)){const [h,m]=e.target.value.split(':').map(Number);d.setHours(h,m,0,0);}else if(e.target.id==='mh-date'&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){const [y,m,day]=e.target.value.split('-').map(Number);d.setFullYear(y,m-1,day);}else return;lockedTime=d;clearNow();clearCastLock();updatePreview();});
  root.addEventListener('input',e=>{if(e.target.id==='mh-scene-description'){clearCastLock();sceneDescription=e.target.value;return;}if(e.target.id==='mh-object'){clearCastLock();thing=e.target.value;customObject=true;objectCategory=objectCategory||objectCategoryFor(thing);confirmedObject=null;clarify=false;root.querySelector('.mh-object-clarify')?.remove();const alert=root.querySelector('.error');if(alert)alert.textContent='';updatePreview();return;}if(e.target.hasAttribute('data-mh-input')){clearCastLock();e.target.value=e.target.value.replace(/\D/g,'').slice(0,9);manual[Number(e.target.dataset.mhInput)]=e.target.value;updatePreview();}});
  root.addEventListener('click',e=>{if(view==='result'&&e.target.closest('.mh-result button,.mh-result summary,.mh-result a'))castLocked=false;},true);
- root.addEventListener('click',e=>{const el=e.target.closest('[data-mh]');if(!el)return;const [k,v]=el.dataset.mh.split(':');if(view==='result'&&!(k==='view'&&v==='cast'))castLocked=false;if(view==='cast'&&['family','method','count','now','random-start','random-stop','topic','scene-category','scene-option','direction','object-category','object-item','object-confirm'].includes(k))castLocked=false;if(k==='settings'){settings();return;}if(k==='claim-legacy'){claimLegacy();return;}if(k==='catalog'&&['library','stories','rules'].includes(v)){catalogMode=v;libraryLine=0;expanded=null;render();return;}if(k==='random-start'){startRandom();return;}if(k==='random-stop'){stopRandom();render();return;}if(k==='ai-share'){if(activeCast())document.querySelector('[data-destiny-tab="ai"]').click();else{view='history';render()}return;}error='';if(k==='view'){stopRandom();clearNow();view=v;selectedRecord=null;resultTab='pattern';if(v==='library'){catalogMode='library';libraryTab='pattern';}}else if(k==='library-tab'&&['pattern','text','relation'].includes(v)){libraryTab=v;}else if(k==='result-tab'&&['pattern','combined','body','line','hex','principle','story'].includes(v)){if(view==='result'||(view==='history'&&selectedRecord!==null)){resultRailLeft=root.querySelector('.mh-result-scroll')?.scrollLeft||0;resultTab=v;render();window.scrollTo?.(0,0);}return;}else if(k==='record'){selectedRecord=Number(v);view='history';resultTab='combined';resultRailLeft=0;}else if(k==='history-back'){selectedRecord=null;resultTab='pattern';window.scrollTo?.(0,0);}else if(k==='topic'&&topics.includes(v)){topic=topic===v?'':v;}else if(k==='scene-category'&&Object.hasOwn(sceneGroups,v)){sceneCategory=v;sceneOption='';}else if(k==='scene-option'){sceneOption=v;}else if(k==='family'&&['numeric','object'].includes(v)){stopRandom();clearNow();family=v;result=null;}else if(k==='direction'&&Object.hasOwn(E.directions,v)){direction=v;}else if(k==='compass'){startCompass();return;}else if(k==='object-category'&&Object.hasOwn(objectGroups,v)){objectCategory=v;thing='';customObject=false;confirmedObject=null;clarify=false;}else if(k==='object-item'){if(v==='其他'){thing='';customObject=true;}else{thing=v;customObject=false;objectCategory=objectCategory||objectCategoryFor(v);confirmedObject=null;clarify=false;}}else if(k==='object-confirm'&&E.objects.some(x=>x[0]===Number(v))){confirmedObject=Number(v);clarify=false;}else if(k==='method'){stopRandom();clearNow();method=v;result=null;}else if(k==='count'){stopRandom();count=Number(v);randomValues=[];result=null;}else if(k==='now'){lockNow();}else if(k==='hex'){libraryLine=0;expanded=expanded===Number(v)?null:Number(v);libraryTab='pattern';}else if(k==='read-result'){libraryLine=activeCast()?.q.moving||0;catalogMode='library';view='library';expanded=Number(v);libraryTab='pattern';render();root.querySelector('.mh-article')?.scrollIntoView({block:'start'});return;}else if(k==='cast'){try{const created=new Date();let ns,rule=algorithm;if(family==='object'){if(!thing.trim()||!direction){error=t('请填写看到的事物并选择方向。','Enter the object and select its direction.');render();return;}const upper=confirmedObject||E.resolveObject(thing);if(!upper){clarify=true;render();return;}ns=E.objectNumbers(upper,direction,created);rule='object-v1';used=methodName('object')+' · '+objectLabel(thing.trim(),direction);}else if(['time','calendar'].includes(method)){if(!lockedTime)lockedTime=created;const x=timeRule();ns=x.ns;used=(method==='calendar'?dateValue(x.d)+' ':'')+pad(x.d.getHours())+':'+pad(x.d.getMinutes());if(method==='calendar')rule='calendar-v1';}else if(method==='random'){if(rolling){stopRandom();ns=[...randomValues];used=t('随机数字','Random numbers');}else if(randomValues.length!==count){startRandom();return;}else{ns=[...randomValues];used=t('随机数字','Random numbers');}}else{if(manual.slice(0,count).some(v=>!v||!/^\d{1,9}$/.test(v)))throw Error('invalid');ns=manual.slice(0,count).map(Number);used=t('手动输入','Manual entry');}result=E.cast(ns,rule);resultGemThread=null;resultStamp++;resultTab='combined';resultRailLeft=0;resultTopic=safeTopic(topic);saveRecord(result,created);resultScene={category:sceneCategory,option:sceneOption,description:sceneDescription};castLocked=true;clearNow();view='result';window.scrollTo?.(0,0);}catch{error=t('请输入有效数字或日期时间。','Enter valid numbers or date/time.');}}render();});
+ root.addEventListener('click',e=>{const el=e.target.closest('[data-mh]');if(!el)return;const [k,v]=el.dataset.mh.split(':');if(view==='result'&&!(k==='view'&&v==='cast'))castLocked=false;if(view==='cast'&&['family','method','count','now','random-start','random-stop','topic','scene-category','scene-option','direction','object-category','object-item','object-confirm'].includes(k))castLocked=false;if(k==='settings'){settings();return;}if(k==='claim-legacy'){claimLegacy();return;}if(k==='catalog'&&['library','stories','rules'].includes(v)){catalogMode=v;libraryLine=0;expanded=null;render();return;}if(k==='random-start'){startRandom();return;}if(k==='random-stop'){stopRandom();render();return;}if(k==='ai-share'){if(activeCast()){pending=activeCast();document.querySelector('[data-destiny-tab="ai"]').click();}else{view='history';render()}return;}error='';if(k==='view'){stopRandom();clearNow();view=v;selectedRecord=null;resultTab='pattern';if(v==='library'){catalogMode='library';libraryTab='pattern';}}else if(k==='library-tab'&&['pattern','text','relation'].includes(v)){libraryTab=v;}else if(k==='result-tab'&&['pattern','combined','body','line','hex','principle','story'].includes(v)){if(view==='result'||(view==='history'&&selectedRecord!==null)){resultRailLeft=root.querySelector('.mh-result-scroll')?.scrollLeft||0;resultTab=v;render();window.scrollTo?.(0,0);}return;}else if(k==='record'){selectedRecord=Number(v);view='history';resultTab='combined';resultRailLeft=0;}else if(k==='history-back'){selectedRecord=null;resultTab='pattern';window.scrollTo?.(0,0);}else if(k==='topic'&&topics.includes(v)){topic=topic===v?'':v;}else if(k==='scene-category'&&Object.hasOwn(sceneGroups,v)){sceneCategory=v;sceneOption='';}else if(k==='scene-option'){sceneOption=v;}else if(k==='family'&&['numeric','object'].includes(v)){stopRandom();clearNow();family=v;result=null;}else if(k==='direction'&&Object.hasOwn(E.directions,v)){direction=v;}else if(k==='compass'){startCompass();return;}else if(k==='object-category'&&Object.hasOwn(objectGroups,v)){objectCategory=v;thing='';customObject=false;confirmedObject=null;clarify=false;}else if(k==='object-item'){if(v==='其他'){thing='';customObject=true;}else{thing=v;customObject=false;objectCategory=objectCategory||objectCategoryFor(v);confirmedObject=null;clarify=false;}}else if(k==='object-confirm'&&E.objects.some(x=>x[0]===Number(v))){confirmedObject=Number(v);clarify=false;}else if(k==='method'){stopRandom();clearNow();method=v;result=null;}else if(k==='count'){stopRandom();count=Number(v);randomValues=[];result=null;}else if(k==='now'){lockNow();}else if(k==='hex'){libraryLine=0;expanded=expanded===Number(v)?null:Number(v);libraryTab='pattern';}else if(k==='read-result'){libraryLine=activeCast()?.q.moving||0;catalogMode='library';view='library';expanded=Number(v);libraryTab='pattern';render();root.querySelector('.mh-article')?.scrollIntoView({block:'start'});return;}else if(k==='cast'){try{const created=new Date();let ns,rule=algorithm;if(family==='object'){if(!thing.trim()||!direction){error=t('请填写看到的事物并选择方向。','Enter the object and select its direction.');render();return;}const upper=confirmedObject||E.resolveObject(thing);if(!upper){clarify=true;render();return;}ns=E.objectNumbers(upper,direction,created);rule='object-v1';used=methodName('object')+' · '+objectLabel(thing.trim(),direction);}else if(['time','calendar'].includes(method)){if(!lockedTime)lockedTime=created;const x=timeRule();ns=x.ns;used=(method==='calendar'?dateValue(x.d)+' ':'')+pad(x.d.getHours())+':'+pad(x.d.getMinutes());if(method==='calendar')rule='calendar-v1';}else if(method==='random'){if(rolling){stopRandom();ns=[...randomValues];used=t('随机数字','Random numbers');}else if(randomValues.length!==count){startRandom();return;}else{ns=[...randomValues];used=t('随机数字','Random numbers');}}else{if(manual.slice(0,count).some(v=>!v||!/^\d{1,9}$/.test(v)))throw Error('invalid');ns=manual.slice(0,count).map(Number);used=t('手动输入','Manual entry');}result=E.cast(ns,rule);resultGemThread=null;resultStamp++;resultTab='combined';resultRailLeft=0;resultTopic=safeTopic(topic);saveRecord(result,created);resultScene={category:sceneCategory,option:sceneOption,description:sceneDescription};castLocked=true;clearNow();view='result';window.scrollTo?.(0,0);}catch{error=t('请输入有效数字或日期时间。','Enter valid numbers or date/time.');}}render();});
  let clockTimer=null,active=false;
  function syncClock(){if(!nowSelected()&&nowUntil)clearNow();if(!active||document.hidden||root.hidden||lockedTime)return;const x=document.getElementById('mh-clock'),d=document.getElementById('mh-date');if(x&&document.activeElement!==x&&document.activeElement!==d){const n=new Date(),value=pad(n.getHours())+':'+pad(n.getMinutes());if(x.value!==value)x.value=value;if(d&&d.value!==dateValue(n))d.value=dateValue(n);updatePreview();}}
  function syncTimers(){clearInterval(clockTimer);clockTimer=null;if(active&&!document.hidden){syncClock();clockTimer=setInterval(syncClock,1000);}else if(rolling){stopRandom();if(active)render();}}
@@ -266,6 +318,6 @@ window.GoldyMeihuaUI=(function mountMeihua(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearNow();clearCastLock();}syncTimers();});
  window.addEventListener('pagehide',()=>{clearNow();clearCastLock();clearInterval(clockTimer);clockTimer=null;if(rolling)stopRandom();});
  window.addEventListener('pageshow',()=>{syncTimers();if(active)render();});
- return {render,setActive,reading,castFromGem,castName(){const q=activeCast()?.q;return q?hName(q.original)+' · '+q.line:''},exportRecords(){if(activeUid!==currentUid())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(records)],{type:'application/json'}));a.download='Goldy-Destiny.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)},openRecords(){view="history";selectedRecord=null;render()},settings,setLanguage(v){lang=v;render();}};
+ return {render,setActive,reading,receive,castFromGem,castName(){const q=activeCast()?.q;return q?hName(q.original)+' · '+q.line:''},exportRecords(){if(activeUid!==currentUid())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(records)],{type:'application/json'}));a.download='Goldy-Destiny.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)},openRecords(){view="history";selectedRecord=null;render()},settings,setLanguage(v){lang=v;render();}};
 })();
 

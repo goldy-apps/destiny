@@ -21,7 +21,14 @@ function modelNotice(){window.GoldyGem.notify(t('Gemini 尚未绑定或暂不可
 // One English line followed by its equivalent Chinese line. UI language
 // controls only interface labels, never the learning reply language.
 function bilingual(en,zh){return en+'\n'+zh}
-let lastLocal=null;
+const memory=new Map();
+function receive(){
+ if(!session||session.cancel.signal.aborted||!ready()||uid()!==session.account)return;
+ const thread=window.GoldyGem.readingThread();
+ if(!thread)return;
+ const msg=parent.GoldyDestinyCenter?.receive?.(window,session.account,thread);
+ if(msg){memory.delete(thread);window.GoldyGem.localImportReply(msg)}
+}
 async function send(req){
  const ctx=session;guard(ctx);
  if(req.uid!==ctx.owner||req.sessionVersion!==ctx.version||req.signal?.aborted||busy)throw Error('Invalid Destiny session');
@@ -31,16 +38,30 @@ async function send(req){
   if(numberInput?.kind==='clarify')return {ok:true,engineMode:'autonomous',text:t('请明确分隔报两个或三个非负整数（例如「报数 14、22、36」或「报数十四、二十二、三十六，问……」）。我不会猜测或重新起卦。','Please separate two or three non-negative integers, e.g. “cast 14, 22, 36”. I will not guess or recast.')};
   if(numberInput?.kind==='cast'){
    guard(ctx);if(req.signal?.aborted)throw Error('Cancelled');
-   const result=parent.GoldyDestinyCenter?.cast(window,ctx.account,numberInput.values,numberInput.question,req.threadId);
+   const pending=memory.get(req.threadId)?.pending;
+   const scene=[selected==='autonomous'?pending:'',numberInput.question].filter(Boolean).join('\n');
+   const result=parent.GoldyDestinyCenter?.cast(window,ctx.account,numberInput.values,scene,req.threadId);
    if(!result)return {ok:false,engineMode:'autonomous',text:t('当前账号或页面已变化，未确认起卦。请重新报数。','The account or page changed; casting was not confirmed. Please submit the numbers again.')};
-   lastLocal=null;return {ok:true,engineMode:'autonomous',text:result.text};
+   memory.delete(req.threadId);return {ok:true,engineMode:'autonomous',text:result.text};
   }
   let reading=parent.GoldyDestinyCenter?.read(window,ctx.account,req.text,'',req.threadId);
+  if(!reading&&selected==='autonomous'&&/^(你好|嗨|在吗|你会什么|怎么用|hello|hi)[!！?？。 ]*$/i.test(req.text.trim()))return {ok:true,text:t('我在。可以直接说“我想问工作的进展，用12和18来测”，也可以从已有卦例点「AI情景解卦」。','Try “cast 12, 18 about work” or open an existing reading.')};
+  if(!reading&&selected==='autonomous'){
+    if(/不要.*起卦|别起卦|不用起卦|不要用.*测/.test(req.text)){memory.delete(req.threadId);return {ok:true,text:'好的，不起卦。'}}
+    const old=memory.get(req.threadId)?.pending;
+    const pending=[old,req.text].filter(Boolean).join('\n').slice(-3000);
+    memory.set(req.threadId,{pending,owner:ctx.owner});
+    if(memory.size>100)memory.delete(memory.keys().next().value);
+    return {ok:true,text:t('我会把你说的情况和下一条报数放在一起看。请给我两个或三个数字，也可以从已有卦例点「AI情景解卦」。','I’ll keep this context for your next cast. Send two or three numbers or open an existing reading.')};
+  }
   if(!reading)return {ok:false,text:t('你可以直接给我报两个或三个数字起卦，也可以在梅花易数中打开一卦再解读。','Give me two or three numbers to cast, or open a reading in Meihua.')};
   if(selected==='autonomous'){
+    const lastLocal=memory.get(req.threadId);
     const prior=lastLocal?.owner===ctx.owner&&lastLocal.id===req.threadId&&lastLocal.key===reading.contextKey?lastLocal.questions:[];
     if(prior.length)reading=parent.GoldyDestinyCenter.read(window,ctx.account,req.text,prior.join('\n'),req.threadId);
-    lastLocal={owner:ctx.owner,id:req.threadId,key:reading.contextKey,questions:[...prior,req.text].slice(-2)};
+    const turns=[...prior,req.text.slice(0,1600)];
+    memory.set(req.threadId,{owner:ctx.owner,id:req.threadId,key:reading.contextKey,questions:turns.length>8?[turns[0],...turns.slice(-7)]:turns});
+    if(memory.size>100)memory.delete(memory.keys().next().value);
     return {ok:true,text:reading.local}
   }
   if(reading.unclear)return {ok:true,text:reading.local};
@@ -66,7 +87,7 @@ async function send(req){
  }catch(e){guard(ctx);if(req.signal?.aborted)throw e;return {ok:false,text:bilingual('Gemini’s response was not confirmed. No automatic switch to Gem or another model was made.','Gemini 请求未得到确认；没有切换到 Gem 或调用其他模型。')}}
  finally{busy=false}
 }
-function sync(){if(bfcacheRestore)return;if(!ready()){if(session&&!session.cancel.signal.aborted){session.cancel.abort();window.GoldyGem.unbindProvider()}shell.dataset.destinyAccount='restoring';return}const account=uid(),owner=account?'uid:'+account:guest,sameOwner=session?.owner===owner;if(sameOwner&&!session.cancel.signal.aborted)return;if(session){session.cancel.abort();window.GoldyGem.unbindProvider()}if(!sameOwner){mode='autonomous';lastLocal=null}session={account,owner,version:++version,cancel:new AbortController()};shell.dataset.destinyAccount=account?'signed-in':'guest';window.GoldyGem.bindProvider({send},{uid:owner,version},['text']);}
+function sync(){if(bfcacheRestore)return;if(!ready()){shell.dataset.cast='';if(session&&!session.cancel.signal.aborted){session.cancel.abort();window.GoldyGem.unbindProvider()}shell.dataset.destinyAccount='restoring';return}const account=uid(),owner=account?'uid:'+account:guest,sameOwner=session?.owner===owner;if(sameOwner&&!session.cancel.signal.aborted)return;if(session){session.cancel.abort();window.GoldyGem.unbindProvider()}if(!sameOwner){mode='autonomous';memory.clear();shell.dataset.cast=''}session={account,owner,version:++version,cancel:new AbortController()};shell.dataset.destinyAccount=account?'signed-in':'guest';window.GoldyGem.bindProvider({send},{uid:owner,version},['text']);receive()}
 function clearSettings(){settingDestroy?.();settingDestroy=null;window.GoldyAccount?.clear?.();body.replaceChildren()}
 function layoutDiagnostic(){
  const d=document.documentElement, v=window.visualViewport, nav=parent.document.getElementById('destiny-nav');
@@ -115,7 +136,7 @@ function renderSettings(kind='overview'){
  body.append(btn(t('我的','Me'),()=>navigate('me')));
  const details=node('details','eg-layout-diagnostic'),summary=node('summary','',t('全屏诊断','Fullscreen diagnostic')),pre=node('pre');
  pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.45;';
- details.append(summary,pre);details.addEventListener('toggle',()=>{if(details.open)pre.textContent=layoutDiagnostic()});body.append(details,node('footer','','Goldy AI Destiny · v20261227-0915'));
+ details.append(summary,pre);details.addEventListener('toggle',()=>{if(details.open)pre.textContent=layoutDiagnostic()});body.append(details,node('footer','','Goldy AI Destiny · v20261227-1634'));
 
 }
 function setLanguage(value){if(!['zh','en'].includes(value)||!write(KEY,value))return false;write(KEY+'.explicit-choice','1');window.DestinyI18n?.set(value,true);window.GoldyGem.setLanguage(value);document.documentElement.lang=value==='en'?'en':'zh-CN';window.DestinyI18n?.sync();return true}
@@ -133,7 +154,7 @@ window.GoldyDestinyGemHost=Object.freeze({
  voiceAccount(frame){const ctx=session,u=user();if(!valid(frame)||!ctx?.account||!u?.emailVerified)return null;return {uid:u.uid,emailVerified:true,getIdToken:async()=>{guard(ctx);const token=await u.getIdToken();guard(ctx);return token}}},
  composerFocus(){syncViewport()},
  setLanguage(frame,value){return frame===window&&setLanguage(value)},
- openSettings(frame,kind='overview'){if(frame!==window||window.GoldyGemInput?.canLeave?.()===false)return false;openDialog(kind);return true},
+ receive,openSettings(frame,kind='overview'){if(frame!==window||window.GoldyGemInput?.canLeave?.()===false)return false;if(kind==='settings'&&parent.GoldyDestinyCenter?.settings){parent.GoldyDestinyCenter.settings(window);return true}openDialog(kind);return true},
  navigate(frame,route){if(frame===window)navigate(route)}
 });
 dialog.querySelector('[data-eg-close]').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',clearSettings);
