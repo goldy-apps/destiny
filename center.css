@@ -7,7 +7,7 @@
 .mh-result-detail .mh-classic p{white-space:pre-line}
 /* The parent alone reserves exactly the real 50px navigation boundary.
    The child receives a sized rectangle; never subtract the safe bottom again. */
-#destiny-ai:not([hidden]){position:fixed!important;inset:var(--destiny-gem-top,0px) 0 auto!important;height:var(--destiny-gem-height,calc(100dvh - var(--goldy-nav-height,50px)))!important;min-height:0!important;max-height:none!important;overflow:hidden!important;background:#EDE2FA url('/memory/jm/assets/goldy-background-500.webp?v=20261226-0720') center top/cover no-repeat;z-index:30}
+#destiny-ai:not([hidden]){position:fixed!important;inset:var(--destiny-gem-top,0px) 0 auto!important;height:var(--destiny-gem-height,calc(100dvh - var(--goldy-nav-height,50px)))!important;min-height:0!important;max-height:none!important;overflow:hidden!important;background:transparent!important;z-index:30}
 #destiny-ai iframe{display:block;width:100%;height:100%;min-height:0;max-height:100%;margin:0;padding:0;border:0;background:transparent}
 body[data-destiny-tab=ai] main>header{display:none!important}
 body[data-destiny-tab=ai]{overflow:hidden}
@@ -53,8 +53,8 @@ body[data-destiny-tab=ai]{overflow:hidden}
 #destinyAngelContent .memory-inline-setting{background:color-mix(in srgb,var(--ga-soft,#fff) 72%,transparent)}
 .memory-local-account{display:grid;gap:5px;overflow-wrap:anywhere}
 .memory-binding-actions button svg{width:20px;height:20px;vertical-align:middle;margin-inline-end:5px}
-html body[data-destiny-tab="home"][data-goldy-common-shell]{background:var(--destiny-home-scene) center top/cover fixed no-repeat!important}
-body[data-destiny-tab="home"] main{max-width:none!important;width:100%;padding:0 0 calc(var(--goldy-nav-space,50px) + 12px)!important;background:transparent!important}
+html body[data-destiny-tab="home"][data-goldy-common-shell]{background:transparent!important}
+html:root body[data-goldy-common-shell][data-destiny-tab="home"] main{max-width:none!important;width:100%;padding:0 0 calc(var(--goldy-nav-space,50px) + 12px)!important;background:transparent!important}
 body[data-destiny-tab="home"] main>.header,body[data-destiny-tab="home"] main>.header :is([data-goldy-header-anchor],#goldy-onboarding,.goldy-header-top,.goldy-header-languages){background:transparent!important;background-image:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:transparent!important}
 #destiny-home{container-type:inline-size;margin:0!important;padding:0!important;background:none!important;border-radius:0!important;overflow:visible!important}
 #destinyScene{position:relative;width:100%;height:var(--scene-height,222.222vw);overflow:hidden;background:transparent}
@@ -73,8 +73,53 @@ html:root body[data-goldy-header-app="destiny"][data-destiny-tab] #goldy-coachma
 
 /* Paint the same visual surface in the parent, including the OS-owned inset.
    This is a background only, not an extra nav bar or a spacer. */
-html:root[data-destiny-gem-active]:has(>body[data-goldy-common-shell][data-destiny-tab="ai"]),html:root[data-destiny-gem-active] body[data-destiny-tab="ai"][data-goldy-common-shell]{background:#EDE2FA url('/memory/jm/assets/goldy-background-500.webp?v=20261226-0720') center top/cover no-repeat!important}
+html:root[data-destiny-gem-active] body[data-destiny-tab="ai"][data-goldy-common-shell]{background:transparent!important}
 html[data-destiny-gem-active]{height:100%;min-height:100%;overflow:hidden!important;overscroll-behavior:none}
 html[data-destiny-gem-active] body[data-destiny-tab="ai"]{height:100%;min-height:100%;margin:0!important;padding:0!important;overflow:hidden!important}
 html[data-destiny-gem-active] body[data-destiny-tab="ai"] main{height:100%;min-height:0!important;padding:0!important;margin:0!important;background:transparent!important;overflow:hidden!important}
 #destiny-gem-inset-probe{position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none;box-sizing:content-box}
+
+/* The top-level viewport owns the original artwork, not the clipped Gem iframe
+   or the scrollable Me stage. Root canvas is also painted for iOS standalone
+   safe areas; the real, non-interactive fixed layer keeps the scene still
+   even on WebKit versions which ignore background-attachment:fixed. */
+html[data-destiny-surface="ai"]{--destiny-viewport-art:url('/memory/jm/assets/goldy-background-500.webp?v=20261226-0720')}
+html[data-destiny-surface="home"]{--destiny-viewport-art:var(--destiny-home-scene,url('/memory/angel-home/assets/v39-scene-forest-stairs.webp'))}
+html:root:is([data-destiny-surface="ai"],[data-destiny-surface="home"]){
+ position:static!important;height:100%;min-height:100vh;min-height:100lvh;
+ background-color:var(--goldy-page-bg,#EDE2FA)!important;
+ background-image:var(--destiny-viewport-art)!important;background-position:center top!important;
+ background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important;
+ color-scheme:light;
+}
+html:root:is([data-destiny-surface="ai"],[data-destiny-surface="home"]) body[data-goldy-common-shell]{
+ position:relative!important;inset:auto!important;min-height:100vh;min-height:100lvh;margin:0!important;
+ background:transparent!important;
+}
+#destiny-fullscreen-background{display:none;pointer-events:none;user-select:none}
+html:is([data-destiny-surface="ai"],[data-destiny-surface="home"]) #destiny-fullscreen-background{
+ display:block;position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;z-index:-1;
+ background:var(--destiny-viewport-art) center top/cover no-repeat;
+}
+/* Safe inset is foreground spacing only. Keep its canvas and header unmasked. */
+body[data-destiny-tab="home"] main>.header{padding-top:env(safe-area-inset-top,0px)!important}
+body[data-destiny-tab="home"] main>.header,
+body[data-destiny-tab="home"] main>.header :is([data-goldy-header-anchor],#goldy-onboarding,.goldy-header-top,.goldy-header-languages){
+ background:transparent!important;background-image:none!important;box-shadow:none!important;
+ filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ mask-image:none!important;-webkit-mask-image:none!important;
+}
+body[data-destiny-tab="home"] main>.header::before,body[data-destiny-tab="home"] main>.header::after,
+body[data-destiny-tab="home"] main>.header :is([data-goldy-header-anchor],#goldy-onboarding,.goldy-header-top,.goldy-header-languages)::before,
+body[data-destiny-tab="home"] main>.header :is([data-goldy-header-anchor],#goldy-onboarding,.goldy-header-top,.goldy-header-languages)::after{content:none!important;display:none!important}
+/* The shared header supplies its own high-specificity 70% surface. Remove it
+   only on this requested image-backed Me page, keeping the real buttons. */
+html:root[data-destiny-surface="home"] body[data-goldy-common-shell][data-goldy-header-app="destiny"] main>.header #goldy-onboarding.goldy-header-controls{
+ background:transparent!important;background-image:none!important;box-shadow:none!important;filter:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;mask-image:none!important;-webkit-mask-image:none!important;
+}
+html:root[data-destiny-surface="home"] body[data-goldy-common-shell][data-goldy-header-app="destiny"] main>.header #goldy-onboarding.goldy-header-controls::before,
+html:root[data-destiny-surface="home"] body[data-goldy-common-shell][data-goldy-header-app="destiny"] main>.header #goldy-onboarding.goldy-header-controls::after{content:none!important;display:none!important}
+/* Its version remains visible in Me and About. Do not expose the underlying
+   document footer over the chat now that the frame is transparent. */
+html[data-destiny-surface="ai"] body[data-destiny-tab="ai"] #goldy-release-version{visibility:hidden!important;pointer-events:none!important}
