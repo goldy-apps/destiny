@@ -2,7 +2,7 @@ window.GoldyMeihuaUI=(function mountMeihua(){
  const E=window.GoldyMeihua,L=window.GoldyMeihuaLibrary,C=window.GoldyMeihuaClassics,root=document.getElementById('meihua-root');
  let resultStamp=0,libraryLine=0,lang='zh',method='time',count=3,manual=['','',''],view='cast',result=null,used='',error='',expanded=null,lockedTime=null,selectedRecord=null,historyStatus='',records=[],topic='',resultTopic='',libraryTab='pattern',resultTab='pattern',catalogMode='library';
  let family='numeric',thing='',direction='',confirmedObject=null,clarify=false,objectCategory='',customObject=false,compassHeading=null,compassListening=false,compassFallback=false,randomConfirm=false;
- let nowUntil=0,nowTimer=null,castLocked=false,resultScene={},resultGemThread=null;
+ let nowUntil=0,nowTimer=null,castLocked=false,resultScene={},resultGemThread=null,resultRecordId=null;
  let sceneCategory='',sceneOption='',sceneDescription='',resultRailLeft=0;
  const topics=['love','career','wealth','mind','matter'];
  const algorithms=['numeric-v1','numeric-sum-v1','numeric-combined-v1'];let algorithm='numeric-v1',randomValues=[],rolling=false,randomTimer=null;const settingKey='goldy.destiny.meihua.algorithm.v1';try{const a=localStorage.getItem(settingKey);if(algorithms.includes(a))algorithm=a;}catch{}
@@ -26,13 +26,13 @@ window.GoldyMeihuaUI=(function mountMeihua(){
  window.addEventListener('goldy:account-state',()=>{
   const next=currentUid();
   if(next===activeUid)return;
-  links.clear();pending=null;activeUid=next;
+  links.clear();pending=null;clearTransferIfDifferent(next);activeUid=next;
   try{stopRandom();}catch{}
   try{clearNow();}catch{}
   try{clearCastLock();}catch{}
   if(compassListening){compassListening=false;try{window.removeEventListener('deviceorientation',onOrientation,true);}catch{}}
   result=null;used='';error='';lockedTime=null;selectedRecord=null;expanded=null;
-  resultTopic='';resultScene={};resultGemThread=null;resultTab='pattern';resultRailLeft=0;
+  resultTopic='';resultScene={};resultGemThread=null;resultRecordId=null;resultTab='pattern';resultRailLeft=0;
   topic='';sceneCategory='';sceneOption='';sceneDescription='';
   manual=['','',''];randomValues=[];
   thing='';direction='';confirmedObject=null;clarify=false;objectCategory='';customObject=false;
@@ -129,27 +129,51 @@ window.GoldyMeihuaUI=(function mountMeihua(){
   return window.GoldyMeihuaCombined.render(q,chosen,scene,lang).replace('</section>',fortune+'</section>');
  }
  function activeCast(){
-  if(currentUid()!==activeUid)return null;if(view==='result'&&result)return {q:result,chosen:resultTopic,scene:resultScene||{}};
+  if(currentUid()!==activeUid)return null;if(view==='result'&&result)return {q:result,chosen:resultTopic,scene:resultScene||{},recordId:resultRecordId};
   const rec=view==='history'&&selectedRecord!==null&&records[selectedRecord];
-  if(rec)return {q:E.cast(rec.values,rec.algorithm||'numeric-v1'),chosen:rec.topic,scene:rec.scene||{}};
+  if(rec)return {q:E.cast(rec.values,rec.algorithm||'numeric-v1'),chosen:rec.topic,scene:rec.scene||{},recordId:rec.id};
  }
  const links=new Map();
  let pending=null,sequence=0;
+ const transferKey='goldy.destiny.meihua.pending-transfer.v1';
+ const ownerStore=uid=>uid?localStorage:sessionStorage;
+ const linkKey=(uid,thread)=>'goldy.destiny.meihua.thread-link.v1:'+encodeURIComponent(uid||'guest')+':'+encodeURIComponent(thread);
+ function transferRef(){try{return JSON.parse(sessionStorage.getItem(transferKey)||'null')}catch{return null}}
+ function clearTransfer(){pending=null;try{sessionStorage.removeItem(transferKey)}catch{}}
+ function clearTransferIfDifferent(uid){const ref=transferRef();if(ref&&ref.uid!==uid)clearTransfer()}
+ function fromRecord(id){const rec=records.find(r=>r.id===id);return rec?{q:E.cast(rec.values,rec.algorithm||'numeric-v1'),chosen:safeTopic(rec.topic),scene:rec.scene||{},recordId:rec.id}:null}
+ function rememberTransfer(){try{if(pending?.recordId)sessionStorage.setItem(transferKey,JSON.stringify({uid:activeUid,id:pending.recordId,thread:pending.thread||null}))}catch{}}
+ function restoreTransfer(){if(!pending&&window.GoldyAccount?.diagnostics?.().ready===true){const ref=transferRef();if(ref?.uid===activeUid){const data=fromRecord(ref.id);if(data)pending={...data,thread:ref.thread||null};else clearTransfer()}else if(ref)clearTransfer()}return pending}
+ function hasTransfer(){return !!restoreTransfer()}
+ function beginTransfer(data){if(!data?.recordId)return false;pending={...data,thread:null};rememberTransfer();return true}
  function bindCast(thread,data){
-   links.set(thread,{...data,key:++sequence});
+   links.set(thread,{...data,key:data.recordId||++sequence});
    if(links.size>100)links.delete(links.keys().next().value);
+   if(data.recordId)try{ownerStore(activeUid).setItem(linkKey(activeUid,thread),data.recordId)}catch{}
  }
  function receive(uid,thread){
-   if(!pending||!thread||uid!==activeUid||uid!==currentUid())return null;
-   bindCast(thread,pending);pending=null;
-   return reading('','',false,thread)?.local;
+   if(!thread||uid!==activeUid||uid!==currentUid()||!restoreTransfer())return null;
+   if(pending.thread&&pending.thread!==thread)return null;
+   pending.thread=thread;rememberTransfer();
+   const {q,chosen,scene,recordId}=pending,r=reading('','',false,null,pending);
+   if(!r)return null;
+   const summary=window.GoldyMeihuaCombined.analyze(q,chosen,scene,lang).summary.join(' ');
+   const text=window.GoldyMeihuaShare.build(q,topicName(chosen),lang,scene,summary)+'\n\n'+(r.unclear?r.ask:t('Gem 本地解读','Gem local reading')+'\n'+r.local+'\n\n'+t('本次卦例已带入，可以直接继续提问。','This cast is now available. Continue with your question.'));
+   return {id:recordId,text};
  }
- function reading(question='',prior='',general=false,gemThread=null){
+ function acknowledge(uid,thread,id){
+   if(uid!==activeUid||uid!==currentUid()||!pending||pending.recordId!==id||pending.thread!==thread)return false;
+   bindCast(thread,pending);clearTransfer();return true;
+ }
+ function reading(question='',prior='',general=false,gemThread=null,source=null){
   if(activeUid!==currentUid())return null;
-  let data=gemThread?links.get(gemThread):activeCast();
+  let data=source||(gemThread?links.get(gemThread):activeCast());
   if(gemThread&&!data){
-   const rec=records.find(r=>r.gemThreadId===gemThread);
-   if(rec){bindCast(gemThread,{q:E.cast(rec.values,rec.algorithm),chosen:safeTopic(rec.topic),scene:rec.scene||{}});data=links.get(gemThread)}
+   let ref=null;try{ref=ownerStore(activeUid).getItem(linkKey(activeUid,gemThread))}catch{}
+   const saved=fromRecord(ref);
+   if(saved){bindCast(gemThread,saved);data=links.get(gemThread)}
+   else {const rec=records.find(r=>r.gemThreadId===gemThread);
+    if(rec){bindCast(gemThread,{q:E.cast(rec.values,rec.algorithm||'numeric-v1'),chosen:safeTopic(rec.topic),scene:rec.scene||{},recordId:rec.id});data=links.get(gemThread)}}
   }
   if(!data)return null;
   const {q,chosen,scene}=data, detail={...scene,description:[scene.description,prior,question].filter(Boolean).join('\n')};
@@ -257,7 +281,7 @@ window.GoldyMeihuaUI=(function mountMeihua(){
  const validLocal=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(s);
  function localStamp(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());}
  function displayStamp(x,field){const local=x[field+'Local'];if(validLocal(local))return local;const d=new Date(x[field]);return Number.isFinite(+d)?localStamp(d):'—';}
- function saveRecord(q,created,gemThread=null){const uid=currentUid(),actualMethod=family==='object'?'object':method;const rec={id:crypto.randomUUID(),ownerUid:uid||null,at:created.toISOString(),atLocal:localStamp(created),method:actualMethod,...(gemThread?{gemThreadId:gemThread}:{}),...(actualMethod==='object'?{objectText:thing.trim(),direction,objectTrigram:q.u}:{}),topic:safeTopic(resultTopic),scene:{category:sceneCategory,option:sceneOption,description:sceneDescription},values:[...q.values],lockedAt:['time','calendar'].includes(actualMethod)?lockedTime.toISOString():null,lockedAtLocal:['time','calendar'].includes(actualMethod)?localStamp(lockedTime):null,algorithm:q.algorithm,result:q};records=[rec,...records];pendingRecords=[rec,...pendingRecords];try{const existing=readStore(uid),ids=new Set(pendingRecords.map(r=>r.id)),merged=[...pendingRecords,...existing.filter(r=>!r||!ids.has(r.id))];writeStore(uid,merged);pendingRecords=[];records=merged.filter(validRecord);historyStatus=records.length===merged.length?'':'read-error';}catch{historyStatus='save-error';}}
+ function saveRecord(q,created,gemThread=null){clearTransfer();const uid=currentUid(),actualMethod=family==='object'?'object':method;const rec={id:crypto.randomUUID(),ownerUid:uid||null,at:created.toISOString(),atLocal:localStamp(created),method:actualMethod,...(gemThread?{gemThreadId:gemThread}:{}),...(actualMethod==='object'?{objectText:thing.trim(),direction,objectTrigram:q.u}:{}),topic:safeTopic(resultTopic),scene:{category:sceneCategory,option:sceneOption,description:sceneDescription},values:[...q.values],lockedAt:['time','calendar'].includes(actualMethod)?lockedTime.toISOString():null,lockedAtLocal:['time','calendar'].includes(actualMethod)?localStamp(lockedTime):null,algorithm:q.algorithm,result:q};resultRecordId=rec.id;records=[rec,...records];pendingRecords=[rec,...pendingRecords];try{const existing=readStore(uid),ids=new Set(pendingRecords.map(r=>r.id)),merged=[...pendingRecords,...existing.filter(r=>!r||!ids.has(r.id))];writeStore(uid,merged);pendingRecords=[];records=merged.filter(validRecord);historyStatus=records.length===merged.length?'':'read-error';}catch{historyStatus='save-error';}}
  function castFromGem(values,question,uid,thread){
   if(currentUid()!==uid||activeUid!==uid||typeof thread!=='string'||!thread||thread.length>200)return null;
   const q=E.cast(values,'numeric-v1'),description=typeof question==='string'?question.trim().slice(0,4000):'';
@@ -310,7 +334,7 @@ window.GoldyMeihuaUI=(function mountMeihua(){
  root.addEventListener('change',e=>{if(!['mh-clock','mh-date'].includes(e.target.id))return;const d=new Date(lockedTime||new Date());if(e.target.id==='mh-clock'&&/^\d{2}:\d{2}$/.test(e.target.value)){const [h,m]=e.target.value.split(':').map(Number);d.setHours(h,m,0,0);}else if(e.target.id==='mh-date'&&/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){const [y,m,day]=e.target.value.split('-').map(Number);d.setFullYear(y,m-1,day);}else return;lockedTime=d;clearNow();clearCastLock();updatePreview();});
  root.addEventListener('input',e=>{if(e.target.id==='mh-scene-description'){clearCastLock();sceneDescription=e.target.value;return;}if(e.target.id==='mh-object'){clearCastLock();thing=e.target.value;customObject=true;objectCategory=objectCategory||objectCategoryFor(thing);confirmedObject=null;clarify=false;root.querySelector('.mh-object-clarify')?.remove();const alert=root.querySelector('.error');if(alert)alert.textContent='';updatePreview();return;}if(e.target.hasAttribute('data-mh-input')){clearCastLock();e.target.value=e.target.value.replace(/\D/g,'').slice(0,9);manual[Number(e.target.dataset.mhInput)]=e.target.value;updatePreview();}});
  root.addEventListener('click',e=>{if(view==='result'&&e.target.closest('.mh-result button,.mh-result summary,.mh-result a'))castLocked=false;},true);
- root.addEventListener('click',e=>{const el=e.target.closest('[data-mh]');if(!el)return;const [k,v]=el.dataset.mh.split(':');if(view==='result'&&!(k==='view'&&v==='cast'))castLocked=false;if(view==='cast'&&['family','method','count','now','random-start','random-stop','topic','scene-category','scene-option','direction','object-category','object-item','object-confirm'].includes(k))castLocked=false;if(k==='settings'){settings();return;}if(k==='claim-legacy'){claimLegacy();return;}if(k==='catalog'&&['library','stories','rules'].includes(v)){catalogMode=v;libraryLine=0;expanded=null;render();return;}if(k==='random-start'){startRandom();return;}if(k==='random-stop'){stopRandom();render();return;}if(k==='ai-share'){if(activeCast()){pending=activeCast();document.querySelector('[data-destiny-tab="ai"]').click();}else{view='history';render()}return;}error='';if(k==='view'){stopRandom();clearNow();view=v;selectedRecord=null;resultTab='pattern';if(v==='library'){catalogMode='library';libraryTab='pattern';}}else if(k==='library-tab'&&['pattern','text','relation'].includes(v)){libraryTab=v;}else if(k==='result-tab'&&['pattern','combined','body','line','hex','principle','story'].includes(v)){if(view==='result'||(view==='history'&&selectedRecord!==null)){resultRailLeft=root.querySelector('.mh-result-scroll')?.scrollLeft||0;resultTab=v;render();window.scrollTo?.(0,0);}return;}else if(k==='record'){selectedRecord=Number(v);view='history';resultTab='combined';resultRailLeft=0;}else if(k==='history-back'){selectedRecord=null;resultTab='pattern';window.scrollTo?.(0,0);}else if(k==='topic'&&topics.includes(v)){topic=topic===v?'':v;}else if(k==='scene-category'&&Object.hasOwn(sceneGroups,v)){sceneCategory=v;sceneOption='';}else if(k==='scene-option'){sceneOption=v;}else if(k==='family'&&['numeric','object'].includes(v)){stopRandom();clearNow();family=v;result=null;}else if(k==='direction'&&Object.hasOwn(E.directions,v)){direction=v;}else if(k==='compass'){startCompass();return;}else if(k==='object-category'&&Object.hasOwn(objectGroups,v)){objectCategory=v;thing='';customObject=false;confirmedObject=null;clarify=false;}else if(k==='object-item'){if(v==='其他'){thing='';customObject=true;}else{thing=v;customObject=false;objectCategory=objectCategory||objectCategoryFor(v);confirmedObject=null;clarify=false;}}else if(k==='object-confirm'&&E.objects.some(x=>x[0]===Number(v))){confirmedObject=Number(v);clarify=false;}else if(k==='method'){stopRandom();clearNow();method=v;result=null;}else if(k==='count'){stopRandom();count=Number(v);randomValues=[];result=null;}else if(k==='now'){lockNow();}else if(k==='hex'){libraryLine=0;expanded=expanded===Number(v)?null:Number(v);libraryTab='pattern';}else if(k==='read-result'){libraryLine=activeCast()?.q.moving||0;catalogMode='library';view='library';expanded=Number(v);libraryTab='pattern';render();root.querySelector('.mh-article')?.scrollIntoView({block:'start'});return;}else if(k==='cast'){try{const created=new Date();let ns,rule=algorithm;if(family==='object'){if(!thing.trim()||!direction){error=t('请填写看到的事物并选择方向。','Enter the object and select its direction.');render();return;}const upper=confirmedObject||E.resolveObject(thing);if(!upper){clarify=true;render();return;}ns=E.objectNumbers(upper,direction,created);rule='object-v1';used=methodName('object')+' · '+objectLabel(thing.trim(),direction);}else if(['time','calendar'].includes(method)){if(!lockedTime)lockedTime=created;const x=timeRule();ns=x.ns;used=(method==='calendar'?dateValue(x.d)+' ':'')+pad(x.d.getHours())+':'+pad(x.d.getMinutes());if(method==='calendar')rule='calendar-v1';}else if(method==='random'){if(rolling){stopRandom();ns=[...randomValues];used=t('随机数字','Random numbers');}else if(randomValues.length!==count){startRandom();return;}else{ns=[...randomValues];used=t('随机数字','Random numbers');}}else{if(manual.slice(0,count).some(v=>!v||!/^\d{1,9}$/.test(v)))throw Error('invalid');ns=manual.slice(0,count).map(Number);used=t('手动输入','Manual entry');}result=E.cast(ns,rule);resultGemThread=null;resultStamp++;resultTab='combined';resultRailLeft=0;resultTopic=safeTopic(topic);saveRecord(result,created);resultScene={category:sceneCategory,option:sceneOption,description:sceneDescription};castLocked=true;clearNow();view='result';window.scrollTo?.(0,0);}catch{error=t('请输入有效数字或日期时间。','Enter valid numbers or date/time.');}}render();});
+ root.addEventListener('click',e=>{const el=e.target.closest('[data-mh]');if(!el)return;const [k,v]=el.dataset.mh.split(':');if(view==='result'&&!(k==='view'&&v==='cast'))castLocked=false;if(view==='cast'&&['family','method','count','now','random-start','random-stop','topic','scene-category','scene-option','direction','object-category','object-item','object-confirm'].includes(k))castLocked=false;if(k==='settings'){settings();return;}if(k==='claim-legacy'){claimLegacy();return;}if(k==='catalog'&&['library','stories','rules'].includes(v)){catalogMode=v;libraryLine=0;expanded=null;render();return;}if(k==='random-start'){startRandom();return;}if(k==='random-stop'){stopRandom();render();return;}if(k==='ai-share'){if(beginTransfer(activeCast())){document.querySelector('[data-destiny-tab="ai"]').click();}else{view='history';render()}return;}error='';if(k==='view'){stopRandom();clearNow();view=v;selectedRecord=null;resultTab='pattern';if(v==='library'){catalogMode='library';libraryTab='pattern';}}else if(k==='library-tab'&&['pattern','text','relation'].includes(v)){libraryTab=v;}else if(k==='result-tab'&&['pattern','combined','body','line','hex','principle','story'].includes(v)){if(view==='result'||(view==='history'&&selectedRecord!==null)){resultRailLeft=root.querySelector('.mh-result-scroll')?.scrollLeft||0;resultTab=v;render();window.scrollTo?.(0,0);}return;}else if(k==='record'){selectedRecord=Number(v);view='history';resultTab='combined';resultRailLeft=0;}else if(k==='history-back'){selectedRecord=null;resultTab='pattern';window.scrollTo?.(0,0);}else if(k==='topic'&&topics.includes(v)){topic=topic===v?'':v;}else if(k==='scene-category'&&Object.hasOwn(sceneGroups,v)){sceneCategory=v;sceneOption='';}else if(k==='scene-option'){sceneOption=v;}else if(k==='family'&&['numeric','object'].includes(v)){stopRandom();clearNow();family=v;result=null;}else if(k==='direction'&&Object.hasOwn(E.directions,v)){direction=v;}else if(k==='compass'){startCompass();return;}else if(k==='object-category'&&Object.hasOwn(objectGroups,v)){objectCategory=v;thing='';customObject=false;confirmedObject=null;clarify=false;}else if(k==='object-item'){if(v==='其他'){thing='';customObject=true;}else{thing=v;customObject=false;objectCategory=objectCategory||objectCategoryFor(v);confirmedObject=null;clarify=false;}}else if(k==='object-confirm'&&E.objects.some(x=>x[0]===Number(v))){confirmedObject=Number(v);clarify=false;}else if(k==='method'){stopRandom();clearNow();method=v;result=null;}else if(k==='count'){stopRandom();count=Number(v);randomValues=[];result=null;}else if(k==='now'){lockNow();}else if(k==='hex'){libraryLine=0;expanded=expanded===Number(v)?null:Number(v);libraryTab='pattern';}else if(k==='read-result'){libraryLine=activeCast()?.q.moving||0;catalogMode='library';view='library';expanded=Number(v);libraryTab='pattern';render();root.querySelector('.mh-article')?.scrollIntoView({block:'start'});return;}else if(k==='cast'){try{const created=new Date();let ns,rule=algorithm;if(family==='object'){if(!thing.trim()||!direction){error=t('请填写看到的事物并选择方向。','Enter the object and select its direction.');render();return;}const upper=confirmedObject||E.resolveObject(thing);if(!upper){clarify=true;render();return;}ns=E.objectNumbers(upper,direction,created);rule='object-v1';used=methodName('object')+' · '+objectLabel(thing.trim(),direction);}else if(['time','calendar'].includes(method)){if(!lockedTime)lockedTime=created;const x=timeRule();ns=x.ns;used=(method==='calendar'?dateValue(x.d)+' ':'')+pad(x.d.getHours())+':'+pad(x.d.getMinutes());if(method==='calendar')rule='calendar-v1';}else if(method==='random'){if(rolling){stopRandom();ns=[...randomValues];used=t('随机数字','Random numbers');}else if(randomValues.length!==count){startRandom();return;}else{ns=[...randomValues];used=t('随机数字','Random numbers');}}else{if(manual.slice(0,count).some(v=>!v||!/^\d{1,9}$/.test(v)))throw Error('invalid');ns=manual.slice(0,count).map(Number);used=t('手动输入','Manual entry');}result=E.cast(ns,rule);resultGemThread=null;resultStamp++;resultTab='combined';resultRailLeft=0;resultTopic=safeTopic(topic);saveRecord(result,created);resultScene={category:sceneCategory,option:sceneOption,description:sceneDescription};castLocked=true;clearNow();view='result';window.scrollTo?.(0,0);}catch{error=t('请输入有效数字或日期时间。','Enter valid numbers or date/time.');}}render();});
  let clockTimer=null,active=false;
  function syncClock(){if(!nowSelected()&&nowUntil)clearNow();if(!active||document.hidden||root.hidden||lockedTime)return;const x=document.getElementById('mh-clock'),d=document.getElementById('mh-date');if(x&&document.activeElement!==x&&document.activeElement!==d){const n=new Date(),value=pad(n.getHours())+':'+pad(n.getMinutes());if(x.value!==value)x.value=value;if(d&&d.value!==dateValue(n))d.value=dateValue(n);updatePreview();}}
  function syncTimers(){clearInterval(clockTimer);clockTimer=null;if(active&&!document.hidden){syncClock();clockTimer=setInterval(syncClock,1000);}else if(rolling){stopRandom();if(active)render();}}
@@ -318,6 +342,6 @@ window.GoldyMeihuaUI=(function mountMeihua(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearNow();clearCastLock();}syncTimers();});
  window.addEventListener('pagehide',()=>{clearNow();clearCastLock();clearInterval(clockTimer);clockTimer=null;if(rolling)stopRandom();});
  window.addEventListener('pageshow',()=>{syncTimers();if(active)render();});
- return {render,setActive,reading,receive,castFromGem,castName(){const q=activeCast()?.q;return q?hName(q.original)+' · '+q.line:''},exportRecords(){if(activeUid!==currentUid())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(records)],{type:'application/json'}));a.download='Goldy-Destiny.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)},openRecords(){view="history";selectedRecord=null;render()},settings,setLanguage(v){lang=v;render();}};
+ return {render,setActive,reading,receive,acknowledge,hasTransfer,castFromGem,castName(){const q=activeCast()?.q;return q?hName(q.original)+' · '+q.line:''},exportRecords(){if(activeUid!==currentUid())return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(records)],{type:'application/json'}));a.download='Goldy-Destiny.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)},openRecords(){view="history";selectedRecord=null;render()},settings,setLanguage(v){lang=v;render();}};
 })();
 

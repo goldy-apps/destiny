@@ -26,8 +26,9 @@ function receive(){
  if(!session||session.cancel.signal.aborted||!ready()||uid()!==session.account)return;
  const thread=window.GoldyGem.readingThread();
  if(!thread)return;
- const msg=parent.GoldyDestinyCenter?.receive?.(window,session.account,thread);
- if(msg){memory.delete(thread);window.GoldyGem.localImportReply(msg)}
+ const center=parent.GoldyDestinyCenter;if(typeof center?.acknowledge!=='function')return;
+ const msg=center.receive?.(window,session.account,thread,2);
+ if(msg?.id&&window.GoldyGem.localImportReply(msg.text,msg.id,thread)){if(parent.GoldyDestinyCenter?.acknowledge?.(window,session.account,thread,msg.id))memory.delete(thread)}
 }
 async function send(req){
  const ctx=session;guard(ctx);
@@ -87,7 +88,7 @@ async function send(req){
  }catch(e){guard(ctx);if(req.signal?.aborted)throw e;return {ok:false,text:bilingual('Gemini’s response was not confirmed. No automatic switch to Gem or another model was made.','Gemini 请求未得到确认；没有切换到 Gem 或调用其他模型。')}}
  finally{busy=false}
 }
-function sync(){if(bfcacheRestore)return;if(!ready()){shell.dataset.cast='';if(session&&!session.cancel.signal.aborted){session.cancel.abort();window.GoldyGem.unbindProvider()}shell.dataset.destinyAccount='restoring';return}const account=uid(),owner=account?'uid:'+account:guest,sameOwner=session?.owner===owner;if(sameOwner&&!session.cancel.signal.aborted)return;if(session){session.cancel.abort();window.GoldyGem.unbindProvider()}if(!sameOwner){mode='autonomous';memory.clear();shell.dataset.cast=''}session={account,owner,version:++version,cancel:new AbortController()};shell.dataset.destinyAccount=account?'signed-in':'guest';window.GoldyGem.bindProvider({send},{uid:owner,version},['text']);receive()}
+function sync(){if(bfcacheRestore)return;if(!ready()){shell.dataset.cast='';if(session&&!session.cancel.signal.aborted){session.cancel.abort();window.GoldyGem.unbindProvider()}shell.dataset.destinyAccount='restoring';return}const account=uid(),owner=account?'uid:'+account:guest,sameOwner=session?.owner===owner;if(sameOwner&&!session.cancel.signal.aborted){receive();return;}if(session){session.cancel.abort();window.GoldyGem.unbindProvider()}if(!sameOwner){mode='autonomous';memory.clear();shell.dataset.cast=''}session={account,owner,version:++version,cancel:new AbortController()};shell.dataset.destinyAccount=account?'signed-in':'guest';window.GoldyGem.bindProvider({send},{uid:owner,version},['text']);receive()}
 function clearSettings(){settingDestroy?.();settingDestroy=null;window.GoldyAccount?.clear?.();body.replaceChildren()}
 function layoutDiagnostic(){
  const d=document.documentElement, v=window.visualViewport, nav=parent.document.getElementById('destiny-nav');
@@ -136,7 +137,7 @@ function renderSettings(kind='overview'){
  body.append(btn(t('我的','Me'),()=>navigate('me')));
  const details=node('details','eg-layout-diagnostic'),summary=node('summary','',t('全屏诊断','Fullscreen diagnostic')),pre=node('pre');
  pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.45;';
- details.append(summary,pre);details.addEventListener('toggle',()=>{if(details.open)pre.textContent=layoutDiagnostic()});body.append(details,node('footer','','Goldy AI Destiny · v20261227-1634'));
+ details.append(summary,pre);details.addEventListener('toggle',()=>{if(details.open)pre.textContent=layoutDiagnostic()});body.append(details,node('footer','','Goldy AI Destiny · v20261227-2126'));
 
 }
 function setLanguage(value){if(!['zh','en'].includes(value)||!write(KEY,value))return false;write(KEY+'.explicit-choice','1');window.DestinyI18n?.set(value,true);window.GoldyGem.setLanguage(value);document.documentElement.lang=value==='en'?'en':'zh-CN';window.DestinyI18n?.sync();return true}
