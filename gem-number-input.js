@@ -45,6 +45,21 @@ const token=/^(?:\d+|[零〇一二两三四五六七八九十百千万亿]+)/u;
 const separator=/^(?:[\s,，、;；]+|和|与|及|and\b)/iu;
 const questionCue=/^(?:(?:我(?:想|要)|想|请|请你|帮我|麻烦你)?(?:问|看看|看一下|测|解读|分析|了解)|问题|具体情景|what\b|who\b|why\b|how\b|will\b|is\b|can\b|about\b|question\b)/iu;
 function parse(input){
+ const s=String(input??'').normalize('NFKC').trim();
+ if(/别起卦|不用起卦|不要.*起卦|不重新|别重起|沿用原卦|不再起卦/.test(s))return {kind:'none'};
+ if(/^\d{4}[ ,、]+\d{1,2}[ ,、]+\d{1,2}$/.test(s))return {kind:'clarify'};
+ const m=/([0-9零〇一二两三四五六七八九十百千万亿]{1,16}(?:(?:\s*[、,和与及]\s*|\s+)[0-9零〇一二两三四五六七八九十百千万亿]{1,16}){1,2})\s*(?:来测|测一下|起卦|来起卦|帮我测|算一下|来算|测一测)[。!?,\s]*(.*)$/u.exec(s);
+ if(m){
+   const head=s.slice(0,m.index).trim();
+   if(/[\d年月日岁:.+\/-]$/.test(head)||/(?:不要用?|别用?|不用|不是用|不想用)$/.test(head))return {kind:'none'};
+   if(/[0-9零一二三四五六七八九十][,、和与及 ]+$/.test(head))return {kind:'clarify'};
+   const r=basic(m[1]);
+   if(r.kind==='cast')r.question=[head.replace(/(?:请)?(?:帮我|给我)?(?:报数|用|以)?$/,'').replace(/[,。\s]+$/,''),m[2]].filter(Boolean).join(' ');
+   return r;
+ }
+ return basic(s);
+}
+function basic(input){
  let s=String(input??'').normalize('NFKC').trim();if(!s)return {kind:'none'};
  const prefix=cue.exec(s),explicit=!!prefix;
  if(prefix)s=s.slice(prefix[0].length).replace(/^[\s:：,，、。]+/u,'');

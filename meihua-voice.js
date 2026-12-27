@@ -165,8 +165,8 @@
   });
  }
 
- // Extend only the actual Destiny gear settings. Keep the shared theme modal's
- // owner and lifecycle. Preview is always explicitly clicked, never warmed.
+ // Render only in the actual Destiny My > Settings inline host.
+ // Preview is always explicitly clicked; shell owns mount/unmount.
  const samples={zh:'你好，欢迎使用金耀智能。',en:'Hello, welcome to Goldy AI.'};
  function preview(btn,l,statusEl){
   if(previewButton===btn){if(previewPlayer?.state==='paused'){void previewPlayer.resume();return}stopPreview();return}
@@ -177,9 +177,9 @@
   previewPlayer=current;previewButton=btn;current.unlock();btn.textContent=t('停止试听','Stop preview');btn.setAttribute('aria-pressed','true');
   void current.start([{text:samples[l],locale}],{privacy:'public',rate:speed(),title:t('Goldy AI命理','Goldy AI Destiny')}).catch(e=>{if(previewPlayer===current){statusEl.textContent=formatVoiceError(e);stopPreview()}});
  }
- function mountVoiceSettings(){
-  if(previewButton&&!previewButton.isConnected)stopPreview();const panel=document.getElementById('goldy-coachmark');if(!panel||panel.hidden||panel.dataset.mktVisual!=='settings'){if(previewPlayer)stopPreview();return}
-  const host=panel.querySelector('#mkt-custom-body');if(!host||host.querySelector('#destiny-voice-settings'))return;
+ window.GoldyDestinyTone=Object.freeze({stop:stopPreview,mount(host){
+  if(previewButton&&!previewButton.isConnected)stopPreview();
+  if(!host?.isConnected||!host.closest('#destinyAngelContent')||host.querySelector('#destiny-voice-settings'))return false;
   const section=document.createElement('section');section.id='destiny-voice-settings';section.className='mkt-custom destiny-voice-settings';
   const heading=document.createElement('h3');heading.textContent=t('朗读音色','Reading voice');
   const select=document.createElement('select');select.id='destiny-reading-voice';select.setAttribute('aria-label',heading.textContent);
@@ -189,15 +189,12 @@
   const buttons=document.createElement('div');buttons.className='destiny-voice-previews';const statusEl=document.createElement('p');statusEl.className='destiny-voice-note';statusEl.setAttribute('role','status');
   for(const [l,z,e] of [['zh','试听中文','Preview Chinese'],['en','试听英文','Preview English']]){const btn=document.createElement('button');btn.type='button';btn.textContent=t(z,e);btn.setAttribute('aria-pressed','false');btn.addEventListener('click',()=>preview(btn,l,statusEl));buttons.append(btn)}
   select.addEventListener('change',()=>{if(!setVoice(select.value)){select.value=selectedVoice();statusEl.textContent=t('音色设置未保存，请重试。','Voice selection not saved. Retry.')}else statusEl.textContent=''});
-  section.append(heading,select,note,buttons,statusEl);const theme=host.querySelector('.mkt-theme-section');if(theme)theme.after(section);else host.prepend(section);
- }
- let settingsObserver=null;
- function observeSettings(){const panel=document.getElementById('goldy-coachmark');if(!panel||settingsObserver)return;settingsObserver=new MutationObserver(mountVoiceSettings);settingsObserver.observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['data-mkt-visual','hidden']});mountVoiceSettings()}
- document.addEventListener('goldy:chrome-ready',observeSettings,{once:true});observeSettings();
+  section.append(heading,select,note,buttons,statusEl);host.append(section);return true;
+ }});
  window.addEventListener('storage',e=>{if(e.key!==voiceKey)return;stop();stopPreview();const select=document.getElementById('destiny-reading-voice');if(select)select.value=selectedVoice()});
  let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;enhance()})};
  const observer=new MutationObserver(schedule);observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
- window.addEventListener('pagehide',stop);
+ window.addEventListener('pagehide',()=>{stopPreview();stop()});
  window.addEventListener('wm-companions-change',stop);
  window.addEventListener('goldy:account-state',()=>{const uid=window.GoldyAccount?.state?.()?.uid||null;if(uid!==lastUid||!window.GoldyAccount?.state?.()?.emailVerified&&active?.privacy==='private'){stop();lastUid=uid;}window.GoldyPrivateVoice?.clear?.(uid);});
  window.addEventListener('storage',e=>{if(e.key===storageKey&&player?.audio&&!player.audio.paused)player.audio.playbackRate=speed()});

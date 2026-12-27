@@ -373,6 +373,7 @@ window.addEventListener('goldy:gem-recording-start',stopSpeech);
 window.GoldyGem=Object.freeze({
   version:2,
   notify,ask,
+  readingThread(){return session&&!controller&&!switching&&!preparingSend&&!storeInvalid&&!window.GoldyGemInput?.isBusy?.()?conversationId:null},
   localImportReply(message){if(session&&!controller&&!storeInvalid)append(String(message),'',false,{engineMode:'autonomous'});},
   canStartVoice:()=>!!session&&!!provider&&verifiedCaps.has('text')&&!storeInvalid&&!controller&&!switching&&!preparingSend,
   reminder(message){const speak=append(message);maybeAutoSpeak(speak)},
