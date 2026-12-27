@@ -7,12 +7,13 @@
  const storageKey='goldy-global-learning-settings-v1';
  const voiceKey='goldy.audio.multilingual.voice.v1:destiny';
  const multilingualVoices=[['zh-CN-XiaoxiaoMultilingualNeural','晓晓','Xiaoxiao'],['zh-CN-XiaoyouMultilingualNeural','晓悠','Xiaoyou'],['zh-CN-YunyiMultilingualNeural','云逸','Yunyi'],['zh-CN-YunfanMultilingualNeural','云帆','Yunfan']];
- const validVoice=v=>multilingualVoices.some(x=>x[0]===v);
+ const legacyVoices=[['zh-CN-XiaoxiaoNeural','晓晓 · 原普通话','Xiaoxiao · Mandarin'],['zh-CN-YunxiNeural','云希 · 原普通话','Yunxi · Mandarin'],['en-GB-SoniaNeural','Sonia · 原英式英语','Sonia · British English'],['en-GB-RyanNeural','Ryan · 原英式英语','Ryan · British English']];
+ const validVoice=v=>multilingualVoices.some(x=>x[0]===v)||legacyVoices.some(x=>x[0]===v);
  function selectedVoice(){try{const v=localStorage.getItem(voiceKey);return validVoice(v)?v:''}catch{return ''}}
  function chosenLocale(l){return window.WMMicrosoftVoice?.effectiveLocale?.(l)||l}
  let previewPlayer=null,previewButton=null;
  function stopPreview(){const old=previewPlayer,btn=previewButton;previewPlayer=null;previewButton=null;if(btn){btn.textContent=btn.dataset.previewLabel||btn.textContent;btn.setAttribute('aria-pressed','false')}if(old?.destroy)old.destroy();else old?.stop()}
- function setVoice(v){if(v!==''&&!validVoice(v))return false;try{if(!window.WMMicrosoftVoice?.setMultilingualVoice)return false;window.WMMicrosoftVoice.setMultilingualVoice(v);if(selectedVoice()!==v)return false}catch{return false}stop();stopPreview();return true}
+ function setVoice(v){if(v!==''&&!validVoice(v))return false;try{if(!window.WMMicrosoftVoice?.setVoiceSelection)return false;window.WMMicrosoftVoice.setVoiceSelection(v);if(selectedVoice()!==v)return false}catch{return false}stop();stopPreview();return true}
 
  const paths={
   ready:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/>',
@@ -182,9 +183,9 @@
   const section=document.createElement('section');section.id='destiny-voice-settings';section.className='mkt-custom destiny-voice-settings';
   const heading=document.createElement('h3');heading.textContent=t('朗读音色','Reading voice');
   const select=document.createElement('select');select.id='destiny-reading-voice';select.setAttribute('aria-label',heading.textContent);
-  const choices=[['',t('原有音色（默认）','Existing voice (default)')],...multilingualVoices.map(([id,z,e])=>[id,t(z+' · 中英双语',e+' · bilingual')])];
+  const choices=[['',t('原有音色（默认）','Existing voice (default)')],...multilingualVoices.map(([id,z,e])=>[id,t(z+' · 中英双语',e+' · bilingual')]),...legacyVoices.map(([id,z,e])=>[id,t(z,e)])];
   for(const [id,label] of choices){const opt=document.createElement('option');opt.value=id;opt.textContent=label;select.append(opt)}select.value=selectedVoice();
-  const note=document.createElement('p');note.className='destiny-voice-note';note.textContent=t('选择双语音色后，中英文使用同一声音。只在您点击试听或朗读时播放。','A bilingual voice reads both Chinese and English. Audio plays only when you tap Preview or Read.');
+  const note=document.createElement('p');note.className='destiny-voice-note';note.textContent=t('双语音色使用同一声音；原单语音色只在对应语言使用，另一语言沿用原自动配音。','Bilingual voices use one voice; original single-language voices use the original automatic voice for the other language.');
   const buttons=document.createElement('div');buttons.className='destiny-voice-previews';const statusEl=document.createElement('p');statusEl.className='destiny-voice-note';statusEl.setAttribute('role','status');
   for(const [l,z,e] of [['zh','试听中文','Preview Chinese'],['en','试听英文','Preview English']]){const btn=document.createElement('button');btn.type='button';btn.textContent=t(z,e);btn.setAttribute('aria-pressed','false');btn.addEventListener('click',()=>preview(btn,l,statusEl));buttons.append(btn)}
   select.addEventListener('change',()=>{if(!setVoice(select.value)){select.value=selectedVoice();statusEl.textContent=t('音色设置未保存，请重试。','Voice selection not saved. Retry.')}else statusEl.textContent=''});
