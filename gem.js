@@ -99,7 +99,7 @@ function activeThread(){return threads.find(x=>x.id===conversationId&&!x.deleted
 function recordMsg(text,kind,meta={}){
  if(!session?.uid||kind==='note')return kind==='note';if(storeInvalid)return false;
  threads=mergeJournal(session.uid,threads);const row=activeThread();if(!row)return false;
- const ts=Date.now(),journalId=newId(),message={text,kind:kind==='user'?'user':'assistant',ts,journalId,...(['autonomous','gemini-collab'].includes(meta.engineMode)?{engineMode:meta.engineMode}:{}),...(meta.pendingAction?{pendingAction:meta.pendingAction}:{})};
+ const ts=Date.now(),journalId=meta.handoffId?'handoff:'+row.id+':'+meta.handoffId:newId(),message={text,kind:kind==='user'?'user':'assistant',ts,journalId,...(['autonomous','gemini-collab'].includes(meta.engineMode)?{engineMode:meta.engineMode}:{}),...(meta.pendingAction?{pendingAction:meta.pendingAction}:{}),...(meta.handoffId?{handoffId:meta.handoffId}:{})};
  if(!journalWrite(session.uid,{eventId:journalId,kind:'message',threadId:row.id,title:row.title,created:row.created,ts,message}))return false;
  row.messages.push(message);if(row.messages.length===1&&kind==='user')row.title=text.slice(0,54);row.updated=ts;
  // The immutable per-message entry is durable even if the optional aggregate cache cannot be written.
@@ -374,7 +374,14 @@ window.GoldyGem=Object.freeze({
   version:2,
   notify,ask,
   readingThread(){return session&&!controller&&!switching&&!preparingSend&&!storeInvalid&&!window.GoldyGemInput?.isBusy?.()?conversationId:null},
-  localImportReply(message){if(session&&!controller&&!storeInvalid)append(String(message),'',false,{engineMode:'autonomous'});},
+  localImportReply(message,id,thread){
+    if(!id||typeof id!=='string'||!thread||thread!==conversationId||!session||controller||switching||preparingSend||storeInvalid||window.GoldyGemInput?.isBusy?.())return false;
+    threads=mergeJournal(session.uid,threads);const row=activeThread();if(!row)return false;
+    if(row.messages.some(m=>m.handoffId===id))return true;
+    const text=cleanReply(message),meta={engineMode:'autonomous',handoffId:id};
+    if(!recordMsg(text,'',meta))return false;
+    append(text,'',true,meta);return true;
+  },
   canStartVoice:()=>!!session&&!!provider&&verifiedCaps.has('text')&&!storeInvalid&&!controller&&!switching&&!preparingSend,
   reminder(message){const speak=append(message);maybeAutoSpeak(speak)},
   setVoiceStatus(value){voiceStatus=value||'';update();if(!value&&pendingSpeak&&autoSpeak&&!window.GoldyGemInput?.isBusy?.()){const button=pendingSpeak;pendingSpeak=null;maybeAutoSpeak(button)}},
