@@ -4,7 +4,7 @@
  const sceneIds=['forest-stairs','coast-stairs','city-stairs','forest','coast','city'];const sceneFrame=home.querySelector('iframe'),sceneHost=document.getElementById('destinyScene'),sceneStatus=document.getElementById('destinyHomeStatus');
  const sceneAsset=id=>'/memory/angel-home/assets/v39-scene-'+id+'.webp';
  let scene='forest-stairs',frameReady=false,lastHeight=0,lastCrop=0,sceneModal=false,frameFailed=false,loadTimer;
- function updateScene(id){if(!sceneIds.includes(id))return;scene=id;document.body.style.setProperty('--destiny-home-scene',`url('${sceneAsset(scene)}')`);}
+ function updateScene(id){if(!sceneIds.includes(id))return;scene=id;document.documentElement.style.setProperty('--destiny-home-scene',`url('${sceneAsset(scene)}')`);}
  try{updateScene(JSON.parse(localStorage.getItem('goldy.destiny.companions.v1')||'{}').scene||scene)}catch{updateScene(scene)}
  function applySceneHeight(){if(!lastHeight)return;sceneHost.style.setProperty('--scene-frame-height',lastHeight+'px');sceneHost.style.setProperty('--scene-height',(sceneModal?lastHeight:lastCrop||lastHeight)+'px')}
  function sendHome(){if(!frameReady)return;const w=sceneFrame.contentWindow;if(!w)return;w.postMessage({type:'goldy-shared-home-language',lang},location.origin);w.postMessage({type:'goldy-shared-home-theme',theme:document.body.dataset.goldyActiveTheme||'purple'},location.origin);w.postMessage({type:'goldy-shared-home-request'},location.origin)}
@@ -22,7 +22,7 @@
  const tabs=[['ai','Gem','Gem','M12 3c-3 0-6 7-6 11a6 6 0 0 0 12 0c0-4-3-11-6-11ZM6 12C3 11 2 8 1 6c2 2 4 2 6 3M18 12c3-1 4-4 5-6-2 2-4 2-6 3M2 11c1 3 2 4 4 5m16-5c-1 3-2 4-4 5M12 9l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z'],['meihua','梅花易数','Meihua','M4 5h16M4 9h6m4 0h6M4 13h16M4 17h6m4 0h6M4 21h16'],['bazi','八字','Ba Zi','M4 4h16v16H4zM12 4v16M4 12h16'],['ziwei','紫微','Zi Wei','M12 2l2.5 7.5H22l-6 4.5 2.5 7.5-6.5-4.5-6.5 4.5L8 14 2 9.5h7.5z'],['home','我的','Me','M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21v-2a8 8 0 0 1 16 0v2']];
  const t=(z,e)=>lang==='zh'?z:e;
  function drawNav(){nav.innerHTML=tabs.map(([id,z,e,p])=>'<button type="button" data-destiny-tab="'+id+'" '+(tab===id?'aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg><span data-goldy-nav-label>'+t(z,e)+'</span></button>').join('');}
- function render(){if(tab!=='home')window.GoldyDestinyTone?.stop?.();document.body.dataset.destinyTab=tab;home.hidden=tab!=='home';mh.hidden=tab!=='meihua';if(ai)ai.hidden=tab!=='ai';old.hidden=!['bazi','ziwei'].includes(tab);drawNav();
+ function render(){if(tab!=='home')window.GoldyDestinyTone?.stop?.();document.body.dataset.destinyTab=tab;document.documentElement.dataset.destinySurface=tab;home.hidden=tab!=='home';mh.hidden=tab!=='meihua';if(ai)ai.hidden=tab!=='ai';old.hidden=!['bazi','ziwei'].includes(tab);drawNav();
  if(!old.hidden){adapter.setMode(tab);old.hidden=false;}
  window.GoldyMeihuaUI?.setActive?.(!mh.hidden);window.GoldyMeihuaUI?.setLanguage(lang);if(ai){window.GoldyDestinyAI?.setLanguage?.(lang);window.GoldyDestinyAI?.setActive?.(!ai.hidden);}
  document.documentElement.toggleAttribute('data-destiny-gem-active',tab==='ai');if(tab==='ai'){document.body.dataset.goldyPageBg='preserve';showGem();scheduleGemLayout()}else{nav.hidden=false;document.body.removeAttribute('data-destiny-gem-keyboard');}if(tab==='home'){document.body.dataset.goldyPageBg='preserve';center();openScene()}else if(tab!=='ai')delete document.body.dataset.goldyPageBg;
@@ -79,7 +79,7 @@
  window.addEventListener('pagehide',()=>{clearTimeout(gemTransferTimer);gemTransferTimer=null});
  for(const event of ['pageshow','goldy:account-state','goldy:account-settled'])window.addEventListener(event,()=>setTimeout(retryGemTransfer,0));
  document.addEventListener('visibilitychange',retryGemTransfer);
- function showGem(kind){if(!frame){frame=document.createElement('iframe');frame.title='Gem';frame.src='gem.html?v=20261227-2207';ai.replaceChildren(frame)}
+ function showGem(kind){if(!frame){frame=document.createElement('iframe');frame.title='Gem';frame.src='gem.html?v=20261227-2338';ai.replaceChildren(frame)}
   const update=()=>{const w=frame.contentWindow;w.GoldyGem?.setLanguage(lang);const name=window.GoldyMeihuaUI.castName();const gemShell=w.document.querySelector('.gem-shell'),previous=gemShell?.dataset.cast;gemShell?.setAttribute('data-cast',name);const status=w.document.querySelector('[data-work-status]');if(status&&(name||previous))status.textContent=name||t('等待指令','Ready');retryGemTransfer();if(kind)w.GoldyDestinyGemHost?.openSettings(w)};
   if(frame.contentWindow.GoldyGem){update();scheduleGemLayout()}else frame.onload=()=>{update();scheduleGemLayout()};retryGemTransfer()
  }
@@ -136,7 +136,7 @@
   const key=prefButton(t('绑定 / 管理','Manage'),()=>{
    if(!checkOwner())return;
    if(keyHost.childElementCount){++prefEpoch;keyFrame=null;keyHost.replaceChildren();return}
-   const epoch=++prefEpoch,notice=prefNote(t('正在核对账户…','Checking account…')),child=node('iframe','dp-key-frame');child.title=t('Gemini 密钥管理','Gemini key management');child.src='gem.html?v=20261227-2207&inlineSettings=1';child.style.visibility='hidden';keyFrame=child;keyHost.append(notice,child);
+   const epoch=++prefEpoch,notice=prefNote(t('正在核对账户…','Checking account…')),child=node('iframe','dp-key-frame');child.title=t('Gemini 密钥管理','Gemini key management');child.src='gem.html?v=20261227-2338&inlineSettings=1';child.style.visibility='hidden';keyFrame=child;keyHost.append(notice,child);
    const still=()=>epoch===prefEpoch&&keyFrame===child&&child.isConnected&&checkOwner();
    const unavailable=()=>{if(still()){keyFrame=null;child.remove();if(!notice.isConnected)keyHost.prepend(notice);notice.textContent=t('密钥服务或账号暂未确认，请重试。','Key service or account not confirmed. Retry.')}};
    child.onload=async()=>{if(!still())return;try{
@@ -194,13 +194,13 @@
   if(sub==='guide'||sub==='install'){if(!o?.profile?.mountInstall?.(box,()=>mine('settings','theme')))add(sub==='guide'?'查看使用指引':'查看添加到主屏幕指引',sub==='guide'?'Open guide':'Add to Home Screen',()=>o?.openGuide?.());return}
   if(sub==='identity'){const u=window.GoldyAccount?.state?.();const card=node('div','memory-local-account');if(u?.uid){card.append(node('strong','',u.displayName||u.email||'Goldy Account'),node('p','',u.email||''),node('p','',u.emailVerified?t('邮箱已验证','Email verified'):t('邮箱尚未验证','Email not verified')))}else card.append(node('p','',t('尚未登录 Goldy Account','Not signed in to Goldy Account')));box.append(card);add(u?.uid?'管理账户':'登录账户',u?.uid?'Manage account':'Sign in',()=>openPreferences('me'));return}
   if(sub==='share'){const url=new URL('./',location.href).href;msg(url,url);const actions=node('div','memory-binding-actions');box.append(actions);actions.append(button('分享应用','Share app',()=>document.getElementById('goldy-header-share')?.click()),button('复制链接','Copy link',async()=>{try{await navigator.clipboard.writeText(url)}catch{}}));return}
-  if(sub==='about'){msg('金耀AI命理 · '+ '20261227-2207','Goldy AI Destiny · 20261227-2207');msg('梅花易数、八字和紫微命理学习及分析。','Study and explore Meihua, Ba Zi and Zi Wei.');return}
+  if(sub==='about'){msg('金耀AI命理 · '+ '20261227-2338','Goldy AI Destiny · 20261227-2338');msg('梅花易数、八字和紫微命理学习及分析。','Study and explore Meihua, Ba Zi and Zi Wei.');return}
   if(sub==='contact'||sub==='rights'){if(sub==='rights')msg('请尊重他人的版权和隐私，仅使用您有权使用的内容。','Respect copyright and privacy. Use only content you have permission to use.');msg('意见建议及问题反馈','Suggestions and issue feedback');msg('goldyyangapps@gmail.com','goldyyangapps@gmail.com');add('复制联系邮箱','Copy email address',()=>navigator.clipboard?.writeText('goldyyangapps@gmail.com'));return}
   if(sub==='targets'||sub==='migration'){msg('卦例资料保存在本机。官方账户和个人云盘备份尚未接通；不会自动上传命理资料。','Readings stay on this device. Official and personal cloud backups are not connected; your records are not uploaded automatically.');add('导出我的卦例','Export readings',()=>window.GoldyMeihuaUI.exportRecords());return}
   if(sub==='drive'){msg('个人云盘备份尚未接通。现有命理资料保持在本机。','Personal cloud backup is not connected. Your readings remain on this device.');return}
   if(sub==='gem'){add('打开 Gem','Open Gem',()=>navigate('ai'));return}
   if(sub==='local'){msg('Gem 使用已有本机命理规则，不自动切换至 Gemini。','Gem uses your existing on-device destiny rules and never switches to Gemini automatically.');add('打开 Gem','Open Gem',()=>navigate('ai'));return}
-  if(sub==='gemini'||sub==='voice'){inlineFrame=node('iframe','destiny-inline-gem-settings');inlineFrame.title=t(row[1],row[2]);inlineFrame.src='gem.html?v=20261227-2207&inlineSettings=1';inlineKey=key;box.append(inlineFrame);inlineFrame.onload=()=>{const w=inlineFrame?.contentWindow;if(!w)return;w.GoldyGem?.setLanguage(lang);w.GoldyDestinyGemHost?.openSettings(w,sub==='voice'?'voice':'gemini')};return}
+  if(sub==='gemini'||sub==='voice'){inlineFrame=node('iframe','destiny-inline-gem-settings');inlineFrame.title=t(row[1],row[2]);inlineFrame.src='gem.html?v=20261227-2338&inlineSettings=1';inlineKey=key;box.append(inlineFrame);inlineFrame.onload=()=>{const w=inlineFrame?.contentWindow;if(!w)return;w.GoldyGem?.setLanguage(lang);w.GoldyDestinyGemHost?.openSettings(w,sub==='voice'?'voice':'gemini')};return}
   if(sub==='privacy'){openPrivacy(box);return}
   if(sub==='lock'){msg('AI命理尚未接入独立应用锁屏。请使用设备系统锁屏保护资料。','Destiny has no independent app lock. Use your device lock to protect your data.')}
  }

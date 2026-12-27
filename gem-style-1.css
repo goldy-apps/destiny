@@ -110,20 +110,10 @@ html[data-eg-inline-settings] body[data-goldy-chrome-follow] > #goldy-nav{displa
 }
 .gem-shell[data-app="destiny-gem"] .gem-chat::before{height:var(--gem-header-bottom,120px)}
 .gem-shell[data-app="destiny-gem"] .gem-chat::after{height:var(--gem-footer-height,130px)}
-/* Like the supplied Dot reference, the overlay softens the content directly
-   behind its controls, while the actual messages remain unmasked and scroll.
-   Only the overlay's own translucent effect fades out; neither header nor chat
-   is clipped/masked. This keeps icons readable over a passing long message. */
-.gem-shell[data-app="destiny-gem"] .gem-top{
-  background:transparent!important;isolation:isolate;
-}
-.gem-shell[data-app="destiny-gem"] .gem-top::before{
-  content:""!important;display:block!important;position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:color-mix(in srgb,var(--jm-soft,#fff5fb) 23%,transparent);
-  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
-  mask-image:linear-gradient(to bottom,#000 65%,transparent 100%);
-  -webkit-mask-image:linear-gradient(to bottom,#000 65%,transparent 100%);
-}
+/* User-directed: no decorative top tint, blur or mask. Retain real controls
+   and measured chat spacers; do not alter functional dialogs/backdrops. */
+.gem-shell[data-app="destiny-gem"] .gem-top{background:transparent!important;isolation:isolate;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;mask-image:none!important;-webkit-mask-image:none!important}
+.gem-shell[data-app="destiny-gem"] .gem-top::before,.gem-shell[data-app="destiny-gem"] .gem-top::after{content:none!important;display:none!important}
 .gem-shell[data-app="destiny-gem"] .gem-recent :is(.gem-history-item,.gem-suggestion){
   backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)
 }
@@ -195,3 +185,9 @@ html[data-destiny-embedded][data-eg-standalone] body[data-goldy-chrome-follow]::
 html[data-destiny-embedded] body[data-goldy-chrome-follow] .gem-shell[data-app="destiny-gem"]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important}
 html[data-destiny-embedded] body .gem-shell[data-app="destiny-gem"]>.gem-footer{padding-bottom:0!important;inset:auto 0 0!important}
 html[data-destiny-embedded] body .gem-shell[data-app="destiny-gem"] .gem-top{padding-top:var(--jm-parent-safe-top,0px)!important}
+
+/* Embedded Gem shares the real full-screen parent painting. Do not repaint
+   or crop a second copy inside the frame; direct standalone Gem still uses
+   its own unchanged artwork. */
+html[data-destiny-embedded] body .gem-shell[data-app="destiny-gem"]>.gem-cloud-bg{visibility:hidden!important}
+html[data-destiny-embedded] body .gem-shell[data-app="destiny-gem"]{background:transparent!important}
