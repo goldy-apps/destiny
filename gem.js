@@ -99,7 +99,7 @@ function activeThread(){return threads.find(x=>x.id===conversationId&&!x.deleted
 function recordMsg(text,kind,meta={}){
  if(!session?.uid||kind==='note')return kind==='note';if(storeInvalid)return false;
  threads=mergeJournal(session.uid,threads);const row=activeThread();if(!row)return false;
- const ts=Date.now(),journalId=meta.handoffId?'handoff:'+row.id+':'+meta.handoffId:newId(),message={text,kind:kind==='user'?'user':'assistant',ts,journalId,...(['autonomous','gemini-collab'].includes(meta.engineMode)?{engineMode:meta.engineMode}:{}),...(meta.pendingAction?{pendingAction:meta.pendingAction}:{}),...(meta.handoffId?{handoffId:meta.handoffId}:{})};
+ const ts=Date.now(),journalId=meta.handoffId?'handoff:'+row.id+':'+meta.handoffId:newId(),message={text,kind:kind==='user'?'user':'assistant',ts,journalId,...(meta.failed?{failed:true}:{}),...(['autonomous','gemini-collab'].includes(meta.engineMode)?{engineMode:meta.engineMode}:{}),...(meta.pendingAction?{pendingAction:meta.pendingAction}:{}),...(meta.handoffId?{handoffId:meta.handoffId}:{})};
  if(!journalWrite(session.uid,{eventId:journalId,kind:'message',threadId:row.id,title:row.title,created:row.created,ts,message}))return false;
  row.messages.push(message);if(row.messages.length===1&&kind==='user')row.title=text.slice(0,54);row.updated=ts;
  // The immutable per-message entry is durable even if the optional aggregate cache cannot be written.
@@ -218,22 +218,28 @@ function makeActBar(text,publicText=false){
       if(!window.GoldyPrivateVoice.hasConsent(user.uid)){
         if(!event.isTrusted){done();return}
         window.GoldyPrivateVoice.allowConsent(user.uid);
+        autoSpeak=readStored(session.uid,voiceKey(session.uid),'1')!=='0';syncAutoSpeak();
         speechConsentHinted=false;
       }
     }
     if(!voicePlayer)voicePlayer=new window.GoldyAudio({privateProvider:window.GoldyPrivateVoice?.getAudio});
     voicePlayer.onState=value=>{if(value==='ready')done()};
-    voicePlayer.onError=err=>{done();if(err?.name!=='AbortError')notice.textContent=t('统一语音暂不可用，请稍后重试。','Unified voice is temporarily unavailable. Try again.')};
+    voicePlayer.onError=err=>{done();console.warn('Destiny voice',err?.status||err?.name||'audio');if(err?.name!=='AbortError')notice.textContent=t('统一语音暂不可用，请稍后重试。','Unified voice is temporarily unavailable. Try again.')};
     // The paired English and Chinese lines use their own existing voice locales.
     // Retain existing privacy/account/consent and playback controls.
     const items=[];
     for(const line of String(text).split(/\r?\n/).map(x=>x.trim()).filter(Boolean)){
       const locale=/[\u3400-\u9fff]/.test(line)?'zh-CN':'en-US';
       // Keep Unicode characters intact at the original 1000-character chunk limit.
-      const chars=Array.from(line);for(let i=0;i<chars.length;i+=1000)items.push({text:chars.slice(i,i+1000).join(''),locale});
+      const chars=Array.from(line);
+      for(let i=0;i<chars.length;i+=600){
+        const chunk=chars.slice(i,i+600).join(''),last=items.at(-1);
+        if(last?.locale===locale&&last.text.length+chunk.length<600)last.text+='\n'+chunk;
+        else items.push({text:chunk,locale});
+      }
     }
     try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
-    voicePlayer.unlock();Promise.resolve(voicePlayer.start(items,{privacy:publicText?'public':'private',title:'Gem · Goldy AI'})).catch(voicePlayer.onError);
+    voicePlayer.unlock();Promise.resolve(voicePlayer.start(items,{privacy:publicText?'public':'private',rate:parent.GoldyDestinyTone?.speed?.()??1,title:'Gem · Goldy AI'})).catch(voicePlayer.onError);
   });speakButton.dataset.speak='';if(!publicText)speakButton.title=t('朗读当前内容（微软语音及按账号加密缓存）','Read this message using Microsoft voice and account-encrypted cache');bar.appendChild(speakButton);
   bar.appendChild(mk(t('复制','Copy'),cIcon,async(b)=>{
     try{await navigator.clipboard.writeText(text);const sp=b.querySelector('span');if(sp){const old=sp.textContent;sp.textContent=t('已复制','Copied');setTimeout(()=>{sp.textContent=old},1200)}}catch{}
@@ -271,7 +277,7 @@ function ask(message,choices,signal){
  const row=document.createElement('div');row.className='gem-inline-options';const wrap=document.createElement('div');wrap.className='gem-msg-wrap';wrap.append(author(engineMode),p,makeActBar(message),row);chat.append(wrap);
  let done=false;const finish=value=>{if(done)return;done=true;signal?.removeEventListener('abort',cancel);row.remove();resolve(value)};
  const cancel=()=>finish(false);signal?.addEventListener('abort',cancel,{once:true});
- for(const [label,value] of choices){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>finish(value);row.append(b)}
+ for(const [label,value] of choices){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>{if(value===true)prepareAutoSpeech();finish(value)};row.append(b)}
  scrollToLatest();
  })
 }
@@ -306,21 +312,21 @@ function renderThreads(){
 
 }
 let preparingSend=false;
-async function submit(voiceText=null,voiceEngine=null){
+async function submit(voiceText=null,voiceEngine=null,handoff=false){
  if(preparingSend||controller||switching)return;
  if(voiceText!==null&&(voiceEngine!==engineMode||!session||window.GoldyGemInput?.isBusy?.()))return;
  const before=session,threadBefore=conversationId,engineBefore=engineMode;
  preparingSend=true;try{
-  if(window.GoldyGemInput?.canFinish?.()){
+  if(!handoff&&window.GoldyGemInput?.canFinish?.()){
    const ok=await window.GoldyGemInput.finishForSubmit();
    if(!ok||session!==before||threadBefore!==conversationId||engineBefore!==engineMode||controller||switching)return;
    update()
   }
  }finally{preparingSend=false}
-  const text=(voiceText===null?input.value:voiceText).trim();if(!text||(voiceText===null&&send.disabled)||storeInvalid)return;const submittedThread=conversationId,submittedEngine=engineMode,recentMessages=(activeThread()?.messages||[]).slice(-4);
+  const text=(voiceText===null?input.value:voiceText).trim();if(!text||(voiceText===null&&send.disabled)||storeInvalid)return;const submittedThread=conversationId,submittedEngine=engineMode,recentMessages=(activeThread()?.messages||[]).slice(-48);
   if(!preview&&(!provider||!session||!verifiedCaps.has('text')))return;
-  if(!preview&&!recordMsg(text,'user',{engineMode:submittedEngine})){if(voiceText!==null){input.value=[input.value,text].filter(Boolean).join('\n');resize();update()}saveDraft(session.uid,input.value);notice.textContent=t('本机对话尚未保存，草稿保留，请先恢复存储后再发送。','Chat not yet saved locally. Draft retained; restore storage before sending.');return}
-  standbyAngel();append(text,'user',!preview);if(voiceText===null){input.value='';saveDraft(session?.uid||null,'');resize()}
+  if(!handoff&&!preview&&!recordMsg(text,'user',{engineMode:submittedEngine})){if(voiceText!==null){input.value=[input.value,text].filter(Boolean).join('\n');resize();update()}saveDraft(session.uid,input.value);notice.textContent=t('本机对话尚未保存，草稿保留，请先恢复存储后再发送。','Chat not yet saved locally. Draft retained; restore storage before sending.');return}
+  standbyAngel();if(!handoff)append(text,'user',!preview);if(voiceText===null){input.value='';saveDraft(session?.uid||null,'');resize()}
   if(preview){
     append(t('本地预览：消息未发送至 Gemini。','Local preview: message was not sent to Gemini.'),'note');
     state('chat');update();return;
@@ -330,7 +336,7 @@ async function submit(voiceText=null,voiceEngine=null){
     const result=await provider.send({text,threadId:submittedThread,recentMessages,uid:identity.uid,sessionVersion:identity.version,signal:aborter.signal,confirm:async message=>{taskDetail=t('等待你确认…','Awaiting your confirmation…');syncEngine();return ask(message,[[t('确认执行','Confirm'),true],[t('取消','Cancel'),false]],aborter.signal)},onStatus:message=>{if(token===generation&&identity===session&&!aborter.signal.aborted){taskDetail=String(message);syncEngine()}},onState:name=>{if(token===generation&&identity===session&&!aborter.signal.aborted&&['thinking','work','reminder','chat'].includes(name))state(name)}});
     if(token!==generation||identity!==session||aborter.signal.aborted)return;
     if(typeof result?.text!=='string'||!result.text.trim())throw Error('Invalid reply');
-    const speak=append(cleanReply(result.text),'',false,{engineMode:['autonomous','gemini-collab'].includes(result.engineMode)?result.engineMode:submittedEngine,pendingAction:result.pendingAction});
+    const speak=append(cleanReply(result.text),'',false,{engineMode:['autonomous','gemini-collab'].includes(result.engineMode)?result.engineMode:submittedEngine,failed:result.ok===false,pendingAction:result.pendingAction});
     if(result.ok!==false&&submittedThread===conversationId){try{if(voiceText===null)await window.GoldyGemInput?.commitDraft?.()}catch{notice.textContent=t('附件仍保留在本机草稿中。','Attachments remain in the local draft.')}if(token!==generation||identity!==session||aborter.signal.aborted)return;window.GoldyGemInput?.renderCards?.();maybeAutoSpeak(speak)}
     if(result.actionResult?.committed){root.dataset.finished='true';q('[data-auto-status]')?.replaceChildren(t('已完成','Completed'))}
   }catch(err){
@@ -374,13 +380,16 @@ window.GoldyGem=Object.freeze({
   version:2,
   notify,ask,
   readingThread(){return session&&!controller&&!switching&&!preparingSend&&!storeInvalid&&!window.GoldyGemInput?.isBusy?.()?conversationId:null},
+  interpretCast(thread){
+    if(thread===conversationId&&engineMode==='gemini-collab')void submit(t('情景解卦','Interpret this cast'),engineMode,true)
+  },
   localImportReply(message,id,thread){
     if(!id||typeof id!=='string'||!thread||thread!==conversationId||!session||controller||switching||preparingSend||storeInvalid||window.GoldyGemInput?.isBusy?.())return false;
     threads=mergeJournal(session.uid,threads);const row=activeThread();if(!row)return false;
     if(row.messages.some(m=>m.handoffId===id))return true;
     const text=cleanReply(message),meta={engineMode:'autonomous',handoffId:id};
     if(!recordMsg(text,'',meta))return false;
-    append(text,'',true,meta);return true;
+    const button=append(text,'',true,meta);if(engineMode==='autonomous')maybeAutoSpeak(button);return true;
   },
   canStartVoice:()=>!!session&&!!provider&&verifiedCaps.has('text')&&!storeInvalid&&!controller&&!switching&&!preparingSend,
   reminder(message){const speak=append(message);maybeAutoSpeak(speak)},
@@ -408,7 +417,7 @@ window.GoldyGem=Object.freeze({
     verifiedCaps.clear();
     if(capabilities.includes('text'))verifiedCaps.add('text');
     const saved=loadThreads(session.uid);threads=saved.threads;conversationId=saved.active;storeInvalid=!!saved.invalid;ensureThread();persistThreads();
-    applyEngine(window.GoldyDestinyGemHost?.getMode?.(window)||'autonomous');autoSpeak=readStored(session.uid,voiceKey(session.uid),'1')!=='0';speechConsentHinted=false;syncAutoSpeak();
+    applyEngine(window.GoldyDestinyGemHost?.getMode?.(window)||'autonomous');autoSpeak=hasPrivateVoiceConsent()&&readStored(session.uid,voiceKey(session.uid),'1')!=='0';speechConsentHinted=false;syncAutoSpeak();
     input.value=loadDraft(session.uid);resize();activeThread()?.messages.forEach(m=>{if(m&&typeof m.text==='string')append(m.text,m.kind==='user'?'user':'',true,m)});scrollToLatest();window.GoldyGemInput?.setContext?.(session.uid,conversationId);window.GoldyGemInput?.renderCards?.();renderThreads();
     notice.textContent=storeInvalid?t('历史数据格式待核对，未覆盖原件。','Saved history needs verification; originals not overwritten.'):verifiedCaps.has('text')?'':t('命理对话暂未就绪','Destiny chat not ready');
     syncOnboardCard();syncAuthStatus();update();welcomeAngel();
