@@ -36,6 +36,6 @@ function render(q,topic,scene={},lang='zh'){
  section('hex',['04. 卦辞综合总结','04. Hexagram summary'],para(d.pending))+
  '<p class="gb-note">'+L(['传统象意推演，并非现实心理事实或概率预测。','Traditional symbolic reading, not verified mental facts or probability.'])+'</p></div>';
 }
-function rulesHTML(lang='zh'){const L=p=>local(p,lang);return '<details><summary>'+L(['综合解卦规则','Combined rules'])+'</summary><p>'+L(['结论前置；情景提要、体用四项、爻辞成果、卦辞成果依次展示。前序同对象同方向象意有依据时归一，不强行归并，不虚构未完成板块。','Conclusion first; context, four body/use stages, moving line, and hexagram results. Merge independently grounded common directions; do not invent pending modules.'])+'</p></details>';}
+function rulesHTML(lang='zh'){const L=p=>local(p,lang);return '<details><summary>'+L(['综合解卦规则','Combined rules'])+'</summary><p>'+L(['先确定所问对象和起点。现状看当前，计划看实施，假设看条件成立，决策看选择当下，进行中的事项看当前进度。本卦看初应，动爻说明变化性质，体互与用互共同解释中程，变卦看最终趋势。结合各阶段的生克、卦理和故事，区分原文与推演。','Identify the subject and start. Read the moving line with the original, both mutual factors together during development, and the changed hexagram for the outlook. Separate classical sources from interpretation.'])+'</p></details>';}
 g.GoldyMeihuaCombined={analyze,render,rulesHTML};
 })(window);

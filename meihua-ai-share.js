@@ -17,7 +17,7 @@ window.GoldyMeihuaShare=(function(){
    t('体卦：','Body: ')+tr(q.body),t('用卦：','Use: ')+tr(q.use)+' → '+tr(q.changedUse),
    t('体用生克：','Five-element relationship: ')+rel(q.first)+' → '+rel(q.last),
    t('程序解卦：','Program reading: ')+(localReading||t('未提供','Not provided')),
-   t('请以以上起卦结果为依据，不重新起卦。结合具体情景和传统梅花易数卦理，分析当前状况、发展过程、未来趋势、针对性结论及行动建议；区分用户提供的事实和象征性推演，不将推演当成已证实事实。','Use the cast above without recasting. Combine the scene and traditional Meihua principles to analyze the current situation, development, outlook, focused conclusion and practical advice. Distinguish facts from symbolic interpretation and do not present symbolism as proven fact.'),
+   t('请以以上起卦结果为依据，不重新起卦。结合具体情景和传统梅花易数卦理，围绕所问对象，先答问题，再按本卦初应、动爻变化、互卦中程和变卦趋势解读。假设从条件成立时起，体互与用互同属中程；区分用户提供的事实和象征性推演，不将推演当成已证实事实。','Use the cast above without recasting. Combine the scene and traditional Meihua principles to address the subject from the requested starting point, reading the moving line with the original, then both mutual factors together and the outcome. Distinguish facts from symbolic interpretation and do not present symbolism as proven fact.'),
    t('若尚未提供具体事宜且无法明确问题，请先询问我。','If no concrete matter or clear question is provided, ask me first.')].filter(Boolean).join('\n');
  }
  function open(q,topic,lang,trigger,scene={},localReading=''){
