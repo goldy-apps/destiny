@@ -32,3 +32,7 @@
 #meihua-root#meihua-root .mh-result-card-row .go-card .go-label{white-space:nowrap;line-height:1.15;max-width:none}
 #meihua-root#meihua-root .mh-result-card-row .go-card:focus-visible,
 #meihua-root#meihua-root .mh-result-card-row>button:first-child:focus-visible{outline:2px solid var(--gh-ink,#654280);outline-offset:-2px}
+
+#meihua-root .mh-change{border-inline-start:2px solid var(--gh-border,#d9b2c0);padding-inline-start:10px;margin-top:12px}
+#meihua-root .mh-stage-arrow{text-align:center;line-height:1.2}
+#meihua-root#meihua-root .mh-result-scroll .go-card:only-child{min-width:max-content;flex:1 0 auto}
