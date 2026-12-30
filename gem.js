@@ -140,7 +140,7 @@ function applyEngine(mode){if(!['autonomous','gemini-collab'].includes(mode))ret
 async function requestEngine(mode){
  if(controller||switching||!session||window.GoldyGemInput?.isBusy?.())return false;
  panel.hidden=true;switching=true;syncEngine();
- try{const result=await window.GoldyDestinyGemHost?.selectMode(window,mode);
+ try{const result=await window.GoldyDestinyGemHost?.selectMode(window,mode,conversationId);
  if(result==='selected')return applyEngine(mode);
  if(result==='binding'||result==='unavailable-notified')return false;
  notify(t('暂时无法切换引擎，请稍后重试。','Cannot switch engines right now. Try again.'));return false}
@@ -293,6 +293,7 @@ function switchThread(id,{create=false}={}){
  if(!create&&!threads.some(x=>x.id===id&&!x.deleted))return false;
  if(conversationId)saveDraft(session.uid,input.value);window.GoldyGemInput?.reset?.();
  if(create){conversationId=null;ensureThread()}else{conversationId=id}
+ applyEngine(window.GoldyDestinyGemHost?.getMode?.(window,conversationId)||engineMode);
  clear();const row=activeThread();(row?.messages||[]).forEach(m=>{if(typeof m.text==='string')append(m.text,m.kind==='user'?'user':'',true,m)});
  input.value=loadDraft(session.uid);resize();scrollToLatest();persistThreads();window.GoldyGemInput?.setContext?.(session.uid,conversationId);window.GoldyGemInput?.renderCards?.();syncOnboardCard();renderThreads();update();return true
 }
@@ -312,7 +313,7 @@ function renderThreads(){
 
 }
 let preparingSend=false;
-async function submit(voiceText=null,voiceEngine=null,handoff=false){
+async function submit(voiceText=null,voiceEngine=null,handoff=false,handoffToken=null){
  if(preparingSend||controller||switching)return;
  if(voiceText!==null&&(voiceEngine!==engineMode||!session||window.GoldyGemInput?.isBusy?.()))return;
  const before=session,threadBefore=conversationId,engineBefore=engineMode;
@@ -333,7 +334,7 @@ async function submit(voiceText=null,voiceEngine=null,handoff=false){
   }
   const token=++generation,identity=session,aborter=new AbortController();controller=aborter;state('thinking');update();
   try{
-    const result=await provider.send({text,threadId:submittedThread,recentMessages,uid:identity.uid,sessionVersion:identity.version,signal:aborter.signal,confirm:async message=>{taskDetail=t('等待你确认…','Awaiting your confirmation…');syncEngine();return ask(message,[[t('确认执行','Confirm'),true],[t('取消','Cancel'),false]],aborter.signal)},onStatus:message=>{if(token===generation&&identity===session&&!aborter.signal.aborted){taskDetail=String(message);syncEngine()}},onState:name=>{if(token===generation&&identity===session&&!aborter.signal.aborted&&['thinking','work','reminder','chat'].includes(name))state(name)}});
+    const result=await provider.send({text,threadId:submittedThread,recentMessages,handoffToken:handoff?handoffToken:null,uid:identity.uid,sessionVersion:identity.version,signal:aborter.signal,confirm:async message=>{taskDetail=t('等待你确认…','Awaiting your confirmation…');syncEngine();return ask(message,[[t('确认执行','Confirm'),true],[t('取消','Cancel'),false]],aborter.signal)},onStatus:message=>{if(token===generation&&identity===session&&!aborter.signal.aborted){taskDetail=String(message);syncEngine()}},onState:name=>{if(token===generation&&identity===session&&!aborter.signal.aborted&&['thinking','work','reminder','chat'].includes(name))state(name)}});
     if(token!==generation||identity!==session||aborter.signal.aborted)return;
     if(typeof result?.text!=='string'||!result.text.trim())throw Error('Invalid reply');
     const speak=append(cleanReply(result.text),'',false,{engineMode:['autonomous','gemini-collab'].includes(result.engineMode)?result.engineMode:submittedEngine,failed:result.ok===false,pendingAction:result.pendingAction});
@@ -380,8 +381,17 @@ window.GoldyGem=Object.freeze({
   version:2,
   notify,ask,
   readingThread(){return session&&!controller&&!switching&&!preparingSend&&!storeInvalid&&!window.GoldyGemInput?.isBusy?.()?conversationId:null},
-  interpretCast(thread){
-    if(thread===conversationId&&engineMode==='gemini-collab')void submit(t('情景解卦','Interpret this cast'),engineMode,true)
+  interpretCast(thread,launchId){
+    if(thread!==conversationId||engineMode!=='gemini-collab'||!launchId||controller||switching||preparingSend||storeInvalid)return false;
+    void submit(t('情景解卦','Interpret this cast'),engineMode,true,launchId);return true
+  },
+  importCastRequest(message,id,thread){
+    if(typeof message!=='string'||!message.trim()||!id||typeof id!=='string'||!thread||thread!==conversationId||!session||controller||switching||preparingSend||storeInvalid||window.GoldyGemInput?.isBusy?.())return false;
+    threads=mergeJournal(session.uid,threads);const row=activeThread();if(!row)return false;
+    if(row.messages.some(m=>m.handoffId===id))return true;
+    const meta={engineMode:'gemini-collab',handoffId:id};
+    if(!recordMsg(message,'user',meta))return false;
+    append(message,'user',true,meta);return true;
   },
   localImportReply(message,id,thread){
     if(!id||typeof id!=='string'||!thread||thread!==conversationId||!session||controller||switching||preparingSend||storeInvalid||window.GoldyGemInput?.isBusy?.())return false;
@@ -417,7 +427,7 @@ window.GoldyGem=Object.freeze({
     verifiedCaps.clear();
     if(capabilities.includes('text'))verifiedCaps.add('text');
     const saved=loadThreads(session.uid);threads=saved.threads;conversationId=saved.active;storeInvalid=!!saved.invalid;ensureThread();persistThreads();
-    applyEngine(window.GoldyDestinyGemHost?.getMode?.(window)||'autonomous');autoSpeak=hasPrivateVoiceConsent()&&readStored(session.uid,voiceKey(session.uid),'1')!=='0';speechConsentHinted=false;syncAutoSpeak();
+    applyEngine(window.GoldyDestinyGemHost?.getMode?.(window,conversationId)||'autonomous');autoSpeak=hasPrivateVoiceConsent()&&readStored(session.uid,voiceKey(session.uid),'1')!=='0';speechConsentHinted=false;syncAutoSpeak();
     input.value=loadDraft(session.uid);resize();activeThread()?.messages.forEach(m=>{if(m&&typeof m.text==='string')append(m.text,m.kind==='user'?'user':'',true,m)});scrollToLatest();window.GoldyGemInput?.setContext?.(session.uid,conversationId);window.GoldyGemInput?.renderCards?.();renderThreads();
     notice.textContent=storeInvalid?t('历史数据格式待核对，未覆盖原件。','Saved history needs verification; originals not overwritten.'):verifiedCaps.has('text')?'':t('命理对话暂未就绪','Destiny chat not ready');
     syncOnboardCard();syncAuthStatus();update();welcomeAngel();
