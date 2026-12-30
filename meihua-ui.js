@@ -236,7 +236,7 @@ window.GoldyMeihuaUI=(function mountMeihua(){
  }
 
  function readingSections(q,chosen,scene,tab){
-  if(tab==='body')return window.GoldyMeihuaBodyUse.render(q,'',{},lang)+basicFortune(q,'',{});
+  if(tab==='body')return window.GoldyMeihuaBodyUse.render(q,'',{},lang);
   if(tab==='line')return window.GoldyMeihuaLineFusion.render(q,'',{},lang);
   const roles=[t('本卦','Original'),t('互卦','Mutual'),t('变卦','Changed')],hs=[q.original,q.mutual,q.changed];
   const block=(label,text)=>'<section class="mh-classic"><h3>'+label+'</h3><p>'+escapeHTML(text)+'</p></section>';
@@ -247,11 +247,6 @@ window.GoldyMeihuaUI=(function mountMeihua(){
    block(t('爻辞','Moving line')+' · '+q.line,k.text+'　'+k.plain)+
    block(t('卦辞','Judgments'),hs.map((h,i)=>roles[i]+' · '+hName(h)+'　'+C[h.id].judgment).join('\n'))+
    block(t('卦理','Principles'),hs.map(h=>hName(h)+'　'+C[h.id].image).join('\n'));
- }
- function basicFortune(q,chosen,scene){
-  const rows=window.GoldyMeihuaBodyUse.analyze(q,chosen,scene,lang).rows;
-  const labels=[t('本卦','Original'),t('体互','Body-side mutual'),t('用互','Use-side mutual'),t('变卦','Changed')];
-  return '<section class="gb-card"><h3>'+t('基础吉凶','Basic fortune')+'</h3>'+rows.map((r,i)=>'<h4>'+labels[i]+' · '+rel(r.relation)+'</h4><p>'+escapeHTML(r.base)+'</p>').join('')+'<p class="gb-note">'+t('区分即时与长期、局部与整体；相克不等于严重危险，相生不等于现实成功。','Distinguish immediate from lasting and local from overall; control does not mean serious danger and generation does not guarantee success.')+'</p></section>';
  }
  function resultHTML(q=result,label=used,history=false,chosen=resultTopic,scene={},historyMeta=''){
   if(!q)return '';
