@@ -37,7 +37,7 @@
  function status(button,message){
   if(!button?.isConnected)return;
   let out=button.parentElement.querySelector(':scope > .mh-voice-status');
-  if(!out&&message){out=document.createElement('span');out.className='mh-voice-status';out.setAttribute('role','status');button.before(out)}
+  if(!out&&message){out=document.createElement('span');out.className='mh-voice-status';out.setAttribute('role','status');const copy=button.previousElementSibling;((copy?.classList.contains('mh-copy-button')?copy:button)).before(out)}
   if(out){if(message)out.textContent=message;else out.remove()}
  }
  function clearConsentBar(){
@@ -145,9 +145,55 @@
   player.unlock();
   try{await player.start(pieces,{privacy,rate:speed(),title:t('Goldy AI命理','Goldy AI Destiny')});}catch(e){if(active?.button===button){stop();status(button,formatVoiceError(e));}}
  }
+ // Copy the displayed text only; keep order, paragraphs, table cells and inline citations.
+ // Scope is the very same target assigned to the existing speaker.
+ function copyText(target){
+  const skip='button,svg,input,select,textarea,.mh-ai-entry,.mh-voice-consent,.mh-voice-status,[hidden],[aria-hidden="true"],details:not([open])';
+  const block=/^(?:block|flex|grid|table|table-row|table-row-group|table-header-group|list-item)$/;
+  function walk(node){
+   if(node.nodeType===3)return (node.nodeValue||'').replace(/\s+/g,' ');
+   if(node.nodeType!==1||node.matches(skip))return '';
+   const style=getComputedStyle(node);if(style.display==='none'||style.visibility==='hidden')return '';
+   if(node.matches('br'))return '\n';
+   if(node.matches('tr'))return '\n'+Array.from(node.cells).map(cell=>walk(cell).trim().replace(/\n+/g,' ')).join(' | ')+'\n';
+   const value=Array.from(node.childNodes,walk).join('');
+   return block.test(style.display)||node.matches('.gl-chain > span,.gl-chips > span,.gb-legend > span')?'\n'+value+'\n':value;
+  }
+  return walk(target).split('\n').map(line=>line.replace(/[\t ]+/g,' ').trim()).filter(Boolean).join('\n');
+ }
+ const copyIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h2"/></svg>';
+ const copyDone='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+ const copyFailed='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+ function legacyCopy(text){
+  const field=document.createElement('textarea'),focus=document.activeElement,selection=window.getSelection(),ranges=[];
+  if(selection)for(let i=0;i<selection.rangeCount;i++)ranges.push(selection.getRangeAt(i).cloneRange());
+  field.value=text;field.readOnly=true;field.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none';
+  document.body.append(field);
+  try{field.focus({preventScroll:true});field.select();field.setSelectionRange(0,text.length);return document.execCommand('copy')===true}
+  catch{return false}
+  finally{field.remove();focus?.focus?.({preventScroll:true});if(selection){selection.removeAllRanges();ranges.forEach(range=>selection.addRange(range))}}
+ }
+ async function copyContent(heading,target,button,scope){
+  if(!target.isConnected||root.hidden)return;
+  const body=copyText(target),text=scope==='full'?[copyText(heading),body].filter(Boolean).join('\n'):body;
+  if(!text)return;
+  let ok=false;
+  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);ok=true}else ok=legacyCopy(text)}
+  catch{ok=legacyCopy(text)}
+  if(!button.isConnected)return;
+  button.innerHTML=ok?copyDone:copyFailed;
+  const label=ok?t('已复制','Copied'):t('复制失败，请重试','Copy failed. Retry.');
+  button.setAttribute('aria-label',label);button.title=label;
+  clearTimeout(button.copyReset);button.copyReset=setTimeout(()=>{if(!button.isConnected)return;button.innerHTML=copyIcon;const original=scope==='summary'?t('仅复制总结','Copy summary only'):t('复制完整内容','Copy full content');button.setAttribute('aria-label',original);button.title=original},1200);
+ }
  function install(heading,target,scope='full'){
   if(!heading||!target||heading.querySelector(':scope > .mh-voice-button'))return;
   heading.classList.add('mh-voice-heading');
+  if(heading.closest('.mh-result-detail-page')){
+   const copy=document.createElement('button');copy.type='button';copy.className='mh-copy-button';copy.innerHTML=copyIcon;
+   const label=scope==='summary'?t('仅复制总结','Copy summary only'):t('复制完整内容','Copy full content');copy.setAttribute('aria-label',label);copy.title=label;heading.append(copy);
+   copy.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();void copyContent(heading,target,copy,scope)});
+  }
   const button=document.createElement('button');button.type='button';button.className='mh-voice-button';button.dataset.voiceScope=scope;heading.append(button);state(button,'ready');
   button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();void read(button,target);});
  }

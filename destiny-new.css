@@ -94,9 +94,13 @@ body[data-destiny-tab="home"] #destiny-home iframe{height:var(--goldy-shared-hom
 
 /* Meihua reading buttons: scoped to existing result headings. */
 #meihua-root .mh-voice-heading{display:flex;align-items:center;gap:5px}
+#meihua-root .mh-voice-heading>.mh-copy-button,
 #meihua-root .mh-voice-heading>.mh-voice-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;min-width:30px;height:30px;min-height:30px;margin:0 0 0 auto;padding:4px;border:0;border-radius:7px;background:transparent;color:var(--gh-ink,#654280);box-shadow:none}
+#meihua-root .mh-voice-heading>.mh-copy-button+.mh-voice-button{margin-left:0}
+#meihua-root .mh-copy-button>svg,
 #meihua-root .mh-voice-button>svg{display:block;width:20px;height:20px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;pointer-events:none}
 #meihua-root .mh-voice-button[aria-pressed=true]{background:var(--gh-selected,#dcc5ef)}
+#meihua-root .mh-copy-button:focus-visible,
 #meihua-root .mh-voice-button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
 #meihua-root .mh-voice-button[data-voice-state=loading]>svg{animation:mh-voice-wait .8s linear infinite}
 @keyframes mh-voice-wait{to{transform:rotate(360deg)}}
