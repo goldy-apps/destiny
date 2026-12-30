@@ -159,7 +159,7 @@ window.GoldyMeihuaUI=(function mountMeihua(){
    if(!r)return null;
    const summary=window.GoldyMeihuaCombined.analyze(q,chosen,scene,lang).summary.join(' ');
    const text=window.GoldyMeihuaShare.build(q,topicName(chosen),lang,scene,summary)+'\n\n'+(r.unclear?r.ask:t('Gem 本地解读','Gem local reading')+'\n'+r.local+'\n\n'+t('本次卦例已带入，可以直接继续提问。','This cast is now available. Continue with your question.'));
-   return {id:recordId,text};
+   return {id:recordId,text,castText:window.GoldyMeihuaShare.build(q,topicName(chosen),lang,scene,summary)};
  }
  function acknowledge(uid,thread,id){
    if(uid!==activeUid||uid!==currentUid()||!pending||pending.recordId!==id||pending.thread!==thread)return false;

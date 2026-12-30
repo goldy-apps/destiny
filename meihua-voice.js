@@ -177,7 +177,7 @@
   previewPlayer=current;previewButton=btn;current.unlock();btn.textContent=t('停止试听','Stop preview');btn.setAttribute('aria-pressed','true');
   void current.start([{text:samples[l],locale}],{privacy:'public',rate:speed(),title:t('Goldy AI命理','Goldy AI Destiny')}).catch(e=>{if(previewPlayer===current){statusEl.textContent=formatVoiceError(e);stopPreview()}});
  }
- window.GoldyDestinyTone=Object.freeze({stop:stopPreview,mount(host){
+ window.GoldyDestinyTone=Object.freeze({speed,stop:stopPreview,mount(host){
   if(previewButton&&!previewButton.isConnected)stopPreview();
   if(!host?.isConnected||!host.closest('#destinyAngelContent,#destiny-preferences')||host.querySelector('#destiny-voice-settings'))return false;
   const section=document.createElement('section');section.id='destiny-voice-settings';section.className='mkt-custom destiny-voice-settings';
