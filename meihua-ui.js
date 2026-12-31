@@ -263,6 +263,10 @@ window.GoldyMeihuaUI=(function mountMeihua(){
   const story=(h,n)=>{const s=window.GoldyMeihuaStories[h.id+':'+n];return s&&{kind:s.kind,title:s.title,source:s.source,body:s.body,meaning:s.meaning}};
   const hex=H.map((h,i)=>{const {judgment,tuan,image,meaning}=C[h.id];return {role:['本卦','互卦','变卦'][i],id:h.id,name:h.name,upper:tri(h.u),lower:tri(h.l),judgment,tuan,image,meaning,story:story(h,0)}});
   const moving={...C[H[0].id].lines[q.moving-1],position:q.moving,side:q.moving>3?'上卦':'下卦',plain:k.plain,core:k.core,story:story(H[0],q.moving)};
+  const expanded=window.GoldyMeihuaPlain.reading(q);
+  hex.forEach((h,i)=>{h.plainReading=expanded.hex[i]});
+  moving.plainReading=expanded.moving;
+  relations.forEach((r,i)=>Object.assign(r,expanded.relations[i]));
   const packet={algorithm:q.algorithm,values:q.values,topic:topicName(chosen),scene,intent,body:tri(q.body),relations,hex,moving,scopeRule:'问事不问人，卦随事走（可跨人应验）；问人锁定人，卦随人走（只应此人）。问事中若明确限定人物，不得替换该人物。'};
   const meanings={'比和':['较易协调','coordination is easier'],'用克体':['受到外部条件制约','external constraints matter'],'体克用':['体方对用方形成制约','the body constrains the use'],'体生用':['需要主体持续投入','effort is needed'],'用生体':['有外部助力','support is available']};
   const effect=i=>t(...meanings[rec[i].relation]);
@@ -289,7 +293,7 @@ window.GoldyMeihuaUI=(function mountMeihua(){
    risk&&/自身执行/.test(target)?'短时间做到与形成习惯需要分开判断。':'';
   const direct=outreach?(q.last==='用生体'?'有外部回应的象意，但不能据此确定对方会主动发起联系。':q.last==='比和'?'较有利于双方接续交流，单凭比和难以判断谁先开口。':'卦象不足以断定对方一定主动联系。'):'';
   const inference=mental?(current?'初应取象为“'+hex[0].meaning+'”，变化关键为“'+k.core+'”。':'初应取象为“'+hex[0].meaning+'”，中间呈现“'+hex[1].meaning+'”，变化关键为“'+k.core+'”，最终趋向“'+hex[2].meaning+'”。'):direct+(current?specific(0)+'。就当前而言，'+hex[0].meaning+'。'+k.core+'。':('起初'+specific(0)+'，随后'+contrast+'。'+hex[2].meaning+'。'+k.core+'。'));
-  const summary=t(subject+'：'+inference,subject+': '+direction+'. '+hex[2].meaning+' · '+k.core);
+  let summary=t(subject+'：'+inference,subject+': '+direction+'. '+hex[2].meaning+' · '+k.core);
   const headings=[t('本卦 · 初始阶段','Original · Starting point'),t('动爻 · 变化关键','Moving line · Key change'),t('互卦 · 中间发展','Mutual · Development'),t('变卦 · 最终趋势','Changed · Outlook')];
   const titles=headings.map((s,i)=>s+'　'+(i===1?q.line:hName(H[i===0?0:i-1])));
   const storyList=[hex[0].story,moving.story,hex[1].story,hex[2].story];
@@ -318,11 +322,23 @@ window.GoldyMeihuaUI=(function mountMeihua(){
   if(lang==='zh')texts.forEach((v,i)=>texts[i]=v+(cues[i]||''));
   if(current&&lang==='zh')texts[3]='作为当前判断的参考，'+texts[3];
   if(lang==='zh'&&testPoint)texts[1]=k.plain+' '+testPoint;
+  if(lang==='zh'){
+   summary=expanded.summary;
+   const r=expanded.relations,h=expanded.hex,m=expanded.moving;
+   const say=x=>(x.role==='体互'||x.role==='用互'?x.role+' · ':'')+x.label+' · '+x.arrow+' · '+x.phase+'\n'+x.trigram+'：'+x.imagery+'。\n'+x.plain;
+   const explain=x=>'一、彖辞逐句理解\n'+x.tuan.map(p=>p.text+'\n'+p.plain).join('\n\n')+'\n\n二、象辞理解\n'+x.image+'\n'+x.imagePlain+'\n\n三、通用白话解卦\n'+x.plain+'\n\n'+x.core;
+   const exp=i=>explain({...h[i],image:hex[i].image,imagePlain:h[i].image});
+   texts[0]=start+'。\n'+say(r[0])+'\n\n'+exp(0);
+   texts[1]=m.text+'\n'+m.plain+'\n\n'+m.image+'\n'+m.imagePlain+'\n\n'+m.core;
+   texts[2]=say(r[1])+'\n\n'+say(r[2])+'\n\n'+exp(1);
+   texts[3]=say(r[3])+'\n\n'+exp(2);
+  }
   const segments=titles.map((title,i)=>({title,text:texts[i],story:storyList[i]}));
   const part=i=>titles[i]+'\n'+texts[i]+(storyList[i]?'（'+storyList[i].kind+'《'+storyList[i].title+'》：'+storyList[i].meaning+'）':'');
   let reply=(current?[summary,part(1),part(2)]:[summary,...segments.map((_,i)=>part(i))]).join('\n\n');
+  if(lang==='zh')reply='所问对象：'+target+'。'+start+'。以下为通用卦理与象征性趋势，本地程序不能确认所问人物的真实心念。\n\n'+reply;
   if(stop&&/指的是|说的是|指我|说我|还是我|哪一种/.test(question)&&!/我能否坚持|我自己能不能/.test(question)&&/关系|联系|对方/.test(target))reply='你设定的是停止主动联系，所问的是之后的互动。因此“'+k.core+'”优先用于解释互动变化。它不能单凭动爻位置确定谁先联系，也不能推出你无法坚持。';
-  else if(/体用|生克|体互|用互|elements/i.test(question))reply=target+' · '+direction+'\n'+relations.map((r,i)=>r.role+' '+r.trigram+' · '+rel(r.relation)+' · '+effect(i)).join('\n');
+  else if(/体用|生克|体互|用互|elements/i.test(question))reply=target+' · '+direction+'\n'+relations.map((r,i)=>r.role+' '+r.trigram+' · '+rel(r.relation)+' · '+(lang==='zh'?r.arrow+'\n'+r.plain:effect(i))).join('\n');
   else if(/动爻|爻辞|哪一爻|指谁|说谁|应在|moving line/i.test(question))reply=target+' · '+moving.text+'\n'+part(1)+'\n'+t('动爻在本卦'+moving.side+'，用方发生变化不能单独证明是谁先行动。','The moving line alone does not identify who acts.');
   else if(/为什么|依据|why/i.test(question))reply=summary+'\n'+hex.map(h=>h.name+' · '+h.judgment+' '+h.meaning).join('\n')+'\n'+part(1);
   else if(/互卦|中间阶段|中途/.test(question))reply=target+'\n'+part(2);
@@ -332,7 +348,8 @@ window.GoldyMeihuaUI=(function mountMeihua(){
  }
  function readingSections(q,chosen,scene,tab){
   const {summary,segments,packet}=interpret(q,chosen,scene);
-  const block=(label,body)=>'<section class="mh-classic"><h3>'+escapeHTML(label)+'</h3><p>'+escapeHTML(body)+'</p></section>';
+  const paras=body=>String(body).split(/\n+/).filter(Boolean).map(v=>/^[一二三]、/.test(v)?'<h4>'+escapeHTML(v)+'</h4>':'<p>'+escapeHTML(v)+'</p>').join('');
+  const block=(label,body)=>'<section class="mh-classic"><h3>'+escapeHTML(label)+'</h3>'+paras(body)+'</section>';
   if(tab==='basis'){
    const overview=packet.hex.map(h=>h.name+' · '+h.judgment.split(/[；。]/)[0]).join('　');
    return block(t('原文提要 · 卦辞节选','Selected judgments'),overview)+
@@ -340,9 +357,9 @@ window.GoldyMeihuaUI=(function mountMeihua(){
     '<h3>'+t('二　爻辞','2　Moving line')+'</h3>'+window.GoldyMeihuaLineFusion.render(q,'',{},lang)+
     '<h3>'+t('三　卦辞','3　Judgments')+'</h3>'+[q.original,q.mutual,q.changed].map((h,i)=>block(packet.hex[i].role+' · '+hName(h),C[h.id].judgment+'　'+C[h.id].meaning)).join('');
   }
-  const stage=i=>{const {title,text,story}=segments[i];return '<h3>'+escapeHTML(title)+'</h3><p>'+escapeHTML(text)+'</p>'+(story?'<p class="small">'+escapeHTML(story.kind+' · '+story.title+'　'+story.source)+'</p><p>'+escapeHTML(story.body)+'</p>':'')};
+  const stage=i=>{const {title,text,story}=segments[i];return '<h3>'+escapeHTML(title)+'</h3>'+paras(text)+(story?'<p class="small">'+escapeHTML(story.kind+' · '+story.title+'　'+story.source)+'</p><p>'+escapeHTML(story.body)+'</p><p class="small">'+escapeHTML(t('故事寓意：','Story meaning: ')+story.meaning)+'</p>':'')};
   const arrow='<div class="mh-stage-arrow" aria-hidden="true">↓</div>';
-  return block(t('解卦摘要','Reading overview'),summary)+'<h3>'+t('发展趋势','Development')+'</h3><section class="mh-classic">'+stage(0)+'<div class="mh-change">'+stage(1)+'</div></section>'+[2,3].map(i=>arrow+'<section class="mh-classic">'+stage(i)+'</section>').join('');
+  return block(t('解卦摘要','Reading overview'),(lang==='zh'?'所问对象：'+packet.intent.target+'。'+packet.intent.start+'。\n卦象通用趋势（并非已证实的情景结果）：\n':'')+summary)+'<h3>'+t('发展趋势','Development')+'</h3><section class="mh-classic">'+stage(0)+'<div class="mh-change">'+stage(1)+'</div></section>'+[2,3].map(i=>arrow+'<section class="mh-classic">'+stage(i)+'</section>').join('');
  }
  function resultHTML(q=result,label=used,history=false,chosen=resultTopic,scene={},historyMeta=''){
   if(!q)return '';

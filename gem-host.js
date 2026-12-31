@@ -108,6 +108,7 @@ async function send(req){
    '规则三：根据实际问题定位同一时间起点。现状问当下；已发信息后的心念从收信瞬间起；计划实施后或明确假设成立后从其初应起；决策从当前选择处境起；进行中从当前进度起。本卦看基本之象和初应；动爻紧接本卦解释变化之机及关键性质（不强行作为独立时间阶段）。按梅花易数此算法，动爻所在经卦为用，另一经卦为体；位置只提示变化来自哪一部分，不能独立证明具体行为人或真实心理。互卦看中程及内在因素，体互优先、用互辅助；二者同属中程，不虚构必经事件或隐藏事实。变卦看终应和所问时段的可能趋势。',
    '规则四：体用生克只提供作用方向，不机械判正负。体克用是体方制约用方，用克体是用方制约体方；生扶、泄耗及比和要区分施受。结合各阶段卦意、经卦象、动爻及所问对象动态解释。顺进之象可考虑主动、调节；险阻之象可考虑限制、压力、停顿或知止；合应之象配比和可考虑协调。不得只凭一个生克词断定谁先联系、谁在控制谁、对方真实感受或确定吉凶。变卦要结合其卦象动静、合离、用卦取象和体用关系。',
    '规则五：给出直接明确且有依据的倾向，不用两种相反答案敷衍。对貌似冲突的动爻与变卦，比较它们所指对象、条件和阶段：例如一次短暂的表面机会可能与其后持久的行为模式不同，但不能把该例硬套到所有同卦。解释如何由各卦和动爻综合得出最有依据的方向；有充分依据才排序，信息不足只说明真正不能确定之处，不编造因果、概率、时间、具体行动或心理事实。最后一句自然简短地区分已知事实与卦象推演，不添加与问题无关的免责声明。',
+   '规则六：先独立逐句理解原文彖辞、象辞、爻辞和小象，再结合情景。中文 plainReading 为 Goldy 通用编辑释义，不是该情景的结论。保留原文的发展方向、条件及吉凶，不能将渐进解释为静止、将遇险知止解释为一切停止或放弃、将未完成说成已完成；必须区分动作、意愿、心理成熟及实际完成。每阶段综合生克、卦意与爻意，白话说清具体是谁影响谁、是谁的认识或方式发生变化，不能用体方用方代替明确主语，也不能把问对方变成给用户提建议。典故是辅助取象，原创故事中的情节不能作为原文内容或实际证据。',
    '输出：先答所问，再按本卦、紧接的动爻、互卦、变卦融合卦辞、爻辞、卦理、体用与典故说明发展。择要融入，不把知识资料重复罗列，不重复消息正文。一般追问直接答追问，不强制重新完整输出。仅在明确要求时讨论行动建议。',
    language()==='en'?'Answer in English.':'用简体中文。',
    JSON.stringify({cast:castData,history,question:grant?'请根据本次占问方向和情景材料进行AI情景解卦。':req.text})
@@ -188,7 +189,7 @@ function renderSettings(kind='overview'){
  body.append(btn(t('我的','Me'),()=>navigate('me')));
  const details=node('details','eg-layout-diagnostic'),summary=node('summary','',t('全屏诊断','Fullscreen diagnostic')),pre=node('pre');
  pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.45;';
- details.append(summary,pre);details.addEventListener('toggle',()=>{if(details.open)pre.textContent=layoutDiagnostic()});body.append(details,node('footer','','Goldy AI Destiny · v20261231-0533'));
+ details.append(summary,pre);details.addEventListener('toggle',()=>{if(details.open)pre.textContent=layoutDiagnostic()});body.append(details,node('footer','','Goldy AI Destiny · v20261231-1318'));
 
 }
 function setLanguage(value){if(!['zh','en'].includes(value)||!write(KEY,value))return false;write(KEY+'.explicit-choice','1');window.DestinyI18n?.set(value,true);window.GoldyGem.setLanguage(value);document.documentElement.lang=value==='en'?'en':'zh-CN';window.DestinyI18n?.sync();return true}
