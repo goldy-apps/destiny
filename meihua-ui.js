@@ -359,7 +359,29 @@ window.GoldyMeihuaUI=(function mountMeihua(){
   }
   const stage=i=>{const {title,text,story}=segments[i];return '<h3>'+escapeHTML(title)+'</h3>'+paras(text)+(story?'<p class="small">'+escapeHTML(story.kind+' · '+story.title+'　'+story.source)+'</p><p>'+escapeHTML(story.body)+'</p><p class="small">'+escapeHTML(t('故事寓意：','Story meaning: ')+story.meaning)+'</p>':'')};
   const arrow='<div class="mh-stage-arrow" aria-hidden="true">↓</div>';
-  return block(t('解卦摘要','Reading overview'),(lang==='zh'?'所问对象：'+packet.intent.target+'。'+packet.intent.start+'。\n卦象通用趋势（并非已证实的情景结果）：\n':'')+summary)+'<h3>'+t('发展趋势','Development')+'</h3><section class="mh-classic">'+stage(0)+'<div class="mh-change">'+stage(1)+'</div></section>'+[2,3].map(i=>arrow+'<section class="mh-classic">'+stage(i)+'</section>').join('');
+  function compactOverview(){
+   const [a,b,c,d]=packet.relations;
+   // The three-part overview describes the symbolic body/use relation; never
+   // introduce a person into a matter, financial, work, or own-state question.
+   const target=packet.intent.target;
+   const personal=!/自身|选择|事业|收支|财运|学习|合作/.test(target)&&(/对方|双方|关系|沟通|收信|心念|感情/.test(target)||chosen==='love'||chosen==='mind');
+   const subject=personal?'对方':'所问事项';
+   const actions=personal?{比和:'双方相互协调',体生用:'你给予对方',用生体:'对方给予你支持',体克用:'你制约对方',用克体:'对方制约你'}:{比和:'体用相互协调',体生用:'你对所问事项有所付出',用生体:'所问事项给你带来助益',体克用:'你对所问事项形成制约',用克体:'你受到所问事项制约'};
+   const middle=personal?{比和:'相互协调',体生用:'你对对方的付出',用生体:'来自对方的支持',体克用:'你对对方的制约',用克体:'来自对方的制约'}:{比和:'相互协调',体生用:'你的付出',用生体:'对你的助益',体克用:'你对所问事项的制约',用克体:'所问事项对你的制约'};
+   const x=middle[b.relation],y=middle[c.relation],same=a.relation===d.relation;
+   const mid=x===y?'以'+x+'为主':'既有'+x+'，也有'+y;
+   const flow='起初是'+actions[a.relation]+'，中间'+mid+'，最终'+(same?'仍然是':'转为')+actions[d.relation]+(same?'，生克方向没有改变。':'。');
+   const sense=['','刚健进取','柔顺承接','起步艰难','蒙昧待启','等待时机','争执分歧','聚众行动','亲近相助','小有积蓄','谨慎前行','上下相通',(personal?'出现阻隔，双方难以相通':'出现阻隔、闭塞不通'),'同心协力','丰盛充足','谦逊自持','和乐振奋','顺势相随','整治积弊','逐渐临近','观察审视','清除障碍','修饰外表','逐渐剥落','回转复归','自然无妄','积蓄力量','滋养培育','负担过重','险阻重重','依附相明','相互感应','持久延续','退避收敛','力量壮大','向前进展','光明受损','家人各守其位','彼此相异','前行受阻','困境缓解','减损节制','增益助长','决断去除','意外相遇','聚合、靠拢','逐步上升','身处困境','井水养人','革旧更新','鼎新养贤','震动惊惧','适时停止','循序渐进、逐步发展','婚嫁归属','盛大丰盈','在外旅居','柔顺深入','和悦交流','涣散分解','节制有度','诚信相感','小有过越','事情已成','尚未完成'];
+   const [first,process,last]=packet.hex.map(h=>sense[h.id]);
+   const m=packet.moving.plainReading;
+   const plain=packet.hex[0].id===45&&q.moving===6?'因未能聚合而叹息、流泪，内心忧伤不安，但没有过错。':m.plain.trim().replace(/([^。！？])$/,'$1。');
+   return [
+    a.label+' → '+b.label+'、'+c.label+' → '+d.label,flow,
+    q.line+'动：'+m.text,plain+'动爻在用卦，主要指向'+subject+'。',
+    packet.hex.map(h=>h.name).join(' → '),'起初有'+first+'之象，中间'+process+'，最终'+last+'。'
+   ].join('\n');
+  }
+  return block(t('解卦摘要','Reading overview'),lang==='zh'?compactOverview():summary)+'<h3>'+t('发展趋势','Development')+'</h3><section class="mh-classic">'+stage(0)+'<div class="mh-change">'+stage(1)+'</div></section>'+[2,3].map(i=>arrow+'<section class="mh-classic">'+stage(i)+'</section>').join('');
  }
  function resultHTML(q=result,label=used,history=false,chosen=resultTopic,scene={},historyMeta=''){
   if(!q)return '';
