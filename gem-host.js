@@ -45,13 +45,13 @@ function receive(){
  launchGrants.set(thread,{id:msg.launchId,ctx,key:reading.contextKey});
  if(!window.GoldyGem.interpretCast(thread,msg.launchId))launchGrants.delete(thread);
 }
-function conversation(messages){
+function conversation(messages,castAt){
  const history=[];
  for(const m of [...messages].reverse()){
-  if(m.handoffId)break;
+  if(m.handoffId||(Number.isFinite(castAt)&&Number.isFinite(m.ts)&&m.ts<=castAt))break;
   if(m.failed||!m.text)continue;
   const user=m.kind==='user';
-  if(user&&window.GoldyDestinyNumberInput?.parse(m.text)?.kind==='cast')break;
+  if(user){const parsed=window.GoldyDestinyNumberInput?.parse(m.text,parent.GoldyMeihua);if(parsed?.kind==='cast'&&!parsed.namedOnly)break;}
   if(!user&&m.engineMode!=='gemini-collab')continue;
   history.unshift({role:user?'user':'assistant',text:m.text});
  }
@@ -64,17 +64,25 @@ async function send(req){
  if(req.handoffToken){grant=launchGrants.get(req.threadId);if(!grant||grant.id!==req.handoffToken||grant.ctx!==ctx||!dedicated)throw Error('Invalid scene launch');launchGrants.delete(req.threadId);}
  busy=true;let stage='cast';
  try{
-  const numberInput=window.GoldyDestinyNumberInput?.parse(req.text);
-  if(numberInput?.kind==='clarify')return {ok:true,engineMode:'autonomous',text:t('请明确分隔报两个或三个非负整数（例如「报数 14、22、36」或「报数十四、二十二、三十六，问……」）。我不会猜测或重新起卦。','Please separate two or three non-negative integers, e.g. “cast 14, 22, 36”. I will not guess or recast.')};
+  let numberInput=grant?{kind:'none'}:window.GoldyDestinyNumberInput?.parse(req.text,parent.GoldyMeihua);
+  if(numberInput?.kind==='cast'&&numberInput.namedOnly){
+   // Naming the same already-selected hexagram/line is a follow-up unless a
+   // new cast was explicitly requested. Compare the deterministic data.
+   const old=parent.GoldyDestinyCenter?.read(window,ctx.account,'','',req.threadId);
+   if(old){const prev=JSON.parse(old.prompt),q=parent.GoldyMeihua.cast(numberInput.values,'numeric-v1');
+    if(prev.hex[0].id===q.original.id&&prev.moving.position===q.moving)numberInput={kind:'none'}}
+  }
+  if(numberInput?.kind==='clarify')return {ok:true,engineMode:'autonomous',text:t('请明确报两个或三个数字，或者本卦和动爻；例如「9、2、1」或「天泽履初九」。','Please give two or three numbers, or the original hexagram and moving line.')};
   if(numberInput?.kind==='cast'){
    guard(ctx);if(req.signal?.aborted)throw Error('Cancelled');
    const pending=memory.get(req.threadId)?.pending;
-   const scene=[pending,numberInput.question].filter(Boolean).join('\n');
+   const scene=numberInput.explicit?numberInput.question:[pending,numberInput.question].filter(Boolean).join('\n');
    const result=parent.GoldyDestinyCenter?.cast(window,ctx.account,numberInput.values,scene,req.threadId);
    if(!result)return {ok:false,engineMode:'autonomous',text:t('当前账号或页面已变化，未确认起卦。请重新报数。','The account or page changed; casting was not confirmed. Please submit the numbers again.')};
    memory.delete(req.threadId);if(selected==='autonomous')return {ok:true,engineMode:'autonomous',text:result.text};
   }
-  const history=numberInput?.kind==='cast'?[]:conversation(req.recentMessages||[]);
+  const linked=parent.GoldyDestinyCenter?.read(window,ctx.account,'','',req.threadId);
+  const history=numberInput?.kind==='cast'||grant?[]:conversation(req.recentMessages||[],linked?.castAt);
   const priorText=history.filter(m=>m.role==='user').map(m=>m.text).join('\n');
   let reading=parent.GoldyDestinyCenter?.read(window,ctx.account,req.text,priorText,req.threadId);
   if(grant&&reading?.contextKey!==grant.key)return {ok:false,text:t('卦例已切换，请重新选择。','Reading changed. Please select it again.')};
@@ -95,9 +103,9 @@ async function send(req){
   if(!ctx.account||!user()?.emailVerified||!window.GoldyGeminiAuth?.getAdapter)return {ok:false,text:bilingual('Gemini authorization is unavailable. Nothing was sent.','Gemini 授权暂不可用，未发送。')};
   req.onStatus?.(t('正在核对 Gemini 授权…','Checking Gemini authorization…'));
   const auth=window.GoldyGeminiAuth;
-  if(dedicated){const binding=await auth.status?.();guard(ctx);if(!binding?.bound)return {ok:false,text:t('Gemini 尚未绑定，请在设置中绑定密钥后再解卦。','Gemini is not connected; bind a key in settings before interpreting.')};ctx.model=binding.model;}
+  const binding=await auth.status?.();guard(ctx);if(!binding?.bound)return {ok:false,text:t('Gemini 尚未绑定，请在设置中绑定密钥后再解卦。','Gemini is not connected; bind a key in settings before interpreting.')};ctx.model=binding.model;
   const adapter=await auth.getAdapter(ctx.account);guard(ctx);if(!adapter||req.signal?.aborted)return {ok:false,text:bilingual('Gemini authorization is unavailable. Nothing was sent.','Gemini 授权暂不可用，未发送。')};
-  if(!dedicated&&!await req.confirm(t('将当前问题、所选卦象和这次起卦填写的情景发送给 Gemini 解读？','Send this question, selected cast and its scene to Gemini?')))return {ok:false,text:t('未发送。','Not sent.')};
+  // A bound, verified account explicitly sent this request or clicked the result button. Reuse authorization.
   guard(ctx);
   if(parent.GoldyDestinyCenter?.read(window,ctx.account,req.text,priorText,req.threadId)?.contextKey!==reading.contextKey)return {ok:false,text:t('卦例已切换，请重新发送。','Reading changed. Please send again.')};
   const {intent:ignoredIntent,scopeRule:ignoredRule,...castData}=JSON.parse(reading.prompt);
@@ -109,7 +117,7 @@ async function send(req){
    '规则四：体用生克只提供作用方向，不机械判正负。体克用是体方制约用方，用克体是用方制约体方；生扶、泄耗及比和要区分施受。结合各阶段卦意、经卦象、动爻及所问对象动态解释。顺进之象可考虑主动、调节；险阻之象可考虑限制、压力、停顿或知止；合应之象配比和可考虑协调。不得只凭一个生克词断定谁先联系、谁在控制谁、对方真实感受或确定吉凶。变卦要结合其卦象动静、合离、用卦取象和体用关系。',
    '规则五：给出直接明确且有依据的倾向，不用两种相反答案敷衍。对貌似冲突的动爻与变卦，比较它们所指对象、条件和阶段：例如一次短暂的表面机会可能与其后持久的行为模式不同，但不能把该例硬套到所有同卦。解释如何由各卦和动爻综合得出最有依据的方向；有充分依据才排序，信息不足只说明真正不能确定之处，不编造因果、概率、时间、具体行动或心理事实。最后一句自然简短地区分已知事实与卦象推演，不添加与问题无关的免责声明。',
    '规则六：先独立逐句理解原文彖辞、象辞、爻辞和小象，再结合情景。中文 plainReading 为 Goldy 通用编辑释义，不是该情景的结论。保留原文的发展方向、条件及吉凶，不能将渐进解释为静止、将遇险知止解释为一切停止或放弃、将未完成说成已完成；必须区分动作、意愿、心理成熟及实际完成。每阶段综合生克、卦意与爻意，白话说清具体是谁影响谁、是谁的认识或方式发生变化，不能用体方用方代替明确主语，也不能把问对方变成给用户提建议。典故是辅助取象，原创故事中的情节不能作为原文内容或实际证据。',
-   '输出：先答所问，再按本卦、紧接的动爻、互卦、变卦融合卦辞、爻辞、卦理、体用与典故说明发展。择要融入，不把知识资料重复罗列，不重复消息正文。一般追问直接答追问，不强制重新完整输出。仅在明确要求时讨论行动建议。',
+   '输出为自然纯文字，不用 Markdown 星号、井号、反引号或分隔线。JSON 中的 cast 是这次唯一的卦例；若 question 中报数或口误与 JSON 冲突，以程序结果为准，不引用前一卦。先答所问，再按本卦、紧接的动爻、互卦、变卦融合卦辞、爻辞、卦理、体用与典故说明发展。择要融入，不把知识资料重复罗列，不重复消息正文。一般追问直接答追问，不强制重新完整输出。仅在明确要求时讨论行动建议。',
    language()==='en'?'Answer in English.':'用简体中文。',
    JSON.stringify({cast:castData,history,question:grant?'请根据本次占问方向和情景材料进行AI情景解卦。':req.text})
   ].join('\n');
@@ -133,6 +141,17 @@ async function send(req){
   if(parent.GoldyDestinyCenter?.read(window,ctx.account,req.text,priorText,req.threadId)?.contextKey!==reading.contextKey)return {ok:false,text:t('卦例已切换，请重新发送。','Reading changed. Please send again.')};
   const reply=typeof out?.text==='string'?out.text.trim():'';
   if(!reply)return {ok:false,text:bilingual('Gemini returned no confirmed reply. Please try again.','Gemini 未返回有效回复，请重试。')};
+  // Guard expressly mislabeled headings; do not silently switch casts or requery.
+  const expected=Object.fromEntries(castData.hex.map(h=>[h.role,h.name]));
+  const names=(parent.GoldyMeihua?.all||[]).map(h=>h.name);
+  for(const line of reply.split(/\r?\n/)){
+   const plain=line.replace(/[*#\x60]/g,'').replace(/^[\s•+0-9一二三四五六、.（）()-]+/u,'');
+   const heading=/^(本卦|互卦|变卦|动爻)\s*(?:[：:·—-]\s*)?([^。!?！？\n]{0,28})/.exec(plain);
+   if(!heading)continue;
+   const tail=heading[2].replace(/^[*#\x60\s]+/,'');
+   const actual=heading[1]==='动爻'?/^(初[九六]|[九六][二三四五]|上[九六])/.exec(tail)?.[1]:names.find(n=>tail.startsWith(n));
+   if(actual&&actual!==(heading[1]==='动爻'?castData.moving.tag:expected[heading[1]]))return {ok:false,text:t('本次卦例：','This cast: ')+reading.name+'\n'+t('Gemini 的卦例与本次不符，请重试。','Gemini described a different cast. Please retry.')};
+  }
   return {ok:true,text:reply};
  }catch(e){guard(ctx);if(req.signal?.aborted)throw e;
   const code=String(e?.code||e?.name||'unknown');
@@ -168,7 +187,7 @@ function renderSettings(kind='overview'){
  clearSettings();settingsKind=kind;
  dialog.querySelector('[data-eg-title]').textContent=t('Gem 设置','Gem settings');dialog.querySelector('[data-eg-close]').textContent=t('关闭','Close');
  if(kind==='gemini'){
-  body.append(node('p','',t('仅主动选择 Gemini 并发送的文字会交给 Google；经确认发送本次问题和所选卦象、情景。','Only text explicitly submitted to Gemini goes to Google; with the selected cast and context after confirmation.')));
+  body.append(node('p','',t('主动选择 Gemini 并发送后，本次问题和所选卦象、情景会交给 Google。','Only the question you explicitly send to Gemini and its selected cast and context go to Google.')));
   if(typeof window.GoldyGeminiAuth?.mount==='function'){const host=node('section');body.append(host);settingDestroy=window.GoldyGeminiAuth.mount(host,{language,onLogin:()=>renderSettings('account')})}
   else body.append(node('p','',t('统一授权接口暂不可用。','Shared authorization unavailable.')));
   body.append(btn(t('返回设置','Back to settings'),()=>renderSettings()));return;
@@ -189,7 +208,7 @@ function renderSettings(kind='overview'){
  body.append(btn(t('我的','Me'),()=>navigate('me')));
  const details=node('details','eg-layout-diagnostic'),summary=node('summary','',t('全屏诊断','Fullscreen diagnostic')),pre=node('pre');
  pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.45;';
- details.append(summary,pre);details.addEventListener('toggle',()=>{if(details.open)pre.textContent=layoutDiagnostic()});body.append(details,node('footer','','Goldy AI Destiny · v20270101-1900'));
+ details.append(summary,pre);details.addEventListener('toggle',()=>{if(details.open)pre.textContent=layoutDiagnostic()});body.append(details,node('footer','','Goldy AI Destiny · v20270102-0938'));
 
 }
 function setLanguage(value){if(!['zh','en'].includes(value)||!write(KEY,value))return false;write(KEY+'.explicit-choice','1');window.DestinyI18n?.set(value,true);window.GoldyGem.setLanguage(value);document.documentElement.lang=value==='en'?'en':'zh-CN';window.DestinyI18n?.sync();return true}

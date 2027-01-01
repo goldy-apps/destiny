@@ -181,7 +181,8 @@ window.GoldyMeihuaUI=(function mountMeihua(){
   const contextKey=JSON.stringify([q.values,q.algorithm,scene,chosen,data.key??resultStamp]);
   const unclear=!general&&!info.hasContext;
   const ask=t('这卦具体想看谁或哪件事？','Which person or matter should this reading focus on?');
-  return {name,contextKey,unclear,ask,summary:info.summary,prompt:JSON.stringify(info.packet),
+  const castAt=gemThread?Date.parse(records.find(r=>r.id===data.recordId&&r.gemThreadId===gemThread)?.at||''):NaN;
+  return {name,contextKey,castAt:Number.isFinite(castAt)?castAt:null,unclear,ask,summary:info.summary,prompt:JSON.stringify(info.packet),
    local:name+'\n'+(unclear?ask:info.reply)};
  }
  // Goldy editorial rules. Intent is separate from the body/use calculation.
@@ -351,8 +352,15 @@ window.GoldyMeihuaUI=(function mountMeihua(){
   const paras=body=>String(body).split(/\n+/).filter(Boolean).map(v=>/^[一二三]、/.test(v)?'<h4>'+escapeHTML(v)+'</h4>':'<p>'+escapeHTML(v)+'</p>').join('');
   const block=(label,body)=>'<section class="mh-classic"><h3>'+escapeHTML(label)+'</h3>'+paras(body)+'</section>';
   if(tab==='basis'){
-   const overview=packet.hex.map(h=>h.name+' · '+h.judgment.split(/[；。]/)[0]).join('　');
-   return block(t('原文提要 · 卦辞节选','Selected judgments'),overview)+
+   const roles=[t('本卦','Original'),t('互卦','Mutual'),t('变卦','Changed')];
+   const coreJudgment=h=>h.judgment.match(/^[^；。！？]+[；。！？]?/u)?.[0]||h.judgment;
+   const [a,b,c,d]=packet.relations;
+   const overview=[
+    t('动爻','Moving line')+' · '+packet.moving.tag+'：'+packet.moving.text,
+    ...packet.hex.map((h,i)=>roles[i]+' · '+hName([q.original,q.mutual,q.changed][i])+'：'+coreJudgment(h)),
+    t('生克','Body/use')+'：'+rel(a.relation)+' → '+rel(b.relation)+'／'+rel(c.relation)+' → '+rel(d.relation)
+   ].join('\n');
+   return block(t('原文提要','Original text overview'),overview)+
     '<h3>'+t('一　生克','1　Body and use')+'</h3>'+window.GoldyMeihuaBodyUse.render(q,'',{},lang)+
     '<h3>'+t('二　爻辞','2　Moving line')+'</h3>'+window.GoldyMeihuaLineFusion.render(q,'',{},lang)+
     '<h3>'+t('三　卦辞','3　Judgments')+'</h3>'+[q.original,q.mutual,q.changed].map((h,i)=>block(packet.hex[i].role+' · '+hName(h),C[h.id].judgment+'　'+C[h.id].meaning)).join('');
@@ -396,7 +404,7 @@ window.GoldyMeihuaUI=(function mountMeihua(){
   const nav='<div class="mh-return mh-result-rail goldy-home-card-host" aria-label="'+t('起卦结果栏目','Casting result sections')+'"><div class="go-menu mh-result-card-row">'+back+card(tabs[0])+'<div class="mh-result-scroll">'+tabs.slice(1).map(card).join('')+'</div></div></div>';
   const privacy=['principle','story'].includes(resultTab)?'public':'private';
   if(isDetail){
-   const principle=()=>classicHex(q.original,t('本卦','Original'),false)+classicHex(q.mutual,t('互卦','Mutual'),false)+classicHex(q.changed,t('变卦','Changed'),false)+classicLine(q.original,q.moving,false);
+   const principle=()=>classicLine(q.original,q.moving,false)+classicHex(q.original,t('本卦','Original'),false)+classicHex(q.mutual,t('互卦','Mutual'),false)+classicHex(q.changed,t('变卦','Changed'),false);
    const detail=resultTab==='principle'?principle():resultTab==='story'?resultStory(q):readingSections(q,chosen,scene,resultTab);
    return nav+'<section class="panel mh-result mh-result-detail-page" data-audio-privacy="'+privacy+'"><h2>'+selected[1]+(resultTab==='principle'&&item?b('read-result:'+q.original.id,t('查看本爻宝库解读','Line library')):'')+'</h2><div class="mh-result-content mh-result-detail">'+detail+'</div></section>';
   }
