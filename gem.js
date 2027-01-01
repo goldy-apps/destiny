@@ -250,7 +250,16 @@ function makeActBar(text,publicText=false){
   return bar;
 }
 
-function cleanReply(text){return String(text).replace(/^(?:你好[！!，,\s]*)?我是\s*Goldy AI\s*协作大脑[。！!，,：:\s]*/i,'').replace(/no_local_model_configured/g,t('尚未配置本机语言模型','No local language model configured')).replace(/^\[(?:自主规则引擎|协作模式|双引擎协作|本机保存状态)[^\]\n]*\]\s*/,'').replace(/^你好呀！我是 JM（自主规则引擎运行中）。.*$/,'你好！先选择卦例，再告诉我想了解的问题。')}
+function plainModelText(text){
+ // Keep meaningful numeric operators, but remove visible markdown formatting.
+ return String(text).replace(/^\s*(?:\x60{3}|~~~)[^\n]*$/gm,'').replace(/^([ \t]*)#{1,6}(?:[ \t]+|(?=[^\d#\s]))/gm,'$1')
+ .replace(/^([ \t]*)[-*+][ \t]+/gm,'$1• ')
+ .replace(/^\s*(?:[-_*]\s*){3,}$/gm,'')
+ .replace(/\*{1,3}/g,(mark,i,all)=>/\d/.test(all[i-1]||'')&&/\d/.test(all[i+mark.length]||'')?mark:'')
+ .replace(/(?:^|[^\w])(__?)(?=\S)(.+?)(?<=\S)\1(?=$|[^\w])/gm,(match,_marker,word)=>match.replace(_marker+word+_marker,word))
+ .replace(/\x60{1,3}([^\x60\n]+)\x60{1,3}/g,'$1').replace(/\n{3,}/g,'\n\n').trim()
+}
+function cleanReply(text){return plainModelText(String(text)).replace(/^(?:你好[！!，,\s]*)?我是\s*Goldy AI\s*协作大脑[。！!，,：:\s]*/i,'').replace(/no_local_model_configured/g,t('尚未配置本机语言模型','No local language model configured')).replace(/^\[(?:自主规则引擎|协作模式|双引擎协作|本机保存状态)[^\]\n]*\]\s*/,'').replace(/^你好呀！我是 JM（自主规则引擎运行中）。.*$/,'你好！先选择卦例，再告诉我想了解的问题。')}
 function author(mode){const el=document.createElement('span');el.className='gem-author';el.textContent=mode==='gemini-collab'?'Gemini':mode==='autonomous'?'Gem':t('历史回复 · 引擎未记录','Earlier reply · engine unknown');return el}
 function append(text,kind='',skipPersist=false,meta={engineMode}){if(kind!=='user'&&kind!=='note'&&kind!=='notice')text=cleanReply(text);
   const pin=nearChatEnd();
