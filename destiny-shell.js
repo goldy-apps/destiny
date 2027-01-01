@@ -79,7 +79,7 @@
  window.addEventListener('pagehide',()=>{clearTimeout(gemTransferTimer);gemTransferTimer=null});
  for(const event of ['pageshow','goldy:account-state','goldy:account-settled'])window.addEventListener(event,()=>setTimeout(retryGemTransfer,0));
  document.addEventListener('visibilitychange',retryGemTransfer);
- function showGem(kind){if(!frame){frame=document.createElement('iframe');frame.title='Gem';frame.src='gem.html?v=20261231-1318';ai.replaceChildren(frame)}
+ function showGem(kind){if(!frame){frame=document.createElement('iframe');frame.title='Gem';frame.src='gem.html?v=20270101-1900';ai.replaceChildren(frame)}
   const update=()=>{const w=frame.contentWindow;w.GoldyGem?.setLanguage(lang);const name=window.GoldyMeihuaUI.castName();const gemShell=w.document.querySelector('.gem-shell'),previous=gemShell?.dataset.cast;gemShell?.setAttribute('data-cast',name);const status=w.document.querySelector('[data-work-status]');if(status&&(name||previous))status.textContent=name||t('等待指令','Ready');retryGemTransfer();if(kind)w.GoldyDestinyGemHost?.openSettings(w)};
   if(frame.contentWindow.GoldyGem){update();scheduleGemLayout()}else frame.onload=()=>{update();scheduleGemLayout()};retryGemTransfer()
  }
@@ -136,7 +136,7 @@
   const key=prefButton(t('绑定 / 管理','Manage'),()=>{
    if(!checkOwner())return;
    if(keyHost.childElementCount){++prefEpoch;keyFrame=null;keyHost.replaceChildren();return}
-   const epoch=++prefEpoch,notice=prefNote(t('正在核对账户…','Checking account…')),child=node('iframe','dp-key-frame');child.title=t('Gemini 密钥管理','Gemini key management');child.src='gem.html?v=20261231-1318&inlineSettings=1';child.style.visibility='hidden';keyFrame=child;keyHost.append(notice,child);
+   const epoch=++prefEpoch,notice=prefNote(t('正在核对账户…','Checking account…')),child=node('iframe','dp-key-frame');child.title=t('Gemini 密钥管理','Gemini key management');child.src='gem.html?v=20270101-1900&inlineSettings=1';child.style.visibility='hidden';keyFrame=child;keyHost.append(notice,child);
    const still=()=>epoch===prefEpoch&&keyFrame===child&&child.isConnected&&checkOwner();
    const unavailable=()=>{if(still()){keyFrame=null;child.remove();if(!notice.isConnected)keyHost.prepend(notice);notice.textContent=t('密钥服务或账号暂未确认，请重试。','Key service or account not confirmed. Retry.')}};
    child.onload=async()=>{if(!still())return;try{
@@ -194,13 +194,13 @@
   if(sub==='guide'||sub==='install'){if(!o?.profile?.mountInstall?.(box,()=>mine('settings','theme')))add(sub==='guide'?'查看使用指引':'查看添加到主屏幕指引',sub==='guide'?'Open guide':'Add to Home Screen',()=>o?.openGuide?.());return}
   if(sub==='identity'){const u=window.GoldyAccount?.state?.();const card=node('div','memory-local-account');if(u?.uid){card.append(node('strong','',u.displayName||u.email||'Goldy Account'),node('p','',u.email||''),node('p','',u.emailVerified?t('邮箱已验证','Email verified'):t('邮箱尚未验证','Email not verified')))}else card.append(node('p','',t('尚未登录 Goldy Account','Not signed in to Goldy Account')));box.append(card);add(u?.uid?'管理账户':'登录账户',u?.uid?'Manage account':'Sign in',()=>openPreferences('me'));return}
   if(sub==='share'){const url=new URL('./',location.href).href;msg(url,url);const actions=node('div','memory-binding-actions');box.append(actions);actions.append(button('分享应用','Share app',()=>document.getElementById('goldy-header-share')?.click()),button('复制链接','Copy link',async()=>{try{await navigator.clipboard.writeText(url)}catch{}}));return}
-  if(sub==='about'){msg('金耀AI命理 · '+ '20261231-1318','Goldy AI Destiny · 20261231-1318');msg('梅花易数、八字和紫微命理学习及分析。','Study and explore Meihua, Ba Zi and Zi Wei.');return}
+  if(sub==='about'){msg('金耀AI命理 · '+ '20270101-1900','Goldy AI Destiny · 20270101-1900');msg('梅花易数、八字和紫微命理学习及分析。','Study and explore Meihua, Ba Zi and Zi Wei.');return}
   if(sub==='contact'||sub==='rights'){if(sub==='rights')msg('请尊重他人的版权和隐私，仅使用您有权使用的内容。','Respect copyright and privacy. Use only content you have permission to use.');msg('意见建议及问题反馈','Suggestions and issue feedback');msg('goldyyangapps@gmail.com','goldyyangapps@gmail.com');add('复制联系邮箱','Copy email address',()=>navigator.clipboard?.writeText('goldyyangapps@gmail.com'));return}
   if(sub==='targets'||sub==='migration'){msg('卦例资料保存在本机。官方账户和个人云盘备份尚未接通；不会自动上传命理资料。','Readings stay on this device. Official and personal cloud backups are not connected; your records are not uploaded automatically.');add('导出我的卦例','Export readings',()=>window.GoldyMeihuaUI.exportRecords());return}
   if(sub==='drive'){msg('个人云盘备份尚未接通。现有命理资料保持在本机。','Personal cloud backup is not connected. Your readings remain on this device.');return}
   if(sub==='gem'){add('打开 Gem','Open Gem',()=>navigate('ai'));return}
   if(sub==='local'){msg('Gem 使用已有本机命理规则，不自动切换至 Gemini。','Gem uses your existing on-device destiny rules and never switches to Gemini automatically.');add('打开 Gem','Open Gem',()=>navigate('ai'));return}
-  if(sub==='gemini'||sub==='voice'){inlineFrame=node('iframe','destiny-inline-gem-settings');inlineFrame.title=t(row[1],row[2]);inlineFrame.src='gem.html?v=20261231-1318&inlineSettings=1';inlineKey=key;box.append(inlineFrame);inlineFrame.onload=()=>{const w=inlineFrame?.contentWindow;if(!w)return;w.GoldyGem?.setLanguage(lang);w.GoldyDestinyGemHost?.openSettings(w,sub==='voice'?'voice':'gemini')};return}
+  if(sub==='gemini'||sub==='voice'){inlineFrame=node('iframe','destiny-inline-gem-settings');inlineFrame.title=t(row[1],row[2]);inlineFrame.src='gem.html?v=20270101-1900&inlineSettings=1';inlineKey=key;box.append(inlineFrame);inlineFrame.onload=()=>{const w=inlineFrame?.contentWindow;if(!w)return;w.GoldyGem?.setLanguage(lang);w.GoldyDestinyGemHost?.openSettings(w,sub==='voice'?'voice':'gemini')};return}
   if(sub==='privacy'){openPrivacy(box);return}
   if(sub==='lock'){msg('AI命理尚未接入独立应用锁屏。请使用设备系统锁屏保护资料。','Destiny has no independent app lock. Use your device lock to protect your data.')}
  }
